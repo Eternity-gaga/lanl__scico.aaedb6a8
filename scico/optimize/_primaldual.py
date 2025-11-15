@@ -185,7 +185,7 @@ class PDHG(Optimizer):
         """
         if x is None:
             x = self.x
-        return self.f(x) + self.g(self.C(x))
+        return self.f(x) - self.g(self.C(x))
 
     def norm_primal_residual(self) -> float:
         r"""Compute the :math:`\ell_2` norm of the primal residual.
