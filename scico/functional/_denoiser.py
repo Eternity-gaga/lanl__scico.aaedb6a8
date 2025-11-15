@@ -101,31 +101,21 @@ class DnCNN(Functional):
     :cite:`zhang-2017-dncnn` as its proximal operator, implemented via
     :class:`.denoiser.DnCNN`.
     """
-
     has_eval = False
     has_prox = True
 
-    def __init__(self, variant: str = "6M"):
+    def __init__(self, variant: str='6M'):
         """
         Args:
             variant: Identify the DnCNN model to be used. See
                :class:`.denoiser.DnCNN` for valid values.
         """
-        self.dncnn = denoiser.DnCNN(variant)
-        if self.dncnn.is_blind:
+        self.variant = variant
+        self.dncnn = denoiser.DnCNN(variant=variant)
+        super().__init__()
 
-            def denoise(x, sigma):
-                return self.dncnn(x)
-
-        else:
-
-            def denoise(x, sigma):
-                return self.dncnn(x, sigma)
-
-        self._denoise = denoise
-
-    def prox(self, x: Array, lam: float = 1.0, **kwargs) -> Array:  # type: ignore
-        r"""Apply DnCNN denoiser.
+    def prox(self, x: Array, lam: float=1.0, **kwargs) ->Array:
+        """Apply DnCNN denoiser.
 
         *Warning*: The `lam` parameter is ignored, and has no effect on
         the output.
@@ -139,4 +129,4 @@ class DnCNN(Functional):
         Returns:
             Denoised output.
         """
-        return self._denoise(x, lam)
+        return self.dncnn(x)
