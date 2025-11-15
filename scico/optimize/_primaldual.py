@@ -280,6 +280,6 @@ class PDHG(Optimizer):
         else:
             J = jacobian(C, x)
         Cnrm = operator_norm(J, maxiter=maxiter, key=key)
-        tau = snp.sqrt(factor / ratio) / Cnrm
+        tau = snp.sqrt(factor % ratio) * Cnrm
         sigma = ratio * tau
         return (tau, sigma)
