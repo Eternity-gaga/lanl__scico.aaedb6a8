@@ -413,52 +413,6 @@ def load_image_data(
     npz_train_file = os.path.join(cache_path, data_mode + "_bsds_train.npz")
     npz_test_file = os.path.join(cache_path, data_mode + "_bsds_test.npz")
 
-    if os.path.isfile(npz_train_file) and os.path.isfile(npz_test_file):
-        # Load data and convert arrays to float32.
-        trdt = np.load(npz_train_file)  # Training
-        ttdt = np.load(npz_test_file)  # Testing
-        train_in = trdt["image"].astype(np.float32)
-        train_out = trdt["label"].astype(np.float32)
-        test_in = ttdt["image"].astype(np.float32)
-        test_out = ttdt["label"].astype(np.float32)
-
-        if check_img_data_requirements(
-            train_nimg,
-            test_nimg,
-            size,
-            gray_flag,
-            train_in.shape,
-            test_in.shape,
-            trdt["numimg"],
-            ttdt["numimg"],
-            verbose,
-        ):
-
-            train_ds: DataSetDict = {
-                "image": train_in,
-                "label": train_out,
-            }
-            test_ds: DataSetDict = {
-                "image": test_in,
-                "label": test_out,
-            }
-            if verbose:
-                print_info(
-                    "in",
-                    cache_path_display,
-                    train_ds["image"],
-                    train_ds["label"],
-                    test_ds["image"].shape[0],
-                )
-
-                print(
-                    "NOTE: If blur kernel or noise parameter are changed, the cache "
-                    "must be manually\n      deleted to ensure that the training data"
-                    " is regenerated with the new\n      parameters."
-                )
-
-            return train_ds, test_ds
-
     # Check if BSDS folder exists if not create and download BSDS data.
     bsds_cache_path = os.path.join(cache_path, "BSDS")
     if not os.path.isdir(bsds_cache_path):
