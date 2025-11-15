@@ -326,47 +326,46 @@ class ADMM(Optimizer):
         return u_list
 
     def step(self):
-        r"""Perform a single ADMM iteration.
+        """Perform a single ADMM iteration.
 
-        The primary variable :math:`\mb{x}` is updated by solving the the
+        The primary variable :math:`\\mb{x}` is updated by solving the the
         optimization problem
 
         .. math::
-            \mb{x}^{(k+1)} = \argmin_{\mb{x}} \; f(\mb{x}) + \sum_i
-            \frac{\rho_i}{2} \norm{\mb{z}^{(k)}_i - \mb{u}^{(k)}_i -
-            C_i \mb{x}}_2^2 \;.
+            \\mb{x}^{(k+1)} = \\argmin_{\\mb{x}} \\; f(\\mb{x}) + \\sum_i
+            \\frac{\\rho_i}{2} \\norm{\\mb{z}^{(k)}_i - \\mb{u}^{(k)}_i -
+            C_i \\mb{x}}_2^2 \\;.
 
-        Update auxiliary variables :math:`\mb{z}_i` and scaled Lagrange
-        multipliers :math:`\mb{u}_i`. The auxiliary variables are updated
+        Update auxiliary variables :math:`\\mb{z}_i` and scaled Lagrange
+        multipliers :math:`\\mb{u}_i`. The auxiliary variables are updated
         according to
 
         .. math::
-            \begin{aligned}
-            \mb{z}_i^{(k+1)} &= \argmin_{\mb{z}_i} \; g_i(\mb{z}_i) +
-            \frac{\rho_i}{2} \norm{\mb{z}_i - \mb{u}^{(k)}_i - C_i
-            \mb{x}^{(k+1)}}_2^2  \\
-            &= \mathrm{prox}_{g_i}(C_i \mb{x} + \mb{u}_i, 1 / \rho_i) \;,
-            \end{aligned}
+            \\begin{aligned}
+            \\mb{z}_i^{(k+1)} &= \\argmin_{\\mb{z}_i} \\; g_i(\\mb{z}_i) +
+            \\frac{\\rho_i}{2} \\norm{\\mb{z}_i - \\mb{u}^{(k)}_i - C_i
+            \\mb{x}^{(k+1)}}_2^2  \\\\
+            &= \\mathrm{prox}_{g_i}(C_i \\mb{x} + \\mb{u}_i, 1 / \\rho_i) \\;,
+            \\end{aligned}
 
         and the scaled Lagrange multipliers are updated according to
 
         .. math::
-            \mb{u}_i^{(k+1)} =  \mb{u}_i^{(k)} + C_i \mb{x}^{(k+1)} -
-            \mb{z}^{(k+1)}_i \;.
+            \\mb{u}_i^{(k+1)} =  \\mb{u}_i^{(k)} + C_i \\mb{x}^{(k+1)} -
+            \\mb{z}^{(k+1)}_i \\;.
         """
-
-        self.x = self.subproblem_solver.solve(self.x)
-
+        # Save previous z values for dual residual calculation
         self.z_list_old = self.z_list.copy()
-
-        for i, (rhoi, gi, Ci, zi, ui) in enumerate(
-            zip(self.rho_list, self.g_list, self.C_list, self.z_list, self.u_list)
-        ):
-            if self.alpha == 1.0:
-                Cix = Ci(self.x)
-            else:
-                Cix = self.alpha * Ci(self.x) + (1.0 - self.alpha) * zi
-            zi = gi.prox(Cix + ui, 1 / rhoi, v0=zi)
-            ui = ui + Cix - zi
-            self.z_list[i] = zi
-            self.u_list[i] = ui
+    
+        # x update
+        self.x = self.subproblem_solver.solve(self.x)
+    
+        # z and u updates
+        for i in range(len(self.g_list)):
+            Cix = self.C_list[i](self.x)
+            # Relaxation
+            Cix_hat = self.alpha * Cix + (1 - self.alpha) * self.z_list_old[i]
+            # z update via proximal operator
+            self.z_list[i] = self.g_list[i].prox(Cix_hat + self.u_list[i], 1.0 / self.rho_list[i])
+            # u update
+            self.u_list[i] += Cix_hat - self.z_list[i]
