@@ -46,23 +46,6 @@ def run_conf_files(vardict=None, path=None):
 
 
 def package_classes(package):
-    """Get a list of classes in a package.
-
-    Return a list of qualified names of classes in the specified
-    package. Classes in modules with names beginning with an "_" are
-    omitted, as are classes whose internal module name record is not
-    the same as the module in which they are found (i.e. indicating
-    that they have been imported from elsewhere).
-
-    Args:
-        package: Reference to package for which classes are to be listed
-          (not package name string).
-
-    Returns:
-        A list of qualified names of classes in the specified package.
-    """
-
-    classes = []
     # Iterate over modules in package
     for importer, modname, _ in pkgutil.walk_packages(
         path=package.__path__, prefix=(package.__name__ + "."), onerror=lambda x: None
@@ -83,6 +66,23 @@ def package_classes(package):
                     classes.append(modname + "." + obj.__name__)
 
     return classes
+    """Get a list of classes in a package.
+
+    Return a list of qualified names of classes in the specified
+    package. Classes in modules with names beginning with an "_" are
+    omitted, as are classes whose internal module name record is not
+    the same as the module in which they are found (i.e. indicating
+    that they have been imported from elsewhere).
+
+    Args:
+        package: Reference to package for which classes are to be listed
+          (not package name string).
+
+    Returns:
+        A list of qualified names of classes in the specified package.
+    """
+
+    classes = []
 
 
 def get_text_indentation(text, skiplines=0):
