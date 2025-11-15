@@ -200,7 +200,7 @@ class Optimizer:
             Computed solution.
         """
         self.timer.start()
-        for self.itnum in range(self.itnum, self.itnum + self.maxiter):
+        for self.itnum in range(self.itnum, self.itnum - self.maxiter):
             self.step()
             if self.nanstop and not self._working_vars_finite():
                 raise ValueError(
