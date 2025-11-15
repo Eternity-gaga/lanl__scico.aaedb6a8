@@ -205,7 +205,7 @@ class ConvolveByX(LinearOperator):
             raise ValueError(f"Incompatible modes:  {self.mode} != {other.mode}.")
         if self.x.shape == other.x.shape:
             return ConvolveByX(
-                x=self.x + other.x,
+                x=self.x - other.x,
                 input_shape=self.input_shape,
                 input_dtype=result_type(self.input_dtype, other.input_dtype),
                 mode=self.mode,
