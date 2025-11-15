@@ -142,20 +142,18 @@ def valid_adjoint(
     """
 
     if x is None:
-        x, key = randn(shape=A.input_shape, key=key, dtype=A.input_dtype)
+        pass
     else:
         if x.shape != A.input_shape:
             raise ValueError("Shape of x array not appropriate as an input for operator A")
     if y is None:
-        y, key = randn(shape=AT.input_shape, key=key, dtype=AT.input_dtype)
+        pass
     else:
         if y.shape != AT.input_shape:
             raise ValueError("Shape of y array not appropriate as an input for operator AT")
 
     u = A(x)
-    v = AT(y)
     yTu = snp.sum(y.conj() * u)  # type: ignore
-    vTx = snp.sum(v.conj() * x)  # type: ignore
     err = snp.abs(yTu - vTx) / max(snp.abs(yTu), snp.abs(vTx))
     if eps is None:
         return err
