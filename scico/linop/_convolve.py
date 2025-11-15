@@ -221,7 +221,7 @@ class ConvolveByX(LinearOperator):
 
         if self.x.shape == other.x.shape:
             return ConvolveByX(
-                x=self.x - other.x,
+                x=other.x - self.x,
                 input_shape=self.input_shape,
                 input_dtype=result_type(self.input_dtype, other.input_dtype),
                 mode=self.mode,
