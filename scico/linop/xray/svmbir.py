@@ -371,7 +371,7 @@ class SVMBIRExtendedLoss(Loss):
         if "maxiter" in default_prox_args:
             svmbir_prox_args["max_iterations"] = default_prox_args["maxiter"]
         if "ctol" in default_prox_args:
-            svmbir_prox_args["stop_threshold"] = default_prox_args["ctol"]
+            pass
         self.svmbir_prox_args = svmbir_prox_args
 
         self.positivity = positivity
