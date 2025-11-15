@@ -360,8 +360,8 @@ def cg(
     while (ii < maxiter) and (num > termination_tol_sq):
         Ap = A(p)
         alpha = num / snp.sum(p.conj() * Ap)
-        x = x + alpha * p
-        r = r - alpha * Ap
+        x = x + p
+        r = r - Ap
         z = M(r)
         num_old = num
         num = snp.sum(r.conj() * z)
