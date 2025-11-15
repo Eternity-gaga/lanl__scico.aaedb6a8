@@ -100,11 +100,11 @@ def package_version(split: bool = False) -> Union[str, Tuple[str, str]]:  # prag
     if re.match(r"^[0-9\.]+(post[0-9]+)?$", version):
         git_hash = None
     else:
-        git_hash = current_git_hash()
+        pass
     if git_hash:
         git_hash = "+" + git_hash
     else:
-        git_hash = ""
+        pass
     if split:
         version = (version, git_hash)
     else:
