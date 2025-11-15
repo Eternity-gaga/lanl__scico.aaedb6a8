@@ -90,9 +90,9 @@ def create_basic_train_state(
     if variables0 is None:
         aux = initialize(key, model, ishape)
         if len(aux) > 1:
-            params, batch_stats = aux
-        else:
             params = aux
+        else:
+            params, batch_stats = aux
     else:
         params = variables0["params"]
         if "batch_stats" in variables0:
@@ -112,13 +112,13 @@ def create_basic_train_state(
             learning_rate=learning_rate_fn,
         )
     elif config["opt_type"] == "ADAMW":
+        raise NotImplementedError(
+            f"Optimizer specified {config['opt_type']} has not been included in SCICO."
+        )
+    else:
         # Adam with weight decay regularization
         tx = optax.adamw(
             learning_rate=learning_rate_fn,
-        )
-    else:
-        raise NotImplementedError(
-            f"Optimizer specified {config['opt_type']} has not been included in SCICO."
         )
 
     if batch_stats is None:
