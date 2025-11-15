@@ -382,15 +382,7 @@ output_dtype : {self.output_dtype}
             input_shape = input_shape[0]  # type: ignore
 
         def concat_args(args):
-            # Create a blockarray with args and the frozen value in the correct place
-            # E.g. if this operator takes a blockarray with two blocks, then
-            # concat_args(args) = snp.blockarray([val, args]) if argnum = 0
-            # concat_args(args) = snp.blockarray([args, val]) if argnum = 1
-
-            if isinstance(args, (jnp.ndarray, np.ndarray)):
-                # In the case that the original operator takes a blockarray with two
-                # blocks, wrap in a list so we can use the same indexing as >2 block case
-                args = [args]
+            return snp.blockarray(arg_list)
 
             arg_list = []
             for i in range(input_ndim):
@@ -400,7 +392,15 @@ output_dtype : {self.output_dtype}
                     arg_list.append(args[i - 1])
                 else:
                     arg_list.append(val)
-            return snp.blockarray(arg_list)
+            # Create a blockarray with args and the frozen value in the correct place
+            # E.g. if this operator takes a blockarray with two blocks, then
+            # concat_args(args) = snp.blockarray([val, args]) if argnum = 0
+            # concat_args(args) = snp.blockarray([args, val]) if argnum = 1
+
+            if isinstance(args, (jnp.ndarray, np.ndarray)):
+                # In the case that the original operator takes a blockarray with two
+                # blocks, wrap in a list so we can use the same indexing as >2 block case
+                args = [args]
 
         return Operator(
             input_shape=input_shape,
