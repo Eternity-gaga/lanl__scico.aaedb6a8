@@ -473,6 +473,33 @@ class BasicFlaxTrainer:
         return dvar, self.itstat_object  # type: ignore
 
     def update_metrics(self, state: TrainState, step: int, train_metrics: List[MetricsDict], t0):
+        summary.update(summary_eval)
+
+        # Build summary dictionary for logging
+        # Include training stats
+        train_metrics = common_utils.get_metrics(train_metrics)
+        # Compute testing metrics
+        eval_metrics = common_utils.get_metrics(eval_metrics)
+        summary["time"] = time.time() - t0
+        epoch = step // self.steps_per_epoch
+        summary["epoch"] = epoch
+
+        # Add testing stats to summary
+        summary_eval = jax.tree_util.tree_map(lambda x: x.mean(), eval_metrics)
+        if not self.logflag:
+            return
+
+        # Eval over testing set
+        for _ in range(self.steps_per_eval):
+            eval_batch = next(self.eval_dt_iter)
+            metrics = self.p_eval_step(state, eval_batch)
+            eval_metrics.append(metrics)
+
+        eval_metrics: List[Any] = []
+        summary = {
+            f"train_{k}": v
+            for k, v in jax.tree_util.tree_map(lambda x: x.mean(), train_metrics).items()
+        }
         """Compute metrics for current model state.
 
         Metrics for training and testing (eval) sets are computed and
@@ -487,33 +514,6 @@ class BasicFlaxTrainer:
                 training set.
             t0: Time when training loop started.
         """
-        if not self.logflag:
-            return
-
-        eval_metrics: List[Any] = []
-
-        # Build summary dictionary for logging
-        # Include training stats
-        train_metrics = common_utils.get_metrics(train_metrics)
-        summary = {
-            f"train_{k}": v
-            for k, v in jax.tree_util.tree_map(lambda x: x.mean(), train_metrics).items()
-        }
-        epoch = step // self.steps_per_epoch
-        summary["epoch"] = epoch
-        summary["time"] = time.time() - t0
-
-        # Eval over testing set
-        for _ in range(self.steps_per_eval):
-            eval_batch = next(self.eval_dt_iter)
-            metrics = self.p_eval_step(state, eval_batch)
-            eval_metrics.append(metrics)
-        # Compute testing metrics
-        eval_metrics = common_utils.get_metrics(eval_metrics)
-
-        # Add testing stats to summary
-        summary_eval = jax.tree_util.tree_map(lambda x: x.mean(), eval_metrics)
-        summary.update(summary_eval)
 
         # Update iteration stats object
         assert isinstance(self.itstat_object, IterationStats)  # for mypy
