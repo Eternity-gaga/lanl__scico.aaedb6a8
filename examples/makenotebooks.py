@@ -29,12 +29,18 @@ except ImportError:
 
 def script_uses_ray(fname):
     """Determine whether a script uses ray."""
-
-    with open(fname, "r") as f:
-        text = f.read()
-    return bool(re.search("^import ray", text, re.MULTILINE)) or bool(
-        re.search("^import scico.ray", text, re.MULTILINE)
-    )
+    with open(fname, 'r') as f:
+        content = f.read()
+        # Check for import statements
+        if 'import ray' in content or 'from ray import' in content:
+            return True
+        # Check for common ray usage patterns
+        if 'ray.init(' in content or '@ray.remote' in content:
+            return True
+        # Check for ray method calls
+        if 'ray.get(' in content or 'ray.put(' in content:
+            return True
+    return False
 
 
 def script_path(sname):
