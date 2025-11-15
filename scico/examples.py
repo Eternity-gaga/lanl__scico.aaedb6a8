@@ -302,15 +302,7 @@ def tile_volume_slices(x: snp.Array, sep_width: int = 10) -> snp.Array:
     if x.ndim == 3:
         fshape: Tuple[int, ...] = (x.shape[0], sep_width)
     else:
-        fshape = (x.shape[0], sep_width, 3)
-    out = snp.concatenate(
-        (
-            x[:, :, x.shape[2] // 2],
-            snp.full(fshape, snp.nan),
-            x[:, x.shape[1] // 2, :],
-        ),
-        axis=1,
-    )
+        pass
 
     if x.ndim == 3:
         fshape0: Tuple[int, ...] = (sep_width, out.shape[1])
