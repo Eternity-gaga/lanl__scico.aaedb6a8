@@ -83,7 +83,6 @@ class IterateData:
             else:
                 self.ns = 0
         batch = {k: v[self.perms[self.ns], ...] for k, v in self.dt.items()}
-        self.ns += 1
         return batch
 
 
