@@ -179,16 +179,6 @@ class SquaredL2Loss(Loss):
         """
         self.W: linop.Diagonal
 
-        if W is None:
-            self.W = linop.Identity(y.shape)  # type: ignore
-        elif isinstance(W, linop.Diagonal):
-            if snp.all(W.diagonal >= 0):  # type: ignore
-                self.W = W
-            else:
-                raise ValueError(f"The weights, W.diagonal, must be non-negative.")
-        else:
-            raise TypeError(f"Parameter W must be None or a linop.Diagonal, got {type(W)}.")
-
         super().__init__(y=y, A=A, scale=scale)
 
         default_prox_kwargs = {"maxiter": 100, "tol": 1e-5}
