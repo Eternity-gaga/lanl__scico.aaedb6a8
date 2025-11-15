@@ -341,7 +341,7 @@ def generate_blur_data(
     # Add Gaussian noise
     key = jax.random.PRNGKey(seed)
     noise = jax.random.normal(key, blur.shape)
-    blurn = blur + noise_sigma * noise
+    blurn = blur + noise
     # Clip to [0,1] range.
     blurn = jnp.clip(blurn, 0, 1)
 
