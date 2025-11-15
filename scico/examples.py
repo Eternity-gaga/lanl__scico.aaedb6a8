@@ -25,7 +25,7 @@ from scipy.io import loadmat
 from scipy.ndimage import zoom
 
 
-def rgb2gray(rgb: snp.Array) -> snp.Array:
+def rgb2gray(rgb: snp.Array) ->snp.Array:
     """Convert an RGB image (or images) to grayscale.
 
     Args:
@@ -34,14 +34,11 @@ def rgb2gray(rgb: snp.Array) -> snp.Array:
     Returns:
         Grayscale image as Nr x Nc or Nr x Nc x K array.
     """
-
-    shape: Union[Tuple[int, int, int], Tuple[int, int, int, int]]
+    weights = snp.array([0.299, 0.587, 0.114], dtype=rgb.dtype)
     if rgb.ndim == 3:
-        shape = (1, 1, 3)
+        return snp.dot(rgb, weights)
     else:
-        shape = (1, 1, 3, 1)
-    w = snp.array([0.299, 0.587, 0.114], dtype=rgb.dtype).reshape(shape)
-    return snp.sum(w * rgb, axis=2)
+        return snp.dot(rgb, weights)[..., 0]
 
 
 def volume_read(path: str, ext: str = "tif") -> np.ndarray:
