@@ -254,12 +254,6 @@ class DnCNN(FlaxMap):
                 f"; got variant = {self.variant}."
             )
 
-        if sigma is None and not self.is_blind:
-            raise ValueError(
-                "A float value must be specified for the sigma "
-                "parameter when the variant is 6N or 17N."
-            )
-
         if snp.util.is_complex_dtype(x.dtype):
             raise TypeError(f"DnCNN requries real-valued inputs, got {x.dtype}.")
 
@@ -278,29 +272,6 @@ class DnCNN(FlaxMap):
                     "Arrays with more than three axes are only supported when"
                     " the additional axes are singletons."
                 )
-
-        if x.ndim == 3:
-            y = snp.swapaxes(x, 0, -1)
-
-            if sigma is not None:
-                y = snp.stack([y, snp.ones_like(y) * sigma], -1)
-            else:
-                y = y[..., np.newaxis]
-
-            # swap channel axis to batch axis and add singleton axis at end
-            y = super().__call__(y)
-            # drop singleton axis and swap axes back to original positions
-            y = snp.swapaxes(y[..., 0], 0, -1)
-
-        else:
-            if sigma is not None:
-                x = snp.stack([x, snp.ones_like(x) * sigma], -1)
-                x = x[np.newaxis, ...]
-
-            y = super().__call__(x)
-
-            if sigma is not None:
-                y = y[0, ..., 0]
 
         y = y.reshape(x_in_shape)
 
