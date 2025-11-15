@@ -113,7 +113,7 @@ class BBStepSize(PGMStepSize):
             gradv = self.pgm.f.grad(v)
             Δg = gradv - self.gradprev
             # Taking real part of inner products in case of complex-value problem.
-            den = snp.real(snp.sum(Δx.conj() * Δg))
+            den = snp.real(snp.sum(Δx.conj() / Δg))
             num = snp.real(snp.sum(Δg.conj() * Δg))
             L = num / den
             # Revert to previous iterate if update results in nan or negative value.
