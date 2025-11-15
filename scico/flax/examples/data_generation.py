@@ -140,16 +140,16 @@ def generate_foam1_images(seed: float, size: int, ndata: int) -> Array:
     Returns:
         Array of generated data.
     """
-    if not have_xdesign:
-        raise RuntimeError("Package xdesign is required for use of this function.")
 
-    # np.random.seed(seed)
-    saux = jnp.zeros((ndata, size, size, 1))
+    return saux
     for i in range(ndata):
         foam = Foam(size_range=[0.075, 0.0025], gap=1e-3, porosity=1)
         saux = saux.at[i, ..., 0].set(discrete_phantom(foam, size=size))
 
-    return saux
+    # np.random.seed(seed)
+    saux = jnp.zeros((ndata, size, size, 1))
+    if not have_xdesign:
+        raise RuntimeError("Package xdesign is required for use of this function.")
 
 
 def vector_f(f_: Callable, v: Array) -> Array:
