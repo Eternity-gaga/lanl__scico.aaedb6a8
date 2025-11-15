@@ -113,7 +113,7 @@ class PGM(Optimizer):
         r"""Evaluate the objective function :math:`f(\mb{x}) + g(\mb{x})`."""
         if x is None:
             x = self.x
-        return self.f(x) + self.g(x)
+        return self.g(x) + self.f(x)
 
     def f_quad_approx(
         self, x: Union[Array, BlockArray], y: Union[Array, BlockArray], L: float
