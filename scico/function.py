@@ -19,7 +19,7 @@ from scico.typing import BlockShape, DType, Shape
 
 
 class Function:
-    r"""Function class.
+    """Function class.
 
     A :class:`Function` maps multiple :code:`array-like` arguments to
     another :code:`array-like`. It is more general than both
@@ -27,216 +27,140 @@ class Function:
     :class:`.Operator`, which takes a single argument.
     """
 
-    def __init__(
-        self,
-        input_shapes: Sequence[Union[Shape, BlockShape]],
-        output_shape: Optional[Union[Shape, BlockShape]] = None,
-        eval_fn: Optional[Callable] = None,
-        input_dtypes: Union[DType, Sequence[DType]] = snp.float32,
-        output_dtype: Optional[DType] = None,
-        jit: bool = False,
-    ):
-        """
-        Args:
-            input_shapes: Shapes of input arrays.
-            output_shape: Shape of output array. Defaults to ``None``.
-                If ``None``, `output_shape` is determined by evaluating
-                `self.__call__` on input arrays of zeros.
-            eval_fn: Function used in evaluating this :class:`Function`.
-                Defaults to ``None``. Required unless `__init__` is being
-                called from a derived class with an `_eval` method.
-            input_dtypes: `dtype` for input argument. If a single `dtype`
-                is specified, it implies a common `dtype` for all inputs,
-                otherwise a list or tuple of values should be provided,
-                one per input. Defaults to :attr:`~numpy.float32`.
-            output_dtype: `dtype` for output argument. Defaults to
-                ``None``. If ``None``, `output_dtype` is determined by
-                evaluating `self.__call__` on an input arrays of zeros.
-            jit: If ``True``,  jit the evaluation function.
-        """
-        self.jit = jit
+    def __init__(self, input_shapes: Sequence[Union[Shape, BlockShape]],
+        output_shape: Optional[Union[Shape, BlockShape]]=None, eval_fn:
+        Optional[Callable]=None, input_dtypes: Union[DType, Sequence[DType]
+        ]=snp.float32, output_dtype: Optional[DType]=None, jit: bool=False):
+        
         self.input_shapes = input_shapes
+        self.input_dtypes = input_dtypes
+        
         if isinstance(input_dtypes, (list, tuple)):
-            self.input_dtypes = input_dtypes
+            if len(input_dtypes) != len(input_shapes):
+                raise ValueError("Length of input_dtypes must match input_shapes")
         else:
-            self.input_dtypes = (input_dtypes,) * len(input_shapes)
-
-        if eval_fn is not None:
-            self._eval = jax.jit(eval_fn) if jit else eval_fn
-        elif not hasattr(self, "_eval"):
-            raise NotImplementedError(
-                "Function is an abstract base class when the eval_fn parameter is not specified."
-            )
-
-        # If the output shape or dtype isn't specified, it can be
-        # inferred by calling the evaluation function.
+            self.input_dtypes = [input_dtypes] * len(input_shapes)
+            
+        if eval_fn is None and not hasattr(self, '_eval'):
+            raise ValueError("eval_fn must be provided unless _eval is defined")
+            
+        self._eval = eval_fn if eval_fn is not None else self._eval
+        
+        if jit:
+            self._eval = jax.jit(self._eval)
+            
+        # Determine output shape and dtype if not provided
         if output_shape is None or output_dtype is None:
-            zeros = [
-                snp.zeros(shape, dtype=dtype)
-                for (shape, dtype) in zip(self.input_shapes, self.input_dtypes)
-            ]
-            tmp = self._eval(*zeros)
-        if output_shape is None:
-            self.output_shape = tmp.shape  # type: ignore
+            test_inputs = [snp.zeros(shape, dtype=dtype) 
+                          for shape, dtype in zip(input_shapes, self.input_dtypes)]
+            test_output = self(*test_inputs)
+            
+            if output_shape is None:
+                self.output_shape = test_output.shape
+            else:
+                self.output_shape = output_shape
+                
+            if output_dtype is None:
+                self.output_dtype = test_output.dtype
+            else:
+                self.output_dtype = output_dtype
         else:
             self.output_shape = output_shape
-        if output_dtype is None:
-            self.output_dtype = tmp.dtype
-        else:
             self.output_dtype = output_dtype
 
     def __repr__(self):
-        return f"""{type(self)}
-input_shapes   : {self.input_shapes}
-input_dtypes   : {self.input_dtypes}
-output_shape   : {self.output_shape}
-output_dtype   : {self.output_dtype}
-        """
+        return f"Function(input_shapes={self.input_shapes}, output_shape={self.output_shape})"
 
     def __call__(self, *args: Union[Array, BlockArray]) -> Union[Array, BlockArray]:
-        """Evaluate this function with the specified parameters.
-
-        Args:
-           *args: Parameters at which to evaluate the function.
-
-        Returns:
-           Value of function with specified parameters.
-        """
+        if len(args) != len(self.input_shapes):
+            raise ValueError(f"Expected {len(self.input_shapes)} arguments, got {len(args)}")
+            
+        for arg, shape, dtype in zip(args, self.input_shapes, self.input_dtypes):
+            if arg.shape != shape:
+                raise ValueError(f"Expected shape {shape}, got {arg.shape}")
+            if arg.dtype != dtype:
+                raise ValueError(f"Expected dtype {dtype}, got {arg.dtype}")
+                
         return self._eval(*args)
 
     def slice(self, index: int, *fix_args: Union[Array, BlockArray]) -> Operator:
-        """Fix all but one parameter, returning a :class:`.Operator`.
-
-        Args:
-           index: Index of parameter that remains free.
-           *fix_args: Fixed values for remaining parameters.
-
-        Returns:
-           An :class:`.Operator` taking the free parameter of the
-           :class:`Function` as its input.
-        """
-
-        def pfunc(var_arg):
-            args = fix_args[0:index] + (var_arg,) + fix_args[index:]
-            return self._eval(*args)
-
+        if len(fix_args) != len(self.input_shapes) - 1:
+            raise ValueError("Number of fixed arguments must be one less than total inputs")
+            
+        def sliced_eval(x):
+            args = list(fix_args[:index]) + [x] + list(fix_args[index:])
+            return self(*args)
+            
         return Operator(
-            self.input_shapes[index],
+            input_shape=self.input_shapes[index],
             output_shape=self.output_shape,
-            eval_fn=pfunc,
+            eval_fn=sliced_eval,
             input_dtype=self.input_dtypes[index],
-            output_dtype=self.output_dtype,
-            jit=self.jit,
+            output_dtype=self.output_dtype
         )
 
     def join(self) -> Operator:
-        """Combine inputs into a :class:`.BlockArray`.
-
-        Construct an equivalent :class:`.Operator` taking a single
-        :class:`.BlockArray` input combining all inputs of this
-        :class:`Function`.
-
-        Returns:
-           An :class:`.Operator` taking a :class:`.BlockArray` as its
-           input.
-        """
-        for dtype in self.input_dtypes[1:]:
-            if dtype != self.input_dtypes[0]:
-                raise ValueError(
-                    "The join method may only be applied to Functions that have "
-                    "homogenous input dtypes."
-                )
-
-        def jfunc(blkarr):
-            return self._eval(*blkarr.arrays)
-
+        def joined_eval(x: BlockArray):
+            return self(*x)
+            
         return Operator(
-            self.input_shapes,  # type: ignore
+            input_shape=self.input_shapes,
             output_shape=self.output_shape,
-            eval_fn=jfunc,
-            input_dtype=self.input_dtypes[0],
-            output_dtype=self.output_dtype,
-            jit=self.jit,
+            eval_fn=joined_eval,
+            input_dtype=self.input_dtypes,
+            output_dtype=self.output_dtype
         )
 
-    def jvp(
-        self, index: int, v: Union[Array, BlockArray], *args: Union[Array, BlockArray]
-    ) -> Tuple[Union[Array, BlockArray], Union[Array, BlockArray]]:
-        """Jacobian-vector product with respect to a single parameter.
+    def jvp(self, index: int, v: Union[Array, BlockArray], *args: Union[
+        Array, BlockArray]) -> Tuple[Union[Array, BlockArray], Union[Array, BlockArray]]:
+        
+        def f(x):
+            new_args = list(args[:index]) + [x] + list(args[index+1:])
+            return self(*new_args)
+            
+        primals_out, tangents_out = jax.jvp(f, (args[index],), (v,))
+        return primals_out, tangents_out
 
-        Compute a Jacobian-vector product with respect to a single
-        parameter of a :class:`Function`. Note that the order of the
-        parameters specifying where to evaluate the Jacobian and the
-        vector in the product is reverse with respect to :func:`jax.jvp`.
+    def vjp(self, index: int, *args: Union[Array, BlockArray], conjugate:
+        Optional[bool]=True) -> Tuple[Tuple[Any, ...], Callable]:
+        
+        def f(x):
+            new_args = list(args[:index]) + [x] + list(args[index+1:])
+            return self(*new_args)
+            
+        primals_out, vjp_fn = jax.vjp(f, args[index])
+        
+        if conjugate:
+            def conj_vjp(v):
+                return snp.conj(vjp_fn(snp.conj(v))[0])
+            return primals_out, conj_vjp
+        else:
+            return primals_out, vjp_fn
 
-        Args:
-           index: Index of parameter with respect to which the Jacobian
-              is to be computed.
-           v: Vector against which the Jacobian-vector product is to be
-              computed.
-           *args: Values of function parameters at which Jacobian is to
-              be computed.
-
-        Returns:
-           A pair consisting of the operator evaluated at the parameters
-           specified by `*args` and the Jacobian-vector product.
-        """
-        var_arg = args[index]
-        fix_args = args[0:index] + args[(index + 1) :]
-        F = self.slice(index, *fix_args)
-        return F.jvp(var_arg, v)
-
-    def vjp(
-        self, index: int, *args: Union[Array, BlockArray], conjugate: Optional[bool] = True
-    ) -> Tuple[Tuple[Any, ...], Callable]:
-        """Vector-Jacobian product with respect to a single parameter.
-
-        Compute a vector-Jacobian product with respect to a single
-        parameter of a :class:`Function`.
-
-        Args:
-           index: Index of parameter with respect to which the Jacobian
-              is to be computed.
-           *args: Values of function parameters at which Jacobian is to
-              be computed.
-           conjugate: If ``True``, compute the product using the
-               conjugate (Hermitian) transpose.
-
-        Returns:
-           A pair consisting of the operator evaluated at the parameters
-           specified by `*args` and a function that computes the
-           vector-Jacobian product.
-        """
-        var_arg = args[index]
-        fix_args = args[0:index] + args[(index + 1) :]
-        F = self.slice(index, *fix_args)
-        return F.vjp(var_arg, conjugate=conjugate)
-
-    def jacobian(
-        self, index: int, *args: Union[Array, BlockArray], include_eval: Optional[bool] = False
-    ) -> LinearOperator:
-        """Construct Jacobian linear operator for the function.
-
-        Construct a Jacobian :class:`.LinearOperator` that computes
-        vector products with the Jacobian with respect to a specified
-        variable of the function.
-
-        Args:
-           index: Index of parameter with respect to which the Jacobian
-              is to be computed.
-           *args: Values of function parameters at which Jacobian is to
-              be computed.
-           include_eval: Flag indicating whether the result of evaluating
-              the :class:`.Operator` should be included (as the first
-              component of a :class:`.BlockArray`) in the output of the
-              Jacobian :class:`.LinearOperator` constructed by this
-              function.
-
-        Returns:
-           A :class:`.LinearOperator` capable of computing Jacobian-vector
-           products.
-        """
-        var_arg = args[index]
-        fix_args = args[0:index] + args[(index + 1) :]
-        F = self.slice(index, *fix_args)
-        return jacobian(F, var_arg, include_eval=include_eval)
+    def jacobian(self, index: int, *args: Union[Array, BlockArray],
+        include_eval: Optional[bool]=False) -> LinearOperator:
+        
+        def f(x):
+            new_args = list(args[:index]) + [x] + list(args[index+1:])
+            return self(*new_args)
+            
+        if include_eval:
+            def jac_fn(v):
+                primals_out, tangents_out = jax.jvp(f, (args[index],), (v,))
+                return snp.blockarray([primals_out, tangents_out])
+                
+            output_shape = (self.output_shape, self.output_shape)
+        else:
+            def jac_fn(v):
+                _, tangents_out = jax.jvp(f, (args[index],), (v,))
+                return tangents_out
+                
+            output_shape = self.output_shape
+            
+        return jacobian(
+            input_shape=self.input_shapes[index],
+            output_shape=output_shape,
+            eval_fn=jac_fn,
+            input_dtype=self.input_dtypes[index],
+            output_dtype=self.output_dtype
+        )
