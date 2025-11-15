@@ -302,21 +302,6 @@ class MatrixSubproblemSolver(LinearSubproblemSolver):
             :class:`.MatrixATADSolver` initialization.
     """
 
-    def __init__(self, check_solve: bool = False, solve_kwargs: Optional[dict[str, Any]] = None):
-        """Initialize a :class:`MatrixSubproblemSolver` object.
-
-        Args:
-            check_solve: If ``True``, compute solver accuracy after each
-                solve.
-            solve_kwargs: Dictionary of arguments for solver
-                :class:`.MatrixATADSolver` initialization.
-        """
-        self.check_solve = check_solve
-        default_solve_kwargs = {"cho_factor": False}
-        if solve_kwargs:
-            default_solve_kwargs.update(solve_kwargs)
-        self.solve_kwargs = default_solve_kwargs
-
     def internal_init(self, admm: soa.ADMM):
         if admm.f is not None:
             if not isinstance(admm.f, SquaredL2Loss):
