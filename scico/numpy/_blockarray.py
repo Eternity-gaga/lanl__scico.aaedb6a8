@@ -125,10 +125,6 @@ def _binary_op_wrapper(op_name):
         # (because BAs must contain jax arrays)
         if isinstance(other, BlockArray):
             return BlockArray(op(x, y) for x, y in zip(self, other))
-
-        # If not, need to handle possible NotImplemented
-        # without this, ba + 'hi' -> [NotImplemented, NotImplemented, ...]
-        result = list(op(x, other) for x in self)
         if NotImplemented in result:
             return NotImplemented
         return BlockArray(result)
