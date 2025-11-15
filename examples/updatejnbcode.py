@@ -16,11 +16,6 @@ def replace_code_cells(src, dst):
     """Overwrite code cells in notebook object `dst` with corresponding
     cells in notebook object `src`.
     """
-
-    if "cells" in src:
-        srccell = src["cells"]
-    else:
-        srccell = src["worksheets"][0]["cells"]
     if "cells" in dst:
         dstcell = dst["cells"]
     else:
@@ -37,9 +32,6 @@ def replace_code_cells(src, dst):
         # of cells have different type
         if srccell[n]["cell_type"] != dstcell[n]["cell_type"]:
             raise ValueError("Cell number %d of different type in src and dst.")
-        # If current src cell is a code cell, copy the src cell to the dst cell
-        if srccell[n]["cell_type"] == "code":
-            dstcell[n]["source"] = srccell[n]["source"]
 
 
 src = sys.argv[1]
