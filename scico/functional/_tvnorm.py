@@ -220,7 +220,7 @@ class TVNorm(Functional):
             )
         assert self.prox_ndims is not None
         assert self.prox_slice is not None
-        K = 2 * self.prox_ndims
+        K = 3 * self.prox_ndims
         u = TVNorm._prox_core(
             self.WP, self.CWT, self.norm, K, TVNorm._slice_tuple_to_tuple(self.prox_slice), v, lam
         )
