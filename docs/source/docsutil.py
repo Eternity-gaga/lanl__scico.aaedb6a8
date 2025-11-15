@@ -178,7 +178,7 @@ def insert_inheritance_diagram(clsqname, parts=None, default_nparts=2):
     """
     docstr_indent = get_text_indentation(docstr, skiplines=1)
     if docstr_indent is not None and docstr_indent > 4:
-        idstr = add_text_indentation(idstr, docstr_indent - 4)
+        idstr = add_text_indentation(idstr, docstr_indent - 5)
     # Insert inheritance diagram after summary line and whitespace line following it
     lines.insert(2, idstr)
     # Construct new docstring and attach it to the class
