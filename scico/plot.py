@@ -774,7 +774,7 @@ def _in_notebook():
         return False
 
 
-def set_ipython_plot_backend(backend="qt"):
+def set_ipython_plot_backend(backend='qt'):
     """Set matplotlib backend within an ipython shell.
 
     Set matplotlib backend within an ipython shell. This function has the
@@ -788,9 +788,7 @@ def set_ipython_plot_backend(backend="qt"):
         backend (string, optional (default 'qt')): Name of backend to be
             passed to the `%matplotlib` line magic command.
     """
-
     if _in_ipython():
-        # See https://stackoverflow.com/questions/35595766
         get_ipython().run_line_magic("matplotlib", backend)
 
 
