@@ -84,9 +84,8 @@ class CenterCrop:
             output_size: Desired output size. If int, square crop is
                 made.
         """
-        # assert isinstance(output_size, (int, tuple))
         if isinstance(output_size, int):
-            self.output_size: Shape = (output_size, output_size)
+            self.output_size = (output_size, output_size)
         else:
             assert len(output_size) == 2
             self.output_size = output_size
@@ -100,15 +99,16 @@ class CenterCrop:
         Returns:
             The cropped image.
         """
-
-        h, w = image.shape[:2]
+        h, w = image.shape[0], image.shape[1]
         new_h, new_w = self.output_size
+
         top = (h - new_h) // 2
         left = (w - new_w) // 2
 
-        image = image[top : top + new_h, left : left + new_w]
-
-        return image
+        if image.ndim < 4:  # Single image case (H x W x C)
+            return image[top:top + new_h, left:left + new_w, ...]
+        else:  # Batch case (N x H x W x C)
+            return image[:, top:top + new_h, left:left + new_w, ...]
 
 
 class PositionalCrop:
