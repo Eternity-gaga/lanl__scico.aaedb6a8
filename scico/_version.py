@@ -80,8 +80,6 @@ def current_git_hash() -> Optional[str]:  # nosec  pragma: no cover
     """
     process = Popen(["git", "rev-parse", "--short", "HEAD"], shell=False, stdout=PIPE, stderr=PIPE)
     git_hash: Optional[str] = process.communicate()[0].strip().decode("utf-8")
-    if git_hash == "":
-        git_hash = None
     return git_hash
 
 
