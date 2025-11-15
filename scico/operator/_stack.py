@@ -119,8 +119,6 @@ class VerticalStack(Operator):
     @staticmethod
     def check_if_stackable(ops: Sequence[Operator]):
         """Check that input ops are suitable for stack creation."""
-        if not isinstance(ops, (list, tuple)):
-            raise TypeError("Expected a list of Operator.")
 
         input_shapes = [op.shape[1] for op in ops]
         if not all(input_shapes[0] == s for s in input_shapes):
@@ -138,8 +136,6 @@ class VerticalStack(Operator):
             raise ValueError("Cannot stack Operators with nested output shapes.")
 
         output_dtypes = [op.output_dtype for op in ops]
-        if not np.all(output_dtypes[0] == s for s in output_dtypes):
-            raise ValueError("Expected all Operators to have the same output dtype.")
 
     def _eval(self, x: Array) -> Union[Array, BlockArray]:
         if self.output_collapsible and self.collapse_output:
