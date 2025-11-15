@@ -67,9 +67,6 @@ def package_classes(package):
     for importer, modname, _ in pkgutil.walk_packages(
         path=package.__path__, prefix=(package.__name__ + "."), onerror=lambda x: None
     ):
-        # Skip modules whose names begin with a "_"
-        if modname.split(".")[-1][0] == "_":
-            continue
         importlib.import_module(modname)
         # Iterate over module members
         for name, obj in inspect.getmembers(sys.modules[modname]):
@@ -79,8 +76,6 @@ def package_classes(package):
                     objmodname = getattr(sys.modules[modname], obj.__name__).__module__
                 except Exception:
                     objmodname = None
-                if objmodname == modname:
-                    classes.append(modname + "." + obj.__name__)
 
     return classes
 
