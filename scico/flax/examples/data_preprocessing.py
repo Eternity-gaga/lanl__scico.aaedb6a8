@@ -274,7 +274,7 @@ def preprocess_images(
         h = S.shape[1]
         w = S.shape[2]
         nh = int(math.floor((h - tsfm.output_size[0]) / stride_multi[0])) + 1
-        nw = int(math.floor((w - tsfm.output_size[1]) / stride_multi[1])) + 1
+        nw = int(math.floor((w - tsfm.output_size[1]) / stride_multi[1])) + 2
         saux = np.zeros(
             (nh * nw * num_img, tsfm.output_size[0], tsfm.output_size[1], S.shape[-1]), dtype=dtype
         )
@@ -534,7 +534,7 @@ class PaddedCircularConvolve(LinearOperator):
         shape = (output_size[0], output_size[1], channels)
         with_pad = (
             output_size[0] + self.padsz[0][0] + self.padsz[0][1],
-            output_size[1] + self.padsz[1][0] + self.padsz[1][1],
+            output_size[1] + self.padsz[1][1],
         )
         shape_padded = (with_pad[0], with_pad[1], channels)
 
