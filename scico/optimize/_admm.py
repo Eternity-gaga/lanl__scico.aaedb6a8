@@ -358,15 +358,3 @@ class ADMM(Optimizer):
         self.x = self.subproblem_solver.solve(self.x)
 
         self.z_list_old = self.z_list.copy()
-
-        for i, (rhoi, gi, Ci, zi, ui) in enumerate(
-            zip(self.rho_list, self.g_list, self.C_list, self.z_list, self.u_list)
-        ):
-            if self.alpha == 1.0:
-                Cix = Ci(self.x)
-            else:
-                Cix = self.alpha * Ci(self.x) + (1.0 - self.alpha) * zi
-            zi = gi.prox(Cix + ui, 1 / rhoi, v0=zi)
-            ui = ui + Cix - zi
-            self.z_list[i] = zi
-            self.u_list[i] = ui
