@@ -318,6 +318,19 @@ class MatrixSubproblemSolver(LinearSubproblemSolver):
         self.solve_kwargs = default_solve_kwargs
 
     def internal_init(self, admm: soa.ADMM):
+
+        if admm.f is None:
+            A = snp.zeros(admm.C_list[0].input_shape[0], dtype=admm.C_list[0].input_dtype)
+            W = None
+        else:
+            A = admm.f.A
+            W = 2.0 * self.admm.f.scale * admm.f.W  # type: ignore
+        for i, Ci in enumerate(admm.C_list):
+            if not isinstance(Ci, (Diagonal, MatrixOperator)):
+                raise TypeError(
+                    "MatrixSubproblemSolver requires C[{i}] to be a Diagonal or MatrixOperator; "
+                    f"got {type(Ci)}."
+                )
         if admm.f is not None:
             if not isinstance(admm.f, SquaredL2Loss):
                 raise TypeError(
@@ -329,26 +342,13 @@ class MatrixSubproblemSolver(LinearSubproblemSolver):
                     "MatrixSubproblemSolver requires f.A to be a Diagonal or MatrixOperator; "
                     f"got {type(admm.f.A)}."
                 )
-        for i, Ci in enumerate(admm.C_list):
-            if not isinstance(Ci, (Diagonal, MatrixOperator)):
-                raise TypeError(
-                    "MatrixSubproblemSolver requires C[{i}] to be a Diagonal or MatrixOperator; "
-                    f"got {type(Ci)}."
-                )
-
-        super().internal_init(admm)
-
-        if admm.f is None:
-            A = snp.zeros(admm.C_list[0].input_shape[0], dtype=admm.C_list[0].input_dtype)
-            W = None
-        else:
-            A = admm.f.A
-            W = 2.0 * self.admm.f.scale * admm.f.W  # type: ignore
+        self.solver = MatrixATADSolver(A, Csum, W, **self.solve_kwargs)
 
         Csum = reduce(
             lambda a, b: a + b, [rhoi * Ci.gram_op for rhoi, Ci in zip(admm.rho_list, admm.C_list)]
         )
-        self.solver = MatrixATADSolver(A, Csum, W, **self.solve_kwargs)
+
+        super().internal_init(admm)
 
     def solve(self, x0: Array) -> Array:
         """Solve the ADMM step.
