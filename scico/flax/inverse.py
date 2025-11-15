@@ -258,12 +258,15 @@ class ODPProxDcnvBlock(Module):
     def setup(self):
         """Computing operator norm and setting operator for batch
         evaluation and defining network layers."""
-        self.operator_norm = jnp.sqrt(power_iteration(self.operator.H @ self.operator)[0].real)
-
+        # Compute operator norm using power iteration
+        self.operator_norm, _ = power_iteration(self.operator)
+    
+        # Define adjoint operator function for batch processing
         self.ah_f = lambda v: jnp.atleast_3d(
             self.operator.adj(v.reshape(self.operator.output_shape))
         )
-
+    
+        # Initialize ResNet
         self.resnet = ResNet(
             self.depth,
             self.channels,
@@ -272,10 +275,11 @@ class ODPProxDcnvBlock(Module):
             self.strides,
             dtype=self.dtype,
         )
-
+    
+        # Initialize alpha parameter
         def alpha_init_wrap(rng: PRNGKey, shape: Shape, dtype: DType = self.dtype) -> Array:
             return jnp.ones(shape, dtype) * self.alpha_ini
-
+    
         self.alpha = self.param("alpha", alpha_init_wrap, (1,))
 
     def batch_op_adj(self, y: Array) -> Array:
