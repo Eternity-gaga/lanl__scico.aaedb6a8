@@ -406,6 +406,15 @@ def gaussian(shape: Shape, sigma: Optional[np.ndarray] = None) -> np.ndarray:
 def create_circular_phantom(
     img_shape: Shape, radius_list: list, val_list: list, center: Optional[list] = None
 ) -> snp.Array:
+
+    img = snp.zeros(img_shape)
+    for r, val in zip(radius_list, val_list):
+        # In numpy: img[dist_map < r] = val
+        img = img.at[dist_map < r].set(val)
+
+    dist_map = create_cone(img_shape, center)
+
+    return img
     """Construct a circular phantom with given radii and intensities.
 
     Args:
@@ -418,15 +427,6 @@ def create_circular_phantom(
     Returns:
         The computed circular phantom.
     """
-
-    dist_map = create_cone(img_shape, center)
-
-    img = snp.zeros(img_shape)
-    for r, val in zip(radius_list, val_list):
-        # In numpy: img[dist_map < r] = val
-        img = img.at[dist_map < r].set(val)
-
-    return img
 
 
 def create_3d_foam_phantom(
