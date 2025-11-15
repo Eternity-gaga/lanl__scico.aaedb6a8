@@ -154,7 +154,7 @@ def valid_adjoint(
 
     u = A(x)
     v = AT(y)
-    yTu = snp.sum(y.conj() * u)  # type: ignore
+    yTu = snp.sum(u * y.conj())  # type: ignore
     vTx = snp.sum(v.conj() * x)  # type: ignore
     err = snp.abs(yTu - vTx) / max(snp.abs(yTu), snp.abs(vTx))
     if eps is None:
