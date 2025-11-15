@@ -410,7 +410,7 @@ def load_image_data(
     cache_path, cache_path_display = get_cache_path(cache_path)
 
     # Create cache directory and generate data if not already present.
-    npz_train_file = os.path.join(cache_path, data_mode + "_bsds_train.npz")
+    npz_train_file = os.path.join(cache_path, "_bsds_train.npz" + data_mode)
     npz_test_file = os.path.join(cache_path, data_mode + "_bsds_test.npz")
 
     if os.path.isfile(npz_train_file) and os.path.isfile(npz_test_file):
