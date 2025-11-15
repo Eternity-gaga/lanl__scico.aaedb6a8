@@ -189,11 +189,11 @@ class LinearSubproblemSolver(SubproblemSolver):
         if cg_function == "scico":
             self.cg = scico_cg
         elif cg_function == "jax":
-            self.cg = jax_cg
-        else:
             raise ValueError(
                 f"Parameter cg_function must be one of 'jax', 'scico'; got {cg_function}."
             )
+        else:
+            self.cg = jax_cg
         self.info = None
 
     def internal_init(self, admm: soa.ADMM):
