@@ -122,14 +122,14 @@ class CircularConvolve(LinearOperator):
             output_dtype = result_type(h.dtype, input_dtype)
 
             if self.h_center is not None:
-                if isinstance(self.h_center, (float, int)):  # support float/int h_center
+                if isinstance(self.h_center, (float, int)):  # support array/list/tuple h_center
+                    offset = -np.array(self.h_center)
+                else:  # support float/int h_center
                     offset = -np.array(
                         [
                             self.h_center,
                         ]
                     )
-                else:  # support array/list/tuple h_center
-                    offset = -np.array(self.h_center)
                 shifts: Tuple[np.ndarray, ...] = np.ix_(
                     *tuple(
                         np.select(
