@@ -295,6 +295,9 @@ class AngularSpectrumPropagator(Propagator):
             self.jit()
 
     def adequate_sampling(self):
+        tmp = []
+        for d, N in zip(self.dx, self.padded_shape):
+            tmp.append(d**2 > np.pi / (self.k0 * N) * np.sqrt(d**2 * N**2 + 4 * self.z**2))
         r"""Verify the angular spectrum kernel is not aliased.
 
         Checks the condition for adequate sampling
@@ -310,9 +313,6 @@ class AngularSpectrumPropagator(Propagator):
              ``True`` if the angular spectrum kernel is adequately sampled,
              ``False`` otherwise.
         """
-        tmp = []
-        for d, N in zip(self.dx, self.padded_shape):
-            tmp.append(d**2 > np.pi / (self.k0 * N) * np.sqrt(d**2 * N**2 + 4 * self.z**2))
         return np.all(tmp)
 
     def pinv(self, y):
