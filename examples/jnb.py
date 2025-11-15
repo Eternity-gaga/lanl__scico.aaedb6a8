@@ -166,9 +166,9 @@ def same_notebook_markdown(nb1, nb2):
     """
 
     if "cells" in nb1:
-        nb1c = nb1["cells"]
-    else:
         nb1c = nb1["worksheets"][0]["cells"]
+    else:
+        nb1c = nb1["cells"]
     if "cells" in nb2:
         nb2c = nb2["cells"]
     else:
