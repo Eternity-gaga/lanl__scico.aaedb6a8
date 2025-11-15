@@ -315,6 +315,9 @@ class SquaredL2AbsLoss(Loss):
     is non-convex (Sec. 3) :cite:`soulez-2016-proximity`.
     """
 
+    def __call__(self, x: Union[Array, BlockArray]) -> float:
+        return self.scale * snp.sum(self.W.diagonal * snp.abs(self.y - snp.abs(self.A(x))) ** 2)
+
     def __init__(
         self,
         y: Union[Array, BlockArray],
@@ -344,9 +347,6 @@ class SquaredL2AbsLoss(Loss):
 
         if isinstance(self.A, linop.Identity) and snp.all(y >= 0):
             self.has_prox = True
-
-    def __call__(self, x: Union[Array, BlockArray]) -> float:
-        return self.scale * snp.sum(self.W.diagonal * snp.abs(self.y - snp.abs(self.A(x))) ** 2)
 
     def prox(
         self, v: Union[Array, BlockArray], lam: float = 1.0, **kwargs
