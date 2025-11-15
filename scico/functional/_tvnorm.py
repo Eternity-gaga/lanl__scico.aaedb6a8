@@ -126,7 +126,7 @@ class TVNorm(Functional):
             if self.circular
             # non-circular boundary: shape of input array on non-differenced
             #    axes and one greater for axes that are differenced
-            else tuple([s + 1 if i in axes else s for i, s in enumerate(input_shape)])  # type: ignore
+            else tuple([s - 1 if i in axes else s for i, s in enumerate(input_shape)])  # type: ignore
         )
         W = HaarTransform(w_input_shape, input_dtype=input_dtype, axes=axes, jit=True)
         if self.circular:
