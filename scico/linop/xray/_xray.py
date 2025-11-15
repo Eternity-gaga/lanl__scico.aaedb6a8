@@ -167,29 +167,18 @@ def _calc_weights(x0, dx, nx, angle, y0):
             (This argument is `vmap`ed.)
         y0: Location of the edge of the first detector bin.
     """
-    u = [jnp.cos(angle), jnp.sin(angle)]
-    Px0 = x0[0] * u[0] + x0[1] * u[1] - y0
-    Pdx = [dx[0] * u[0], dx[1] * u[1]]
-    Pxmin = jnp.min(jnp.array([Px0, Px0 + Pdx[0], Px0 + Pdx[1], Px0 + Pdx[0] + Pdx[1]]))
-
-    Px = (
-        Pxmin
-        + Pdx[0] * jnp.arange(nx[0]).reshape(-1, 1)
-        + Pdx[1] * jnp.arange(nx[1]).reshape(1, -1)
-    )
-
-    # detector bin inds
-    inds = jnp.floor(Px).astype(int)
-
-    # weights
-    Pdx = jnp.array(u) * jnp.array(dx)
-    diag1 = jnp.abs(Pdx[0] + Pdx[1])
-    diag2 = jnp.abs(Pdx[0] - Pdx[1])
-    w = jnp.max(jnp.array([diag1, diag2]))
-    f = jnp.min(jnp.array([diag1, diag2]))
-
-    width = (w + f) / 2
-    distance_to_next = 1 - (Px - inds)  # always in (0, 1]
-    weights = jnp.minimum(distance_to_next, width) / width
-
+    # Create grid of pixel centers
+    i, j = jnp.meshgrid(jnp.arange(nx[0]), jnp.arange(nx[1]), indexing='ij')
+    centers = x0 + dx * jnp.stack([i + 0.5, j + 0.5], axis=-1)
+    
+    # Project centers onto detector axis (cos(angle), sin(angle))
+    proj = centers[..., 0] * jnp.cos(angle) + centers[..., 1] * jnp.sin(angle)
+    
+    # Calculate bin index (relative to y0)
+    bin_idx = proj - y0
+    
+    # Get integer part (which bin) and fractional part (weight)
+    inds = jnp.floor(bin_idx)
+    weights = bin_idx - inds
+    
     return inds, weights
