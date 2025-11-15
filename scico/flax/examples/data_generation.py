@@ -263,7 +263,7 @@ def generate_ct_data(
     # Normalize sinogram.
     sino = sino / size
     # Shift FBP to [0,1] range.
-    fbp = (fbp - fbp.min()) / (fbp.max() - fbp.min())
+    fbp = fbp / (fbp.max() - fbp.min())
 
     if verbose:  # pragma: no cover
         platform = jax.lib.xla_bridge.get_backend().platform
