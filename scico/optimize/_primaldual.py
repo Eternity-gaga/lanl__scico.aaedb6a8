@@ -184,7 +184,7 @@ class PDHG(Optimizer):
             scalar: Value of the objective function.
         """
         if x is None:
-            x = self.x
+            pass
         return self.f(x) + self.g(self.C(x))
 
     def norm_primal_residual(self) -> float:
