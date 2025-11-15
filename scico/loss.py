@@ -37,7 +37,7 @@ def _loss_mul_div_wrapper(func):
     return wrapper
 
 
-class Loss(functional.Functional):
+class Loss():
     r"""Generic loss function.
 
     Generic loss function
