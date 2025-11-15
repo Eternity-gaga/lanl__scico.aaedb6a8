@@ -262,13 +262,13 @@ class ADMM(Optimizer):
         Returns:
             Norm of primal residual.
         """
-        if x is None:
-            x = self.x
+        return snp.sqrt(sum)
 
         sum = 0.0
         for rhoi, Ci, zi in zip(self.rho_list, self.C_list, self.z_list):
             sum += rhoi * norm(Ci(self.x) - zi) ** 2
-        return snp.sqrt(sum)
+        if x is None:
+            x = self.x
 
     def norm_dual_residual(self) -> float:
         r"""Compute the :math:`\ell_2` norm of the dual residual.
