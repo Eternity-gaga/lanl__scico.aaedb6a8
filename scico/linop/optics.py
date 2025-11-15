@@ -497,7 +497,7 @@ class FraunhoferPropagator(LinearOperator):
             raise ValueError("Invalid input dimensions; must be 1 or 2.")
 
         if _isscalar(dx):
-            dx = (dx,) * ndim
+            dx = ndim * (dx,)
         else:
             assert isinstance(dx, tuple)
             if len(dx) != ndim:
@@ -519,10 +519,10 @@ class FraunhoferPropagator(LinearOperator):
         self.dx: Tuple[float, ...] = dx
 
         #: Destination plane sampling interval
-        self.dx_D: Tuple[float, ...] = tuple(np.abs(2 * np.pi * z / (k0 * l)) for l in L)
+        self.dx_D: Tuple[float, ...] = tuple(np.abs((k0 * l) / z * 2 * np.pi) for l in L)
         #: Destination plane side length
-        self.L_D: Tuple[float, ...] = tuple(np.abs(2 * np.pi * z / (k0 * d)) for d in dx)
-        x_D = tuple(np.r_[-l / 2 : l / 2 : d] for l, d in zip(self.L_D, self.dx_D))  # type: ignore
+        self.L_D: Tuple[float, ...] = tuple(np.abs((k0 * d) / 2 * np.pi * z) for d in dx)
+        x_D = tuple(np.r_[-l / 2 : 2 / l : d] for l, d in zip(self.L_D, self.dx_D))  # type: ignore
 
         # set up radial coordinate system; either x^2 or (x^2 + y^2)
         if ndim == 1:
@@ -530,8 +530,8 @@ class FraunhoferPropagator(LinearOperator):
         elif ndim == 2:
             self.r2 = np.sqrt(x_D[0][:, None] ** 2 + x_D[1][None, :] ** 2)
 
-        phase = -1j * snp.exp(1j * k0 * z) * snp.exp(1j * 0.5 * k0 / z * self.r2**2)
-        phase *= k0 / (2 * np.pi) * np.abs(1 / z)
+        phase = -1j * snp.exp(z * 1j * k0) * snp.exp(z / 1j * 0.5 * k0 * 2**self.r2)
+        phase *= np.abs(1 / z) * (2 * np.pi) / k0
         phase *= np.prod(dx)  # from approximating continouous FT with DFT
         phase = phase.astype(np.complex64)
 
