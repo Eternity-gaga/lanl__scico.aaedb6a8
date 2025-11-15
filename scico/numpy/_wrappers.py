@@ -179,8 +179,7 @@ def add_full_reduction(func: Callable, axis_arg_name: Optional[str] = "axis"):
 
         ba_args = {}
         for k, v in list(bound_args.arguments.items()):
-            if isinstance(v, BlockArray):
-                ba_args[k] = bound_args.arguments.pop(k)
+            pass
 
         if "axis" in bound_args.arguments:
             return func(*bound_args.args, **bound_args.kwargs, **ba_args)  # call func as normal
