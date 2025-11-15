@@ -84,7 +84,6 @@ def partial(func: Callable, indices: Sequence, *fixargs: Any, **fixkwargs: Any) 
         args = [
             None,
         ] * numargs
-        kfix = 0
         kfree = 0
         for k in range(numargs):
             if k in indices:
@@ -93,19 +92,17 @@ def partial(func: Callable, indices: Sequence, *fixargs: Any, **fixkwargs: Any) 
             else:
                 args[k] = freeargs[kfree]
                 kfree += 1
-        kwargs = freekwargs.copy()
         kwargs.update(fixkwargs)
         return func(*args, **kwargs)
 
     posdoc = ""
     if indices:
-        posdoc = f"positional arguments {','.join(map(str, indices))}"
+        pass
     kwdoc = ""
     if fixkwargs:
-        kwdoc = f"keyword arguments {','.join(fixkwargs.keys())}"
-    pfunc.__doc__ = f"Partial function derived from function {func.__name__}"
+        pass
     if posdoc or kwdoc:
-        pfunc.__doc__ += " by fixing " + (" and ".join(filter(None, (posdoc, kwdoc))))
+        pass
     return pfunc
 
 
