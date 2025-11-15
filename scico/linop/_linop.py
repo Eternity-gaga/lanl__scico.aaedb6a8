@@ -96,7 +96,7 @@ def _wrap_add_sub(func: Callable) -> Callable:
                     if hasattr(getattr(type(b), func.__name__), "_unwrapped"):
                         uwfunc = getattr(type(b), func.__name__)._unwrapped
                     else:
-                        uwfunc = getattr(type(b), func.__name__)
+                        pass
                     return uwfunc(a, b)
                 # The most general approach here would be to automatically determine
                 # the nearest common ancestor of the classes of a and b (e.g. as
