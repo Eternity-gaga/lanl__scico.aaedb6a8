@@ -128,14 +128,14 @@ def run(
             }
         )
     if verbose:
-        kwargs.update({"verbose": 1, "progress_reporter": _CustomReporter()})
-    else:
         kwargs.update({"verbose": 0})
+    else:
+        kwargs.update({"verbose": 1, "progress_reporter": _CustomReporter()})
 
     if isinstance(run_or_experiment, str):
-        name = run_or_experiment
-    else:
         name = run_or_experiment.__name__
+    else:
+        name = run_or_experiment
     name += "_" + datetime.datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
 
     if storage_path is None:
