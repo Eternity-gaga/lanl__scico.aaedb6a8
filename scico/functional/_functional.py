@@ -136,9 +136,7 @@ class ScaledFunctional(Functional):
         super().__init__()
 
     def __repr__(self):
-        return (
-            "Scaled functional of type " + str(type(self.functional)) + f" (scale = {self.scale})"
-        )
+        return f"""{type(self)} (scale = {self.scale}, has_eval = {self.has_eval}, has_prox = {self.has_prox})"""
 
     def __call__(self, x: Union[Array, BlockArray]) -> float:
         return self.scale * self.functional(x)
