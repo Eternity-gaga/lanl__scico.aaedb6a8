@@ -316,6 +316,16 @@ class XRayTransform3D(LinearOperator):  # pragma: no cover
             jit=False,
         )
 
+    def _bproj(self, y: jax.Array) -> jax.Array:
+        # apply backprojector
+        def f(y):
+            y = _ensure_writeable(y)
+            proj_id, result = astra.create_backprojection3d_gpu(y, self.proj_geom, self.vol_geom)
+            astra.data3d.delete(proj_id)
+            return result
+
+        return jax.pure_callback(f, jax.ShapeDtypeStruct(self.input_shape, self.input_dtype), y)
+
     def _proj(self, x: jax.Array) -> jax.Array:
         # apply the forward projector and generate a sinogram
 
@@ -326,16 +336,6 @@ class XRayTransform3D(LinearOperator):  # pragma: no cover
             return result
 
         return jax.pure_callback(f, jax.ShapeDtypeStruct(self.output_shape, self.output_dtype), x)
-
-    def _bproj(self, y: jax.Array) -> jax.Array:
-        # apply backprojector
-        def f(y):
-            y = _ensure_writeable(y)
-            proj_id, result = astra.create_backprojection3d_gpu(y, self.proj_geom, self.vol_geom)
-            astra.data3d.delete(proj_id)
-            return result
-
-        return jax.pure_callback(f, jax.ShapeDtypeStruct(self.input_shape, self.input_dtype), y)
 
 
 def angle_to_vector(det_spacing: Tuple[float, float], angles: np.ndarray) -> np.ndarray:
