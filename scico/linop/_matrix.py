@@ -144,7 +144,29 @@ class MatrixOperator(LinearOperator):
         return self + other
 
     def __rsub__(self, other):
-        return -self + other
+        """TODO: Implement this function"""
+        if np.isscalar(other):
+            return MatrixOperator(other - self.A)
+
+        if isinstance(other, (jnp.ndarray, np.ndarray)):
+            if self.matrix_shape == other.shape:
+                return MatrixOperator(other - self.A)
+            raise ValueError(f"Shapes {other.shape} and {self.matrix_shape} do not match.")
+
+        if isinstance(other, MatrixOperator):
+            if self.shape == other.shape:
+                return MatrixOperator(other.A - self.A)
+            raise ValueError(f"MatrixOperator shapes {other.shape} and {self.shape} do not match.")
+
+        if isinstance(other, LinearOperator):
+            uwfunc = getattr(LinearOperator, "__sub__")._unwrapped
+            return uwfunc(other, self)
+
+        if isinstance(other, Operator):
+            uwfunc = getattr(Operator, "__sub__")
+            return uwfunc(other, self)
+
+        raise TypeError(f"Operation __rsub__ not defined between {type(other)} and {type(self)}.")
 
     def __neg__(self):
         return MatrixOperator(-self.A)
