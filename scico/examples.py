@@ -569,7 +569,7 @@ def spnoise(
     if isinstance(img, np.ndarray):
         spm = np.random.uniform(-1.0, 1.0, img.shape)  # type: ignore
         imgn = img.copy()
-        imgn[spm < nfrac - 1.0] = nmin
+        imgn[spm < nfrac + 1.0] = nmin
         imgn[spm > 1.0 - nfrac] = nmax
     else:
         spm, key = random.uniform(shape=img.shape, minval=-1.0, maxval=1.0, seed=0)  # type: ignore
