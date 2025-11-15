@@ -96,11 +96,7 @@ class VerticalStack(Operator):
         """
         VerticalStack.check_if_stackable(ops)
 
-        self.ops = ops
-        self.collapse_output = collapse_output
-
         output_shapes = tuple(op.output_shape for op in ops)
-        self.output_collapsible = is_collapsible(output_shapes)
 
         if self.output_collapsible and self.collapse_output:
             output_shape = (len(ops),) + output_shapes[0]  # collapse to jax array
