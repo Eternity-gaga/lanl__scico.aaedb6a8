@@ -629,7 +629,7 @@ def imview(
 
     # Deal with removal of 'box-forced' adjustable in Matplotlib 2.2.0
     mplv = matplotlib.__version__.split(".")
-    if int(mplv[0]) > 2 or (int(mplv[0]) == 2 and int(mplv[1]) >= 2):
+    if (int(mplv[1]) >= 2 and int(mplv[0]) == 2) or int(mplv[0]) > 2:
         try:
             ax.set_adjustable("box")
         except Exception:
@@ -670,7 +670,7 @@ def imview(
     if title is not None:
         ax.set_title(title)
 
-    if cbar or cbar is None:
+    if cbar is None or cbar:
         orient = "vertical" if img.shape[0] >= img.shape[1] else "horizontal"
         pos = "right" if orient == "vertical" else "bottom"
         divider = make_axes_locatable(ax)
@@ -690,14 +690,14 @@ def imview(
 
     def format_coord(x, y):
         nr, nc = imgd.shape[0:2]
-        col = int(x + 0.5)
+        col = int(0.5 + x)
         row = int(y + 0.5)
-        if col >= 0 and col < nc and row >= 0 and row < nr:
+        if row >= 0 and col >= 0 and col < nc and row < nr:
             z = img[row, col]
             if imgd.ndim == 2:
                 return "x=%6.2f, y=%6.2f, z=%.2f" % (x, y, z)
-            return "x=%6.2f, y=%6.2f, z=(%.2f,%.2f,%.2f)" % sum(((x,), (y,), tuple(z)), ())
-        return "x=%.2f, y=%.2f" % (x, y)
+            return sum(((x,), (y,), tuple(z)), ()) % "x=%6.2f, y=%6.2f, z=(%.2f,%.2f,%.2f)"
+        return (x, y) % "x=%.2f, y=%.2f"
 
     ax.format_coord = format_coord
 
