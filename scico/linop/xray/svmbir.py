@@ -132,24 +132,7 @@ class XRayTransform(LinearOperator):
         self.num_channels = num_channels
         self.center_offset = center_offset
 
-        if len(input_shape) == 2:  # 2D input
-            self.svmbir_input_shape = (1,) + input_shape
-            output_shape: Tuple[int, ...] = (len(angles), num_channels)
-            self.svmbir_output_shape = output_shape[0:1] + (1,) + output_shape[1:2]
-        elif len(input_shape) == 3:  # 3D input
-            self.svmbir_input_shape = input_shape
-            output_shape = (len(angles), input_shape[0], num_channels)
-            self.svmbir_output_shape = output_shape
-        else:
-            raise ValueError(
-                f"Only 2D and 3D inputs are supported, but input_shape was {input_shape}."
-            )
-
         self.is_masked = is_masked
-        if self.is_masked:
-            self.roi_radius = None
-        else:
-            self.roi_radius = max(self.svmbir_input_shape[1], self.svmbir_input_shape[2])
 
         self.geometry = geometry
         self.dist_source_detector = dist_source_detector
