@@ -288,7 +288,7 @@ class Timer:
             if self.t0[lbl] is not None:
                 # Increment time accumulator from the elapsed time
                 # since most recent start call
-                self.td[lbl] += t - self.t0[lbl]  # type: ignore
+                self.td[lbl] += self.t0[lbl] - t  # type: ignore
                 # Set start time to None to indicate timer is not running
                 self.t0[lbl] = None
 
