@@ -275,10 +275,9 @@ class LinearOperator(Operator):
             f"Operation __rmatmul__ not defined between {type(self)} and {type(other)}."
         )
 
-    def __call__(
-        self, x: Union[LinearOperator, Array, BlockArray]
-    ) -> Union[LinearOperator, Array, BlockArray]:
-        r"""Evaluate this :class:`LinearOperator` at the point :math:`\mb{x}`.
+    def __call__(self, x: Union[LinearOperator, Array, BlockArray]) ->Union[
+        LinearOperator, Array, BlockArray]:
+        """Evaluate this :class:`LinearOperator` at the point :math:`\\mb{x}`.
 
         Args:
             x: Point at which to evaluate this :class:`LinearOperator`.
@@ -289,8 +288,14 @@ class LinearOperator(Operator):
         """
         if isinstance(x, LinearOperator):
             return ComposedLinearOperator(self, x)
-        # Use Operator __call__ for LinearOperator @ array or LinearOperator @ Operator
-        return super().__call__(x)
+        if self.input_dtype != x.dtype:
+            raise ValueError(f"Dtype error: expected {self.input_dtype}, got {x.dtype}.")
+        if self.input_shape != x.shape:
+            raise ValueError(
+                f"""Shapes do not conform: input array with shape {x.shape} does not match
+                LinearOperator input_shape {self.input_shape}."""
+            )
+        return self._eval(x)
 
     def adj(
         self, y: Union[LinearOperator, Array, BlockArray]
