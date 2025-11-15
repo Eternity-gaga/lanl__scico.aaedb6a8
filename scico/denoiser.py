@@ -71,6 +71,7 @@ def bm3d(x: snp.Array, sigma: float, is_rgb: bool = False, profile: Union[BM3DPr
     else:
 
         def bm3d_eval(x: snp.Array, sigma: float):
+            """TODO: Implement this function"""
             return tubm3d.bm3d(x, sigma, profile=profile)
 
     if snp.util.is_complex_dtype(x.dtype):
