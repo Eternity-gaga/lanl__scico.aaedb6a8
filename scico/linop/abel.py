@@ -28,7 +28,7 @@ from scipy.linalg import solve_triangular
 
 
 class AbelTransform(LinearOperator):
-    r"""Abel transform based on `PyAbel <https://github.com/PyAbel/PyAbel>`_.
+    """Abel transform based on `PyAbel <https://github.com/PyAbel/PyAbel>`_.
 
     Perform Abel transform (parallel beam projection of cylindrically
     symmetric objects) for a 2D image. The input 2D image is assumed to
@@ -40,26 +40,17 @@ class AbelTransform(LinearOperator):
         Args:
             img_shape: Shape of the input image.
         """
+        if len(img_shape) != 2:
+            raise ValueError(f"img_shape must be 2D, got {img_shape}")
+            
         self.proj_mat_quad = _pyabel_daun_get_proj_matrix(img_shape)
-
-        super().__init__(
-            input_shape=img_shape,
-            output_shape=img_shape,
-            input_dtype=np.float32,
-            output_dtype=np.float32,
-            adj_fn=self._adj,
-            jit=True,
-        )
+        super().__init__(input_shape=img_shape, output_shape=img_shape)
 
     def _eval(self, x: jax.Array) -> jax.Array:
-        return _pyabel_transform(x, direction="forward", proj_mat_quad=self.proj_mat_quad).astype(
-            self.output_dtype
-        )
+        return _pyabel_transform(x, "forward", self.proj_mat_quad)
 
-    def _adj(self, x: jax.Array) -> jax.Array:  # type: ignore
-        return _pyabel_transform(x, direction="transpose", proj_mat_quad=self.proj_mat_quad).astype(
-            self.input_dtype
-        )
+    def _adj(self, x: jax.Array) -> jax.Array:
+        return _pyabel_transform(x, "transpose", self.proj_mat_quad)
 
     def inverse(self, y: jax.Array) -> jax.Array:
         """Perform inverse Abel transform.
@@ -70,9 +61,7 @@ class AbelTransform(LinearOperator):
         Returns:
             Output of inverse Abel transform.
         """
-        return _pyabel_transform(y, direction="inverse", proj_mat_quad=self.proj_mat_quad).astype(
-            self.input_dtype
-        )
+        return _pyabel_transform(y, "inverse", self.proj_mat_quad)
 
 
 def _pyabel_transform(
