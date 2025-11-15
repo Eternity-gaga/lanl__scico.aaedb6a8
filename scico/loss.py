@@ -519,36 +519,6 @@ class SquaredL2SquaredAbsLoss(Loss):
     is non-convex (Sec. 3) :cite:`soulez-2016-proximity`.
     """
 
-    def __init__(
-        self,
-        y: Union[Array, BlockArray],
-        A: Optional[Union[Callable, operator.Operator]] = None,
-        scale: float = 0.5,
-        W: Optional[linop.Diagonal] = None,
-    ):
-        r"""
-        Args:
-            y: Measurement.
-            A: Forward operator. If ``None``, defaults to :class:`.Identity`.
-            scale: Scaling parameter.
-            W: Weighting diagonal operator. Must be non-negative.
-                If ``None``, defaults to :class:`.Identity`.
-        """
-        if W is None:
-            self.W: Union[linop.Diagonal, linop.Identity] = linop.Identity(y.shape)
-        elif isinstance(W, linop.Diagonal):
-            if snp.all(W.diagonal >= 0):
-                self.W = W
-            else:
-                raise ValueError("The weights, W.diagonal, must be non-negative.")
-        else:
-            raise TypeError(f"Parameter W must be None or a linop.Diagonal, got {type(W)}.")
-
-        super().__init__(y=y, A=A, scale=scale)
-
-        if isinstance(self.A, linop.Identity) and snp.all(y >= 0):
-            self.has_prox = True
-
     def __call__(self, x: Union[Array, BlockArray]) -> float:
         return self.scale * snp.sum(
             self.W.diagonal * snp.abs(self.y - snp.abs(self.A(x)) ** 2) ** 2
