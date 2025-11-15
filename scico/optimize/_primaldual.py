@@ -126,11 +126,6 @@ class PDHG(Optimizer):
         self.tau: float = tau
         self.sigma: float = sigma
         self.alpha: float = alpha
-
-        if x0 is None:
-            input_shape = C.input_shape
-            dtype = C.input_dtype
-            x0 = snp.zeros(input_shape, dtype=dtype)
         self.x = x0
         self.x_old = self.x
         if z0 is None:
