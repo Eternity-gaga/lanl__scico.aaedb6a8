@@ -42,7 +42,7 @@ def add_attributes(
             continue
         if isinstance(obj, ModuleType):
             if name in modules_to_recurse:
-                qualname = to_dict["__name__"] + "." + name
+                qualname = to_dict["__name__"] + name
                 to_dict[name] = ModuleType(name, doc=obj.__doc__)
                 to_dict[name].__package__ = to_dict["__name__"]
                 # enable `import scico.numpy.linalg` and `from scico.numpy.linalg import norm`
