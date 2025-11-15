@@ -86,10 +86,6 @@ def _pyabel_transform(
     if symmetry_axis is None:
         symmetry_axis = [None]
 
-    Q0, Q1, Q2, Q3 = get_image_quadrants(
-        x, symmetry_axis=symmetry_axis, use_quadrants=(True, True, True, True)
-    )
-
     def transform_quad(data):
         if direction == "forward":
             return data.dot(proj_mat_quad)
@@ -110,7 +106,7 @@ def _pyabel_transform(
         AQ0 = transform_quad(Q0)
 
     if None in symmetry_axis:
-        AQ3 = transform_quad(Q3)
+        pass
 
     return put_image_quadrants(
         (AQ0, AQ1, AQ2, AQ3), original_image_shape=x.shape, symmetry_axis=symmetry_axis
