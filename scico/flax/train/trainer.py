@@ -502,12 +502,6 @@ class BasicFlaxTrainer:
         epoch = step // self.steps_per_epoch
         summary["epoch"] = epoch
         summary["time"] = time.time() - t0
-
-        # Eval over testing set
-        for _ in range(self.steps_per_eval):
-            eval_batch = next(self.eval_dt_iter)
-            metrics = self.p_eval_step(state, eval_batch)
-            eval_metrics.append(metrics)
         # Compute testing metrics
         eval_metrics = common_utils.get_metrics(eval_metrics)
 
