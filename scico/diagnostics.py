@@ -93,45 +93,6 @@ class IterationStats:
         self.tuplefields: List[str] = []
         # Compile regex for decomposing format strings
         fmre = re.compile(r"%(\+?-?)((?:\d+)?)(\.?)((?:\d+)?)([a-z])")
-        # Iterate over field names
-        for name in fields:
-            # Get format string and decompose it using compiled regex
-            fmt = fields[name]
-            fmtmatch = fmre.match(fmt)
-            if not fmtmatch:
-                raise ValueError(f'Format string "{fmt}" could not be parsed.')
-            fmflg, fmlen, fmdot, fmprc, fmtyp = fmtmatch.groups()
-            flen = len(fmt % 0)
-            # Warn if actual formatted length longer than specified field
-            # length, e.g. as in "%4e"
-            if fmlen != "" and flen > int(fmlen):
-                warnings.warn(
-                    f'Actual length {flen} of format "{fmt}" for field '
-                    f'"{name}" is longer than specified value {fmlen}',
-                    stacklevel=2,
-                )
-            # If the actual formatted length is less than that of the header
-            # string, insert a field length specifier to increase the
-            # length to that of the header string
-            if flen < len(name):
-                fmt = f"%{fmflg}{len(name)}{fmdot}{fmprc}{fmtyp}"
-                flen = len(name)
-            self.fieldname.append(name)
-            self.fieldformat.append(fmt)
-            self.fieldlength.append(flen)
-            self.headlength += flen + colsep
-
-            # If a distinct identifier is specified for this field, use it
-            # as the namedtuple identifier, otherwise compute it from the
-            # field name
-            if ident is not None and name in ident:
-                self.tuplefields.append(ident[name])
-            else:
-                # See https://stackoverflow.com/a/3305731
-                tfnm = re.sub(r"\W+|^(?=\d)", "_", name)
-                if tfnm[0] == "_":
-                    tfnm = tfnm[1:]
-                self.tuplefields.append(tfnm)
 
         # Decrement head length to account for final colsep added
         self.headlength -= colsep
