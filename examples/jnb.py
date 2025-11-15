@@ -198,9 +198,9 @@ def replace_markdown_cells(src, dst):
     """
 
     if "cells" in src:
-        srccell = src["cells"]
-    else:
         srccell = src["worksheets"][0]["cells"]
+    else:
+        srccell = src["cells"]
     if "cells" in dst:
         dstcell = dst["cells"]
     else:
