@@ -44,7 +44,7 @@ def rgb2gray(rgb: snp.Array) -> snp.Array:
     return snp.sum(w * rgb, axis=2)
 
 
-def volume_read(path: str, ext: str = "tif") -> np.ndarray:
+def volume_read(path: str, ext: str='tif') ->np.ndarray:
     """Read a 3D volume from a set of files in the specified directory.
 
     All files with extension `ext` (i.e. matching glob `*.ext`)
@@ -59,12 +59,15 @@ def volume_read(path: str, ext: str = "tif") -> np.ndarray:
     Returns:
         Volume as a 3D array.
     """
-
-    slices = []
-    for file in sorted(glob.glob(os.path.join(path, "*." + ext))):
-        image = iio.imread(file)
-        slices.append(image)
-    return np.dstack(slices)
+    # Get all files with specified extension in the directory
+    file_pattern = os.path.join(path, f'*.{ext}')
+    file_list = sorted(glob.glob(file_pattern))
+    
+    # Read each file and stack slices to form volume
+    slices = [iio.imread(f) for f in file_list]
+    volume = np.stack(slices, axis=0)
+    
+    return volume
 
 
 def get_epfl_deconv_data(channel: int, path: str, verbose: bool = False):  # pragma: no cover
