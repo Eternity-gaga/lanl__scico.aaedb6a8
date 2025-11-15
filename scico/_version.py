@@ -56,7 +56,7 @@ def variable_assign_value(path: str, var: str) -> Any:
     return value
 
 
-def init_variable_assign_value(var: str) -> Any:  # pragma: no cover
+def init_variable_assign_value(var: str) ->Any:
     """Get variable initialization value from package `__init__.py` file.
 
     Args:
