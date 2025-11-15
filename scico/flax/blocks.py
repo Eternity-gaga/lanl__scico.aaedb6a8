@@ -183,7 +183,6 @@ class ConvBNUpsampleBlock(Module):
             filters.
         strides: A shape tuple defining the size of strides in convolution.
     """
-
     num_filters: int
     conv: ModuleDef
     norm: ModuleDef
@@ -193,10 +192,7 @@ class ConvBNUpsampleBlock(Module):
     strides: Tuple[int, int]
 
     @compact
-    def __call__(
-        self,
-        inputs: Array,
-    ) -> Array:
+    def __call__(self, inputs: Array) ->Array:
         """Apply convolution followed by normalization, activation and upsampling.
 
         Args:
