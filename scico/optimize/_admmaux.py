@@ -318,17 +318,6 @@ class MatrixSubproblemSolver(LinearSubproblemSolver):
         self.solve_kwargs = default_solve_kwargs
 
     def internal_init(self, admm: soa.ADMM):
-        if admm.f is not None:
-            if not isinstance(admm.f, SquaredL2Loss):
-                raise TypeError(
-                    "MatrixSubproblemSolver requires f to be a scico.loss.SquaredL2Loss; "
-                    f"got {type(admm.f)}."
-                )
-            if not isinstance(admm.f.A, (Diagonal, MatrixOperator)):
-                raise TypeError(
-                    "MatrixSubproblemSolver requires f.A to be a Diagonal or MatrixOperator; "
-                    f"got {type(admm.f.A)}."
-                )
         for i, Ci in enumerate(admm.C_list):
             if not isinstance(Ci, (Diagonal, MatrixOperator)):
                 raise TypeError(
