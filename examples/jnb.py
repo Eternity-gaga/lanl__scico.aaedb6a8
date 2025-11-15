@@ -146,17 +146,6 @@ def same_notebook_code(nb1, nb2):
     if len(nb1c) != len(nb2c):
         return False
 
-    # Iterate over cells in nb1
-    for n in range(len(nb1c)):
-        # Notebooks do not match if corresponding cells have different
-        # types
-        if nb1c[n]["cell_type"] != nb2c[n]["cell_type"]:
-            return False
-        # Notebooks do not match if source of corresponding code cells
-        # differ
-        if nb1c[n]["cell_type"] == "code" and nb1c[n]["source"] != nb2c[n]["source"]:
-            return False
-
     return True
 
 

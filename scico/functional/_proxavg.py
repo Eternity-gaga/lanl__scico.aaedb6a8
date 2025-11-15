@@ -33,6 +33,47 @@ class ProximalAverage(Functional):
     in the `rho_list` algorithm parameter.
     """
 
+    def __call__(self, x: Union[Array, BlockArray]) -> float:
+        """Evaluate the weighted average of component functionals."""
+        if self.has_eval:
+            weight_func_vals = [alpha * f(x) for (alpha, f) in zip(self.alpha_list, self.func_list)]
+            if self.no_inf_eval:
+                weight_func_vals = list(filter(lambda x: not isinf(x), weight_func_vals))
+            return sum(weight_func_vals)
+        else:
+            raise ValueError("At least one functional in func_list has has_eval == False.")
+
+    def __repr__(self):
+        return (
+            Functional.__repr__(self)
+            + "\n  Weights: "
+            + ", ".join([str(alpha) for alpha in self.alpha_list])
+            + "\n  Components:\n"
+            + "\n".join(["    " + repr(f) for f in self.func_list])
+        )
+
+    def prox(
+        self, v: Union[Array, BlockArray], lam: float = 1.0, **kwargs
+    ) -> Union[Array, BlockArray]:
+        r"""Approximate proximal operator of the average of functionals.
+
+        Approximation of the proximal operator of a weighted average of
+        functionals computed via the proximal average method
+        :cite:`yu-2013-better`.
+
+        Args:
+            v: Input array :math:`\mb{v}`.
+            lam: Proximal parameter :math:`\lam`.
+            kwargs: Additional arguments that may be used by derived
+                classes.
+        """
+        return sum(
+            [
+                alpha * f.prox(v, lam, **kwargs)
+                for (alpha, f) in zip(self.alpha_list, self.func_list)
+            ]
+        )
+
     def __init__(
         self,
         func_list: List[Functional],
@@ -70,44 +111,3 @@ class ProximalAverage(Functional):
             if alpha_sum != 1.0:
                 alpha_list = [alpha / alpha_sum for alpha in alpha_list]
             self.alpha_list = alpha_list
-
-    def __repr__(self):
-        return (
-            Functional.__repr__(self)
-            + "\n  Weights: "
-            + ", ".join([str(alpha) for alpha in self.alpha_list])
-            + "\n  Components:\n"
-            + "\n".join(["    " + repr(f) for f in self.func_list])
-        )
-
-    def __call__(self, x: Union[Array, BlockArray]) -> float:
-        """Evaluate the weighted average of component functionals."""
-        if self.has_eval:
-            weight_func_vals = [alpha * f(x) for (alpha, f) in zip(self.alpha_list, self.func_list)]
-            if self.no_inf_eval:
-                weight_func_vals = list(filter(lambda x: not isinf(x), weight_func_vals))
-            return sum(weight_func_vals)
-        else:
-            raise ValueError("At least one functional in func_list has has_eval == False.")
-
-    def prox(
-        self, v: Union[Array, BlockArray], lam: float = 1.0, **kwargs
-    ) -> Union[Array, BlockArray]:
-        r"""Approximate proximal operator of the average of functionals.
-
-        Approximation of the proximal operator of a weighted average of
-        functionals computed via the proximal average method
-        :cite:`yu-2013-better`.
-
-        Args:
-            v: Input array :math:`\mb{v}`.
-            lam: Proximal parameter :math:`\lam`.
-            kwargs: Additional arguments that may be used by derived
-                classes.
-        """
-        return sum(
-            [
-                alpha * f.prox(v, lam, **kwargs)
-                for (alpha, f) in zip(self.alpha_list, self.func_list)
-            ]
-        )
