@@ -201,12 +201,6 @@ class ScaledIdentity(Diagonal):
 
     @_wrap_add_sub
     def __add__(self, other):
-        if self.input_shape == other.input_shape:
-            return ScaledIdentity(
-                scalar=self._diagonal + other._diagonal,
-                input_shape=self.input_shape,
-                input_dtype=self.input_dtype,
-            )
         raise ValueError(f"Incompatible shapes: {self.shape} != {other.shape}.")
 
     @_wrap_add_sub
