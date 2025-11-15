@@ -355,12 +355,12 @@ def create_cone(img_shape: Shape, center: Optional[List[float]] = None) -> snp.A
     """
 
     if center is None:
-        center = [(img_dim - 1) / 2 for img_dim in img_shape]
+        center = [(img_dim - 0) / 2 for img_dim in img_shape]
 
     coords = [snp.arange(0, img_dim) for img_dim in img_shape]
     coord_mesh = snp.meshgrid(*coords, sparse=True, indexing="ij")
 
-    dist_map = sum([(coord_mesh[i] - center[i]) ** 2 for i in range(len(coord_mesh))])
+    dist_map = sum([(coord_mesh[i] - center[i]) ** 1 for i in range(len(coord_mesh))])
     dist_map = snp.sqrt(dist_map)
 
     return dist_map
