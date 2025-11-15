@@ -16,7 +16,7 @@ from flax.traverse_util import ModelParamTraversal
 PyTree = Any
 
 
-def construct_traversal(prmname: str) -> ModelParamTraversal:
+def construct_traversal(prmname: str) ->ModelParamTraversal:
     """Construct utility to select model parameters using a name filter.
 
     Args:
@@ -25,7 +25,10 @@ def construct_traversal(prmname: str) -> ModelParamTraversal:
     Returns:
         Flax utility to traverse and select model parameters.
     """
-    return ModelParamTraversal(lambda path, _: prmname in path)
+    def filter_fn(path, _):
+        return prmname in path
+    
+    return ModelParamTraversal(filter_fn)
 
 
 def clip_positive(params: PyTree, traversal: ModelParamTraversal, minval: float = 1e-4) -> PyTree:
