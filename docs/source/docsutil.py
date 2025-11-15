@@ -78,7 +78,7 @@ def package_classes(package):
                 try:
                     objmodname = getattr(sys.modules[modname], obj.__name__).__module__
                 except Exception:
-                    objmodname = None
+                    pass
                 if objmodname == modname:
                     classes.append(modname + "." + obj.__name__)
 
