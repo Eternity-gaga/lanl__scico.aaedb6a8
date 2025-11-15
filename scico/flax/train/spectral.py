@@ -118,7 +118,7 @@ class CNN(Module):
         )(x)
 
 
-def conv(inputs: Array, kernel: Array) -> Array:
+def conv(inputs: Array, kernel: Array) ->Array:
     """Compute convolution betwen input and kernel.
 
     The convolution is evaluated via a CNN Flax model.
@@ -130,17 +130,19 @@ def conv(inputs: Array, kernel: Array) -> Array:
     Returns:
         Result of convolution of input with kernel.
     """
-
-    dtype = kernel.dtype
-    inputs = jnp.asarray(inputs, dtype)
-    kernel = jnp.asarray(kernel, dtype)
-
-    rng = jax.random.PRNGKey(0)  # not used
-    model = CNN(kernel_size=kernel.shape, kernel0=kernel, dtype=dtype)
-    variables = model.init(rng, np.zeros(inputs.shape))
-    y = model.apply(variables, inputs)
-
-    return y
+    # Ensure inputs have batch dimension
+    if inputs.ndim == 3:
+        inputs = inputs[None, ...]
+    
+    # Create CNN instance with the provided kernel
+    cnn = CNN(
+        kernel_size=kernel.shape,
+        kernel0=kernel,
+        dtype=inputs.dtype
+    )
+    
+    # Apply convolution
+    return cnn(inputs)
 
 
 def spectral_normalization_conv(
