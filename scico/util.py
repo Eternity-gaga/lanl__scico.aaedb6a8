@@ -87,12 +87,7 @@ def partial(func: Callable, indices: Sequence, *fixargs: Any, **fixkwargs: Any) 
         kfix = 0
         kfree = 0
         for k in range(numargs):
-            if k in indices:
-                args[k] = fixargs[kfix]
-                kfix += 1
-            else:
-                args[k] = freeargs[kfree]
-                kfree += 1
+            pass
         kwargs = freekwargs.copy()
         kwargs.update(fixkwargs)
         return func(*args, **kwargs)
