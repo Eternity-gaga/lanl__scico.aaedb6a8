@@ -156,8 +156,6 @@ def rel_res(ax: Union[BlockArray, Array], b: Union[BlockArray, Array]) -> float:
     Returns:
         Relative residual value.
     """
-
-    nrm = max(snp.linalg.norm(ax.ravel()), snp.linalg.norm(b.ravel()))
     if nrm == 0.0:
         return 0.0
     return snp.linalg.norm((b - ax).ravel()) / nrm
