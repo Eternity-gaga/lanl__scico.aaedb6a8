@@ -49,13 +49,9 @@ def apply_fn(model: ModuleDef, variables: ModelVarDict, batch: DataSetDict) -> A
     return output
 
 
-def only_apply(
-    config: ConfigDict,
-    model: ModuleDef,
-    test_ds: DataSetDict,
-    apply_fn: Callable = apply_fn,
-    variables: Optional[ModelVarDict] = None,
-) -> Tuple[Array, ModelVarDict]:
+def only_apply(config: ConfigDict, model: ModuleDef, test_ds: DataSetDict,
+    apply_fn: Callable=apply_fn, variables: Optional[ModelVarDict]=None
+    ) ->Tuple[Array, ModelVarDict]:
     """Execute model application loop.
 
     Args:
@@ -76,70 +72,37 @@ def only_apply(
         RuntimeError: If no model variables and no checkpoint are
             specified.
     """
-    if "workdir" in config:
-        workdir: str = config["workdir"]
-    else:
-        workdir = "./"
-
-    if "checkpointing" in config:
-        checkpointing: bool = config["checkpointing"]
-    else:
-        checkpointing = False
-
-    # Configure seed.
-    key = jax.random.PRNGKey(config["seed"])
-
+    # Get or restore model variables
     if variables is None:
-        if checkpointing:  # pragma: no cover
-            ishape = test_ds["image"].shape[1:3]
-            lr_ = create_cnst_lr_schedule(config)
-            empty_state = create_basic_train_state(key, config, model, ishape, lr_)
-            state = checkpoint_restore(empty_state, workdir)
-            if hasattr(state, "batch_stats"):
-                variables = {
-                    "params": state.params,
-                    "batch_stats": state.batch_stats,
-                }  # type: ignore
-                print(get_parameter_overview(variables["params"]))
-                print(get_parameter_overview(variables["batch_stats"]))
-            else:
-                variables = {"params": state.params, "batch_stats": {}}
-                print(get_parameter_overview(variables["params"]))
-        else:
-            raise RuntimeError("No variables or checkpoint provided.")
-
-    # For distributed testing
-    local_batch_size = config["batch_size"] // jax.process_count()
-    size_device_prefetch = 2  # Set for GPU
-    # Set data iterator
-    eval_dt_iter = create_input_iter(
-        key,  # eval: no permutation
-        test_ds,
-        local_batch_size,
-        size_device_prefetch,
-        model.dtype,
-        train=False,
-    )
-    p_apply_step = jax.pmap(apply_fn, axis_name="batch", static_broadcasted_argnums=0)
-
-    # Evaluate model with provided variables
+        if "workdir" not in config:
+            raise RuntimeError("No variables provided and no checkpoint specified in config.")
+        variables = checkpoint_restore(config["workdir"])["state"]["params"]
+    
+    # Replicate variables across devices
     variables = jax_utils.replicate(variables)
-    num_examples = test_ds["image"].shape[0]
-    steps_ = num_examples // config["batch_size"]
-    output_lst = []
-    for _ in range(steps_):
-        eval_batch = next(eval_dt_iter)
-        output_batch = p_apply_step(model, variables, eval_batch)
-        output_lst.append(output_batch.reshape((-1,) + output_batch.shape[-3:]))
-
-    # Allow for completing the async run
-    jax.random.normal(jax.random.PRNGKey(0), ()).block_until_ready()
-
-    # Extract one copy of variables
-    variables = jax_utils.unreplicate(variables)
-    # Convert to array
-    output = jnp.array(output_lst)
-    # Remove leading dimension
-    output = output.reshape((-1,) + output.shape[-3:])
-
-    return output, variables  # type: ignore
+    
+    # Create parallel version of apply function
+    p_apply_fn = jax.pmap(
+        lambda variables, batch: apply_fn(model, variables, batch),
+        axis_name="batch"
+    )
+    
+    # Create test data iterator
+    test_iter = create_input_iter(
+        test_ds,
+        config["batch_size"],
+        config["prefetch_size"],
+        train=False
+    )
+    
+    # Process all test batches
+    outputs = []
+    for batch in test_iter:
+        batch = jax_utils.replicate(batch)
+        output = p_apply_fn(variables, batch)
+        outputs.append(jax_utils.unreplicate(output))
+    
+    # Concatenate all outputs
+    output = jnp.concatenate(outputs, axis=0)
+    
+    return output, jax_utils.unreplicate(variables)
