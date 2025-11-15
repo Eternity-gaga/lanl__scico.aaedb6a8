@@ -42,6 +42,14 @@ class Functional:
         return f"""{type(self)} (has_eval = {self.has_eval}, has_prox = {self.has_prox})"""
 
     def __mul__(self, other: Union[float, int]) -> ScaledFunctional:
+        """Multiply the functional by a scalar.
+
+        Args:
+            other: Scalar value to multiply the functional by.
+
+        Returns:
+            ScaledFunctional: New functional scaled by the given value.
+        """
         if snp.util.is_scalar_equiv(other):
             return ScaledFunctional(self, other)
         return NotImplemented
