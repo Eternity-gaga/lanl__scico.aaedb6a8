@@ -262,10 +262,6 @@ class ProximalADMM(ProximalADMMBase):
             self.B = -Identity(self.A.output_shape, self.A.output_dtype)
         else:
             self.B = B
-        if c is None:
-            self.c = 0.0
-        else:
-            self.c = c
 
         super().__init__(
             f,
