@@ -226,42 +226,42 @@ class L21Norm(Functional):
         l2 = L21Norm._l2norm(x, axis=self.l2_axis)
         return snp.sum(snp.abs(l2))
 
-    def prox(
-        self, v: Union[Array, BlockArray], lam: float = 1.0, **kwargs
-    ) -> Union[Array, BlockArray]:
-        r"""Evaluate proximal operator of the :math:`\ell_{2,1}` norm.
+    def prox(self, v: Union[Array, BlockArray], lam: float=1.0, **kwargs) ->Union[
+        Array, BlockArray]:
+        """Evaluate proximal operator of the :math:`\\ell_{2,1}` norm.
 
         In two dimensions,
 
         .. math::
-            \prox_{\lambda \|\cdot\|_{2,1}}(\mb{v}, \lambda)_{:, n} =
-             \frac{\mb{v}_{:, n}}{\|\mb{v}_{:, n}\|_2}
-             (\|\mb{v}_{:, n}\|_2 - \lambda)_+ \;,
+            \\prox_{\\lambda \\|\\cdot\\|_{2,1}}(\\mb{v}, \\lambda)_{:, n} =
+             \\frac{\\mb{v}_{:, n}}{\\|\\mb{v}_{:, n}\\|_2}
+             (\\|\\mb{v}_{:, n}\\|_2 - \\lambda)_+ \\;,
 
         where
 
         .. math::
-            (x)_+ = \begin{cases}
-            x  & \text{ if } x \geq 0 \\
-            0  & \text{ otherwise} \;.
-            \end{cases}
+            (x)_+ = \\begin{cases}
+            x  & \\text{ if } x \\geq 0 \\\\
+            0  & \\text{ otherwise} \\;.
+            \\end{cases}
 
         Args:
-            v: Input array :math:`\mb{v}`.
-            lam: Proximal parameter :math:`\lambda`.
+            v: Input array :math:`\\mb{v}`.
+            lam: Proximal parameter :math:`\\lambda`.
             kwargs: Additional arguments that may be used by derived
                 classes.
         """
         if isinstance(v, snp.BlockArray) and self.l2_axis is not None:
             raise ValueError("Initializer parameter l2_axis must be None for BlockArray input.")
-        length = L21Norm._l2norm(v, axis=self.l2_axis, keepdims=True)
-        direction = no_nan_divide(v, length)
-
-        new_length = length - lam
-        # set negative values to zero without `if`
-        new_length = 0.5 * (new_length + snp.abs(new_length))
-
-        return new_length * direction
+    
+        # Compute L2 norms along specified axes
+        l2_norms = self._l2norm(v, axis=self.l2_axis, keepdims=True)
+    
+        # Compute scaling factors
+        scale = snp.maximum(1.0 - lam / l2_norms, 0.0)
+    
+        # Apply scaling
+        return scale * v
 
 
 class L1MinusL2Norm(Functional):
