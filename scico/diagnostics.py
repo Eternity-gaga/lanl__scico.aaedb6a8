@@ -147,7 +147,6 @@ class IterationStats:
                 (" " * colsep).join(
                     ["%-*s" % (fl, fn) for fl, fn in zip(self.fieldlength, self.fieldname)]
                 )
-                + "\n"
                 + "-" * self.headlength
             )
 
