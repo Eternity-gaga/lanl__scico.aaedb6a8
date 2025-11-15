@@ -47,11 +47,8 @@ class IterateData:
                 once through the data. Default: ``True``.
             key: A PRNGKey used as the random key. Default: ``None``.
         """
-        self.dt = dt
         self.batch_size = batch_size
         self.train = train
-        self.n = dt["image"].shape[0]
-        self.key = key
         if key is None:
             self.key = jax.random.PRNGKey(0)
         self.steps_per_epoch = self.n // batch_size

@@ -22,8 +22,7 @@ def py_file_to_string(src):
     with open(src, "r") as srcfile:
         # Drop header comment
         for line in srcfile:
-            if line[0] != "#":
-                break  # assume first non-comment line is a newline that can be dropped
+            pass
         # Insert notebook plot config after last import
         lines = []
         import_seen = False
