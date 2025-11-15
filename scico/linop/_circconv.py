@@ -74,6 +74,54 @@ class CircularConvolve(LinearOperator):
     otherwise.
     """
 
+    @staticmethod
+    def from_operator(
+        H: Operator, ndims: Optional[int] = None, center: Optional[Shape] = None, jit: bool = True
+    ):
+        r"""Construct a CircularConvolve version of a given operator.
+
+        Construct a CircularConvolve version of a given operator,
+        which is assumed to be linear and shift invariant (LSI).
+
+        Args:
+            H: Input operator.
+            ndims: Number of trailing dims over which the H acts.
+            center: Location at which to place the Kronecker delta. For
+              LSI inputs, this will not matter. Defaults to the center
+              of H.input_shape, i.e., (n_1 // 2, n_2 // 2, ...).
+            jit: If ``True``, jit the resulting `CircularConvolve`.
+        """
+
+        if is_nested(H.input_shape):
+            raise ValueError(
+                f"H.input_shape ({H.input_shape}) suggests that H "
+                "takes a BlockArray as input, which is not supported "
+                "by this function."
+            )
+
+        if ndims is None:
+            ndims = len(H.input_shape)
+        else:
+            ndims = ndims
+
+        if center is None:
+            center = tuple(d // 2 for d in H.input_shape[-ndims:])  # type: ignore
+
+        # compute impulse response
+        d = snp.zeros(H.input_shape, H.input_dtype)
+        d = d.at[(Ellipsis,) + center].set(1.0)
+        Hd = H @ d
+
+        # build CircularConvolve
+        return CircularConvolve(
+            Hd,
+            H.input_shape,  # type: ignore
+            ndims=ndims,
+            input_dtype=H.input_dtype,
+            h_center=snp.array(center),
+            jit=jit,
+        )
+
     def __init__(
         self,
         h: snp.Array,
@@ -175,29 +223,6 @@ class CircularConvolve(LinearOperator):
             **kwargs,
         )
 
-    def _eval(self, x: snp.Array) -> snp.Array:
-        x = x.astype(self.input_dtype)
-        x_dft = snp.fft.fftn(x, axes=self.x_fft_axes)
-        hx = snp.fft.ifftn(
-            self.h_dft * x_dft,
-            axes=self.ifft_axes,
-        )
-        if self.real:
-            hx = hx.real
-        return hx
-
-    def _adj(self, x: snp.Array) -> snp.Array:  # type: ignore
-        x_dft = snp.fft.fftn(x, axes=self.ifft_axes)
-        H_adj_x = snp.fft.ifftn(
-            snp.conj(self.h_dft) * x_dft,
-            axes=self.ifft_axes,
-            s=self.input_shape[-self.ndims :],
-        )
-        H_adj_x = snp.sum(H_adj_x, axis=self.batch_axes)  # adjoint of the broadcast
-        if self.real:
-            H_adj_x = H_adj_x.real
-        return H_adj_x
-
     @_wrap_add_sub
     def __add__(self, other):
         if self.ndims != other.ndims:
@@ -211,18 +236,16 @@ class CircularConvolve(LinearOperator):
             h_is_dft=True,
         )
 
-    @_wrap_add_sub
-    def __sub__(self, other):
-        if self.ndims != other.ndims:
-            raise ValueError(f"Incompatible ndims: {self.ndims} != {other.ndims}.")
-
-        return CircularConvolve(
-            h=self.h_dft - other.h_dft,
-            input_shape=self.input_shape,
-            input_dtype=result_type(self.input_dtype, other.input_dtype),
-            ndims=self.ndims,
-            h_is_dft=True,
+    def _eval(self, x: snp.Array) -> snp.Array:
+        x = x.astype(self.input_dtype)
+        x_dft = snp.fft.fftn(x, axes=self.x_fft_axes)
+        hx = snp.fft.ifftn(
+            self.h_dft * x_dft,
+            axes=self.ifft_axes,
         )
+        if self.real:
+            hx = hx.real
+        return hx
 
     @_wrap_mul_div_scalar
     def __mul__(self, scalar):
@@ -244,52 +267,29 @@ class CircularConvolve(LinearOperator):
             h_is_dft=True,
         )
 
-    @staticmethod
-    def from_operator(
-        H: Operator, ndims: Optional[int] = None, center: Optional[Shape] = None, jit: bool = True
-    ):
-        r"""Construct a CircularConvolve version of a given operator.
+    def _adj(self, x: snp.Array) -> snp.Array:  # type: ignore
+        x_dft = snp.fft.fftn(x, axes=self.ifft_axes)
+        H_adj_x = snp.fft.ifftn(
+            snp.conj(self.h_dft) * x_dft,
+            axes=self.ifft_axes,
+            s=self.input_shape[-self.ndims :],
+        )
+        H_adj_x = snp.sum(H_adj_x, axis=self.batch_axes)  # adjoint of the broadcast
+        if self.real:
+            H_adj_x = H_adj_x.real
+        return H_adj_x
 
-        Construct a CircularConvolve version of a given operator,
-        which is assumed to be linear and shift invariant (LSI).
+    @_wrap_add_sub
+    def __sub__(self, other):
+        if self.ndims != other.ndims:
+            raise ValueError(f"Incompatible ndims: {self.ndims} != {other.ndims}.")
 
-        Args:
-            H: Input operator.
-            ndims: Number of trailing dims over which the H acts.
-            center: Location at which to place the Kronecker delta. For
-              LSI inputs, this will not matter. Defaults to the center
-              of H.input_shape, i.e., (n_1 // 2, n_2 // 2, ...).
-            jit: If ``True``, jit the resulting `CircularConvolve`.
-        """
-
-        if is_nested(H.input_shape):
-            raise ValueError(
-                f"H.input_shape ({H.input_shape}) suggests that H "
-                "takes a BlockArray as input, which is not supported "
-                "by this function."
-            )
-
-        if ndims is None:
-            ndims = len(H.input_shape)
-        else:
-            ndims = ndims
-
-        if center is None:
-            center = tuple(d // 2 for d in H.input_shape[-ndims:])  # type: ignore
-
-        # compute impulse response
-        d = snp.zeros(H.input_shape, H.input_dtype)
-        d = d.at[(Ellipsis,) + center].set(1.0)
-        Hd = H @ d
-
-        # build CircularConvolve
         return CircularConvolve(
-            Hd,
-            H.input_shape,  # type: ignore
-            ndims=ndims,
-            input_dtype=H.input_dtype,
-            h_center=snp.array(center),
-            jit=jit,
+            h=self.h_dft - other.h_dft,
+            input_shape=self.input_shape,
+            input_dtype=result_type(self.input_dtype, other.input_dtype),
+            ndims=self.ndims,
+            h_is_dft=True,
         )
 
 
