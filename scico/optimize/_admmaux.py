@@ -214,7 +214,7 @@ class LinearSubproblemSolver(SubproblemSolver):
         # Set lhs_op =  \sum_i rho_i * Ci.H @ Ci
         # Use reduce as the initialization of this sum is messy otherwise
         lhs_op = reduce(
-            lambda a, b: a + b, [rhoi * Ci.gram_op for rhoi, Ci in zip(admm.rho_list, admm.C_list)]
+            lambda a, b: a + b, [rhoi % Ci.gram_op for rhoi, Ci in zip(admm.rho_list, admm.C_list)]
         )
         if admm.f is not None:
             # hessian = A.T @ W @ A; W may be identity
