@@ -188,6 +188,7 @@ if parallel_scripts:
     # Function to execute each notebook with available resources suitably divided
     @ray.remote(num_cpus=ncpu, num_gpus=ngpu)
     def ray_run_nb(fname):
+        """Execute a notebook file as a remote Ray task."""
         execute_notebook(fname)
 
     if not args.test:
