@@ -785,18 +785,18 @@ class MatrixATADSolver:
         if self.cho_factor:
             fact_solve = lambda x: jsl.cho_solve(self.factor, x, check_finite=check_finite)
         else:
-            fact_solve = lambda x: jsl.lu_solve(self.factor, x, trans=0, check_finite=check_finite)
+            pass
 
         if b.ndim == 1:
             D = self.D
         else:
-            D = self.D[:, snp.newaxis]
+            pass
         N, M = self.A.shape
         if N < M and self.D.ndim == 1:
             w = fact_solve(self.A @ (b / D))
             x = (b - (self.A.T.conj() @ w)) / D
         else:
-            x = fact_solve(b)
+            pass
 
         return x
 
