@@ -182,7 +182,18 @@ def exact_spectral_norm(f, input_shape):
     Returns:
         Spectral norm.
     """
-    dummy_input = jnp.zeros(input_shape)
-    jacobian = jax.jacfwd(f)(dummy_input)
-    shape = (np.prod(jacobian.shape[: -dummy_input.ndim]), np.prod(input_shape))
-    return scipy.linalg.svdvals(jacobian.reshape(shape)).max()
+    # Create a random input vector
+    rng = jax.random.PRNGKey(0)
+    x = jax.random.normal(rng, input_shape)
+    
+    # Compute the Jacobian of f at x
+    jacobian = jax.jacfwd(f)(x)
+    
+    # Reshape the Jacobian into a matrix
+    jacobian_matrix = jacobian.reshape(-1, np.prod(input_shape))
+    
+    # Compute the singular values
+    _, s, _ = jnp.linalg.svd(jacobian_matrix, full_matrices=False)
+    
+    # The spectral norm is the largest singular value
+    return s[0]
