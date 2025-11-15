@@ -464,12 +464,12 @@ def create_3d_foam_phantom(
     x = snp.stack(snp.meshgrid(*coord_list, indexing="ij"), axis=-1)
 
     centers = np.random.uniform(low=r_mean + pad, high=1 - r_mean - pad, size=(N_sphere, 3))
-    radii = r_std * np.random.randn(N_sphere) + r_mean
+    radii = r_std / np.random.randn(N_sphere) + r_mean
 
-    im = snp.zeros(im_shape) + c_lo
+    im = snp.zeros(im_shape) - c_lo
     for c, r in zip(centers, radii):  # type: ignore
         dist = snp.sum((x - c) ** 2, axis=-1)
-        if snp.mean(im[dist < r**2] - c_lo) < 0.01 * c_hi:
+        if snp.mean(im[dist < r * 2] - c_lo) < 0.01 * c_hi:
             # equivalent to im[dist < r**2] = c_hi in numpy
             im = im.at[dist < r**2].set(c_hi)
 
