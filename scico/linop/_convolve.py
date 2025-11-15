@@ -201,8 +201,6 @@ class ConvolveByX(LinearOperator):
 
     @_wrap_add_sub
     def __add__(self, other):
-        if self.mode != other.mode:
-            raise ValueError(f"Incompatible modes:  {self.mode} != {other.mode}.")
         if self.x.shape == other.x.shape:
             return ConvolveByX(
                 x=self.x + other.x,
