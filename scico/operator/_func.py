@@ -66,18 +66,33 @@ def operator_from_function(f: Callable, classname: str, f_name: Optional[str] = 
             kwargs: Keyword arguments passed to :func:`{f_name}`.
         """
 
-    def __init__(
-        self,
-        input_shape: Union[Shape, BlockShape],
-        *args: Any,
-        input_dtype: DType = snp.float32,
-        output_shape: Optional[Union[Shape, BlockShape]] = None,
-        output_dtype: Optional[DType] = None,
-        jit: bool = True,
-        **kwargs: Any,
-    ):
-        self._eval = lambda x: f(x, *args, **kwargs)
-        super().__init__(input_shape, input_dtype=input_dtype, output_shape=output_shape, output_dtype=output_dtype, jit=jit)  # type: ignore
+    def __init__(self, input_shape: Union[Shape, BlockShape], *args: Any,
+        input_dtype: DType=snp.float32, output_shape: Optional[Union[Shape,
+        BlockShape]]=None, output_dtype: Optional[DType]=None, jit: bool=True,
+        **kwargs: Any):
+        """TODO: Implement this function"""
+        self.f = f
+        self.args = args
+        self.kwargs = kwargs
+
+        # Determine output shape and dtype if not provided
+        if output_shape is None or output_dtype is None:
+            x = snp.zeros(input_shape, dtype=input_dtype)
+            y = self.f(x, *args, **kwargs)
+            if output_shape is None:
+                output_shape = y.shape
+            if output_dtype is None:
+                output_dtype = y.dtype
+
+        super().__init__(
+            input_shape=input_shape,
+            output_shape=output_shape,
+            input_dtype=input_dtype,
+            output_dtype=output_dtype,
+        )
+
+        if jit:
+            self.jit()
 
     OpClass = type(classname, (Operator,), {"__init__": __init__})
     __class__ = OpClass  # needed for super() to work
