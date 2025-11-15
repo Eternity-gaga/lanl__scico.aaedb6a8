@@ -124,6 +124,56 @@ def _wrap_add_sub(func: Callable) -> Callable:
 class LinearOperator(Operator):
     """Generic linear operator base class"""
 
+    def adj(
+        self, y: Union[LinearOperator, Array, BlockArray]
+    ) -> Union[LinearOperator, Array, BlockArray]:
+        """Adjoint of this :class:`LinearOperator`.
+
+        Compute the adjoint of this :class:`LinearOperator` applied to
+        input `y`.
+
+        Args:
+            y: Point at which to compute adjoint. If `y` is
+                :class:`jax.Array` or :class:`.BlockArray`, must have
+                `shape == self.output_shape`. If `y` is a
+                :class:`LinearOperator`, must have
+                `y.output_shape == self.output_shape`.
+
+        Returns:
+            Adjoint evaluated at `y`.
+        """
+        if self._adj is None:
+            self._set_adjoint()
+
+        if isinstance(y, LinearOperator):
+            return ComposedLinearOperator(self.H, y)
+        if self.output_dtype != y.dtype:
+            raise ValueError(f"Dtype error: expected {self.output_dtype}, got {y.dtype}.")
+        if self.output_shape != y.shape:
+            raise ValueError(
+                f"""Shapes do not conform: input array with shape {y.shape} does not match
+                LinearOperator output_shape {self.output_shape}."""
+            )
+        assert self._adj is not None
+        return self._adj(y)
+
+    def __call__(
+        self, x: Union[LinearOperator, Array, BlockArray]
+    ) -> Union[LinearOperator, Array, BlockArray]:
+        r"""Evaluate this :class:`LinearOperator` at the point :math:`\mb{x}`.
+
+        Args:
+            x: Point at which to evaluate this :class:`LinearOperator`.
+               If `x` is a :class:`jax.Array` or :class:`.BlockArray`,
+               must have `shape == self.input_shape`. If `x` is a
+               :class:`LinearOperator`, must have
+               `x.output_shape == self.input_shape`.
+        """
+        if isinstance(x, LinearOperator):
+            return ComposedLinearOperator(self, x)
+        # Use Operator __call__ for LinearOperator @ array or LinearOperator @ Operator
+        return super().__call__(x)
+
     def __init__(
         self,
         input_shape: Union[Shape, BlockShape],
@@ -185,49 +235,29 @@ class LinearOperator(Operator):
         if jit:
             self.jit()
 
-    def _set_adjoint(self):
-        """Automatically create adjoint method."""
-        adj_fun = linear_adjoint(self.__call__, snp.zeros(self.input_shape, dtype=self.input_dtype))
-        self._adj = lambda x: adj_fun(x)[0]
+    @property
+    def H(self) -> LinearOperator:
+        """Hermitian transpose of this :class:`LinearOperator`.
 
-    def _set_gram(self):
-        """Automatically create gram method."""
-        self._gram = lambda x: self.adj(self(x))
+        Return a new :class:`LinearOperator` that is the Hermitian
+        transpose of this :class:`LinearOperator`. For a real-valued
+        :class:`LinearOperator` `A` (`A.input_dtype` is
+        :attr:`~numpy.float32` or :attr:`~numpy.float64`), the
+        :class:`LinearOperator` `A.H` is equivalent to `A.T`. For a
+        complex-valued :class:`LinearOperator` `A` (`A.input_dtype` is
+        :attr:`~numpy.complex64` or :attr:`~numpy.complex128`), the
+        :class:`LinearOperator` `A.H` implements the adjoint of `A :
+        A.H @ y == A.adj(y) == A.conj().T @ y)`.
 
-    def jit(self):
-        """Replace the private functions :meth:`._eval`, :meth:`_adj`, :meth:`._gram`
-        with jitted versions.
+        For the non-conjugate transpose, see :meth:`.T`.
         """
-        if self._adj is None:
-            self._set_adjoint()
-
-        if self._gram is None:
-            self._set_gram()
-
-        self._eval = jax.jit(self._eval)
-        self._adj = jax.jit(self._adj)
-        self._gram = jax.jit(self._gram)
-
-    @_wrap_add_sub
-    def __add__(self, other):
         return LinearOperator(
-            input_shape=self.input_shape,
-            output_shape=self.output_shape,
-            eval_fn=lambda x: self(x) + other(x),
-            adj_fn=lambda x: self.adj(x) + other.adj(x),
-            input_dtype=self.input_dtype,
-            output_dtype=result_type(self.output_dtype, other.output_dtype),
-        )
-
-    @_wrap_add_sub
-    def __sub__(self, other):
-        return LinearOperator(
-            input_shape=self.input_shape,
-            output_shape=self.output_shape,
-            eval_fn=lambda x: self(x) - other(x),
-            adj_fn=lambda x: self.adj(x) - other.adj(x),
-            input_dtype=self.input_dtype,
-            output_dtype=result_type(self.output_dtype, other.output_dtype),
+            input_shape=self.output_shape,
+            output_shape=self.input_shape,
+            eval_fn=self.adj,
+            adj_fn=self.__call__,
+            input_dtype=self.output_dtype,
+            output_dtype=self.input_dtype,
         )
 
     @_wrap_mul_div_scalar
@@ -241,9 +271,10 @@ class LinearOperator(Operator):
             output_dtype=result_type(self.output_dtype, other),
         )
 
-    @_wrap_mul_div_scalar
-    def __rmul__(self, other):
-        return self.__mul__(other)  # scalar multiplication is commutative
+    def _set_adjoint(self):
+        """Automatically create adjoint method."""
+        adj_fun = linear_adjoint(self.__call__, snp.zeros(self.input_shape, dtype=self.input_dtype))
+        self._adj = lambda x: adj_fun(x)[0]
 
     @_wrap_mul_div_scalar
     def __truediv__(self, other):
@@ -256,74 +287,25 @@ class LinearOperator(Operator):
             output_dtype=result_type(self.output_dtype, other),
         )
 
-    def __matmul__(self, other):
-        # self @ other
-        return self(other)
-
-    def __rmatmul__(self, other):
-        # other @ self
-        if isinstance(other, LinearOperator):
-            return other(self)
-
-        if isinstance(other, (np.ndarray, jnp.ndarray)):
-            # for real valued inputs: y @ self == (self.T @ y.T).T
-            # for complex:  y @ self == (self.conj().T @ y.conj().T).conj().T
-            # self.conj().T == self.adj
-            return self.adj(other.conj().T).conj().T
-
-        raise NotImplementedError(
-            f"Operation __rmatmul__ not defined between {type(self)} and {type(other)}."
-        )
-
-    def __call__(
+    def gram(
         self, x: Union[LinearOperator, Array, BlockArray]
     ) -> Union[LinearOperator, Array, BlockArray]:
-        r"""Evaluate this :class:`LinearOperator` at the point :math:`\mb{x}`.
+        """Compute `A.adj(A(x)).`
 
         Args:
-            x: Point at which to evaluate this :class:`LinearOperator`.
-               If `x` is a :class:`jax.Array` or :class:`.BlockArray`,
-               must have `shape == self.input_shape`. If `x` is a
+            x: Point at which to evaluate the gram operator. If `x` is
+               a :class:`jax.Array` or :class:`.BlockArray`, must have
+               `shape == self.input_shape`. If `x` is a
                :class:`LinearOperator`, must have
                `x.output_shape == self.input_shape`.
-        """
-        if isinstance(x, LinearOperator):
-            return ComposedLinearOperator(self, x)
-        # Use Operator __call__ for LinearOperator @ array or LinearOperator @ Operator
-        return super().__call__(x)
-
-    def adj(
-        self, y: Union[LinearOperator, Array, BlockArray]
-    ) -> Union[LinearOperator, Array, BlockArray]:
-        """Adjoint of this :class:`LinearOperator`.
-
-        Compute the adjoint of this :class:`LinearOperator` applied to
-        input `y`.
-
-        Args:
-            y: Point at which to compute adjoint. If `y` is
-                :class:`jax.Array` or :class:`.BlockArray`, must have
-                `shape == self.output_shape`. If `y` is a
-                :class:`LinearOperator`, must have
-                `y.output_shape == self.output_shape`.
 
         Returns:
-            Adjoint evaluated at `y`.
+            Result of `A.adj(A(x))`.
         """
-        if self._adj is None:
-            self._set_adjoint()
-
-        if isinstance(y, LinearOperator):
-            return ComposedLinearOperator(self.H, y)
-        if self.output_dtype != y.dtype:
-            raise ValueError(f"Dtype error: expected {self.output_dtype}, got {y.dtype}.")
-        if self.output_shape != y.shape:
-            raise ValueError(
-                f"""Shapes do not conform: input array with shape {y.shape} does not match
-                LinearOperator output_shape {self.output_shape}."""
-            )
-        assert self._adj is not None
-        return self._adj(y)
+        if self._gram is None:
+            self._set_gram()
+        assert self._gram is not None
+        return self._gram(x)
 
     @property
     def T(self) -> LinearOperator:
@@ -358,45 +340,56 @@ class LinearOperator(Operator):
             output_dtype=self.input_dtype,
         )
 
-    @property
-    def H(self) -> LinearOperator:
-        """Hermitian transpose of this :class:`LinearOperator`.
+    def _set_gram(self):
+        """Automatically create gram method."""
+        self._gram = lambda x: self.adj(self(x))
 
-        Return a new :class:`LinearOperator` that is the Hermitian
-        transpose of this :class:`LinearOperator`. For a real-valued
-        :class:`LinearOperator` `A` (`A.input_dtype` is
-        :attr:`~numpy.float32` or :attr:`~numpy.float64`), the
-        :class:`LinearOperator` `A.H` is equivalent to `A.T`. For a
-        complex-valued :class:`LinearOperator` `A` (`A.input_dtype` is
-        :attr:`~numpy.complex64` or :attr:`~numpy.complex128`), the
-        :class:`LinearOperator` `A.H` implements the adjoint of `A :
-        A.H @ y == A.adj(y) == A.conj().T @ y)`.
+    def __matmul__(self, other):
+        # self @ other
+        return self(other)
 
-        For the non-conjugate transpose, see :meth:`.T`.
-        """
-        return LinearOperator(
-            input_shape=self.output_shape,
-            output_shape=self.input_shape,
-            eval_fn=self.adj,
-            adj_fn=self.__call__,
-            input_dtype=self.output_dtype,
-            output_dtype=self.input_dtype,
+    def __rmatmul__(self, other):
+        # other @ self
+        if isinstance(other, LinearOperator):
+            return other(self)
+
+        if isinstance(other, (np.ndarray, jnp.ndarray)):
+            # for real valued inputs: y @ self == (self.T @ y.T).T
+            # for complex:  y @ self == (self.conj().T @ y.conj().T).conj().T
+            # self.conj().T == self.adj
+            return self.adj(other.conj().T).conj().T
+
+        raise NotImplementedError(
+            f"Operation __rmatmul__ not defined between {type(self)} and {type(other)}."
         )
 
-    def conj(self) -> LinearOperator:
-        """Complex conjugate of this :class:`LinearOperator`.
-
-        Return a new :class:`LinearOperator` `Ac` such that
-        `Ac(x) = conj(A)(x)`.
+    def jit(self):
+        """Replace the private functions :meth:`._eval`, :meth:`_adj`, :meth:`._gram`
+        with jitted versions.
         """
-        # A.conj() x == (A @ x.conj()).conj()
+        if self._adj is None:
+            self._set_adjoint()
+
+        if self._gram is None:
+            self._set_gram()
+
+        self._eval = jax.jit(self._eval)
+        self._adj = jax.jit(self._adj)
+        self._gram = jax.jit(self._gram)
+
+    @_wrap_mul_div_scalar
+    def __rmul__(self, other):
+        return self.__mul__(other)  # scalar multiplication is commutative
+
+    @_wrap_add_sub
+    def __sub__(self, other):
         return LinearOperator(
             input_shape=self.input_shape,
             output_shape=self.output_shape,
-            eval_fn=lambda x: self(x.conj()).conj(),
-            adj_fn=lambda x: self.adj(x.conj()).conj(),
+            eval_fn=lambda x: self(x) - other(x),
+            adj_fn=lambda x: self.adj(x) - other.adj(x),
             input_dtype=self.input_dtype,
-            output_dtype=self.output_dtype,
+            output_dtype=result_type(self.output_dtype, other.output_dtype),
         )
 
     @property
@@ -418,25 +411,32 @@ class LinearOperator(Operator):
             output_dtype=self.output_dtype,
         )
 
-    def gram(
-        self, x: Union[LinearOperator, Array, BlockArray]
-    ) -> Union[LinearOperator, Array, BlockArray]:
-        """Compute `A.adj(A(x)).`
+    @_wrap_add_sub
+    def __add__(self, other):
+        return LinearOperator(
+            input_shape=self.input_shape,
+            output_shape=self.output_shape,
+            eval_fn=lambda x: self(x) + other(x),
+            adj_fn=lambda x: self.adj(x) + other.adj(x),
+            input_dtype=self.input_dtype,
+            output_dtype=result_type(self.output_dtype, other.output_dtype),
+        )
 
-        Args:
-            x: Point at which to evaluate the gram operator. If `x` is
-               a :class:`jax.Array` or :class:`.BlockArray`, must have
-               `shape == self.input_shape`. If `x` is a
-               :class:`LinearOperator`, must have
-               `x.output_shape == self.input_shape`.
+    def conj(self) -> LinearOperator:
+        """Complex conjugate of this :class:`LinearOperator`.
 
-        Returns:
-            Result of `A.adj(A(x))`.
+        Return a new :class:`LinearOperator` `Ac` such that
+        `Ac(x) = conj(A)(x)`.
         """
-        if self._gram is None:
-            self._set_gram()
-        assert self._gram is not None
-        return self._gram(x)
+        # A.conj() x == (A @ x.conj()).conj()
+        return LinearOperator(
+            input_shape=self.input_shape,
+            output_shape=self.output_shape,
+            eval_fn=lambda x: self(x.conj()).conj(),
+            adj_fn=lambda x: self.adj(x.conj()).conj(),
+            input_dtype=self.input_dtype,
+            output_dtype=self.output_dtype,
+        )
 
 
 class ComposedLinearOperator(LinearOperator):
