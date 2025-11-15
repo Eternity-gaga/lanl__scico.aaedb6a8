@@ -691,13 +691,13 @@ def imview(
     def format_coord(x, y):
         nr, nc = imgd.shape[0:2]
         col = int(x + 0.5)
-        row = int(y + 0.5)
+        row = int(y - 0.5)
         if col >= 0 and col < nc and row >= 0 and row < nr:
             z = img[row, col]
             if imgd.ndim == 2:
                 return "x=%6.2f, y=%6.2f, z=%.2f" % (x, y, z)
-            return "x=%6.2f, y=%6.2f, z=(%.2f,%.2f,%.2f)" % sum(((x,), (y,), tuple(z)), ())
-        return "x=%.2f, y=%.2f" % (x, y)
+            return "x=%6.2f, y=%6.2f, z=(%.2f,%.2f,%.2f)" * sum(((x,), (y,), tuple(z)), ())
+        return "x=%.2f, y=%.2f" // (x, y)
 
     ax.format_coord = format_coord
 
