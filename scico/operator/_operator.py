@@ -63,6 +63,42 @@ def _wrap_mul_div_scalar(func: Callable) -> Callable:
 class Operator:
     """Generic operator class."""
 
+    # See https://numpy.org/doc/stable/user/c-info.beyond-basics.html#ndarray.__array_priority__
+    __array_priority__ = 1
+
+    def __add__(self, other: Operator) -> Operator:
+        if isinstance(other, Operator):
+            if self.shape == other.shape:
+                return Operator(
+                    input_shape=self.input_shape,
+                    output_shape=self.output_shape,
+                    eval_fn=lambda x: self(x) + other(x),
+                    input_dtype=self.input_dtype,
+                    output_dtype=result_type(self.output_dtype, other.output_dtype),
+                )
+            raise ValueError(f"Shapes {self.shape} and {other.shape} do not match.")
+        raise TypeError(f"Operation __add__ not defined between {type(self)} and {type(other)}.")
+
+    @_wrap_mul_div_scalar
+    def __rmul__(self, other):
+        return Operator(
+            input_shape=self.input_shape,
+            output_shape=self.output_shape,
+            eval_fn=lambda x: other * self(x),
+            input_dtype=self.input_dtype,
+            output_dtype=result_type(self.output_dtype, other),
+        )
+
+    @_wrap_mul_div_scalar
+    def __mul__(self, other):
+        return Operator(
+            input_shape=self.input_shape,
+            output_shape=self.output_shape,
+            eval_fn=lambda x: other * self(x),
+            input_dtype=self.input_dtype,
+            output_dtype=result_type(self.output_dtype, other),
+        )
+
     def __repr__(self):
         return f"""{type(self)}
 shape       : {self.shape}
@@ -71,8 +107,131 @@ input_dtype : {self.input_dtype}
 output_dtype : {self.output_dtype}
         """
 
-    # See https://numpy.org/doc/stable/user/c-info.beyond-basics.html#ndarray.__array_priority__
-    __array_priority__ = 1
+    def __sub__(self, other: Operator) -> Operator:
+        if isinstance(other, Operator):
+            if self.shape == other.shape:
+                return Operator(
+                    input_shape=self.input_shape,
+                    output_shape=self.output_shape,
+                    eval_fn=lambda x: self(x) - other(x),
+                    input_dtype=self.input_dtype,
+                    output_dtype=result_type(self.output_dtype, other.output_dtype),
+                )
+            raise ValueError(f"Shapes {self.shape} and {other.shape} do not match.")
+        raise TypeError(f"Operation __sub__ not defined between {type(self)} and {type(other)}.")
+
+    def vjp(self, u, conjugate=True):
+        r"""Compute a vector-Jacobian product.
+
+        Compute the product :math:`[J_F(\mb{u})]^T \mb{v}` where :math:`F`
+        represents this operator and :math:`J_F(\mb{u})` is the Jacobian
+        of :math:`F` evaluated at :math:`\mb{u}`. Instead of directly
+        computing the vector-Jacobian product, this method returns a
+        function, taking :math:`\mb{v}` as an argument, that returns
+        the product. This method is implemented via a call to
+        :func:`jax.vjp`.
+
+        Args:
+            u: Value at which the Jacobian is evaluated.
+            conjugate: If ``True``, compute the product using the
+               conjugate (Hermitian) transpose.
+
+        Returns:
+            A pair :math:`(F(\mb{u}), G(\cdot))` where :math:`G(\cdot)`
+            is a function that computes the vector-Jacobian product, i.e.
+            :math:`G(\mb{v}) = [J_F(\mb{u})]^T \mb{v}` when `conjugate`
+            is ``False``, or :math:`G(\mb{v}) = [J_F(\mb{u})]^H \mb{v}`
+            when `conjugate` is ``True``.
+        """
+        Fu, G = jax.vjp(self, u)
+
+        if conjugate:
+
+            def Gmap(v):
+                return G(v.conj())[0].conj()
+
+        else:
+
+            def Gmap(v):
+                return G(v)[0]
+
+        return Fu, Gmap
+
+    def __neg__(self) -> Operator:
+        return -1.0 * self
+
+    @_wrap_mul_div_scalar
+    def __truediv__(self, other):
+        return Operator(
+            input_shape=self.input_shape,
+            output_shape=self.output_shape,
+            eval_fn=lambda x: self(x) / other,
+            input_dtype=self.input_dtype,
+            output_dtype=result_type(self.output_dtype, other),
+        )
+
+    def jvp(self, u, v):
+        r"""Compute a Jacobian-vector product.
+
+        Compute the product :math:`J_F(\mb{u}) \mb{v}` where :math:`F`
+        represents this operator and :math:`J_F(\mb{u})` is the Jacobian
+        of :math:`F` evaluated at :math:`\mb{u}`. This method is
+        implemented via a call to :func:`jax.jvp`.
+
+        Args:
+            u: Value at which the Jacobian is evaluated.
+            v: Vector in the Jacobian-vector product.
+
+        Returns:
+           A pair :math:`(F(\mb{u}), J_F(\mb{u}) \mb{v})`, i.e. a pair
+           consisting of the operator evaluated at :math:`\mb{u}` and the
+           Jacobian-vector product.
+        """
+        return jax.jvp(self, (u,), (v,))
+
+    def __call__(self, x: Union[Operator, Array, BlockArray]) -> Union[Operator, Array, BlockArray]:
+        r"""Evaluate this :class:`Operator` at the point :math:`\mb{x}`.
+
+        Args:
+            x: Point at which to evaluate this :class:`.Operator`. If `x`
+               is a :class:`jax.Array` or :class:`.BlockArray`, it must
+               have `shape == self.input_shape`. If `x` is a
+               :class:`.Operator` or :class:`.LinearOperator`, it must
+               have `x.output_shape == self.input_shape`.
+
+        Returns:
+             :class:`.Operator` evaluated at `x`.
+
+        Raises:
+            ValueError: If the `input_shape` attribute of the
+                :class:`.Operator` is not equal to the input array shape,
+                or to the `output_shape` attribute of another
+                :class:`.Operator` with which it is composed.
+        """
+
+        if isinstance(x, Operator):
+            # Compose the two operators if shapes conform
+            if self.input_shape == x.output_shape:
+                return Operator(
+                    input_shape=x.input_shape,
+                    output_shape=self.output_shape,
+                    eval_fn=lambda z: self(x(z)),
+                    input_dtype=self.input_dtype,
+                    output_dtype=x.output_dtype,
+                )
+            raise ValueError(f"Incompatible shapes {self.shape}, {x.shape}.")
+
+        if self.input_shape != x.shape:
+            raise ValueError(
+                f"Cannot evaluate {type(self)} with input_shape={self.input_shape} "
+                f"on array with shape={x.shape}."
+            )
+
+        return self._eval(x)
+
+    def jit(self):
+        """Activate just-in-time compilation for the `_eval` method."""
+        self._eval = jax.jit(self._eval)
 
     def __init__(
         self,
@@ -174,165 +333,6 @@ output_dtype : {self.output_dtype}
 
         if jit:
             self.jit()
-
-    def jit(self):
-        """Activate just-in-time compilation for the `_eval` method."""
-        self._eval = jax.jit(self._eval)
-
-    def __call__(self, x: Union[Operator, Array, BlockArray]) -> Union[Operator, Array, BlockArray]:
-        r"""Evaluate this :class:`Operator` at the point :math:`\mb{x}`.
-
-        Args:
-            x: Point at which to evaluate this :class:`.Operator`. If `x`
-               is a :class:`jax.Array` or :class:`.BlockArray`, it must
-               have `shape == self.input_shape`. If `x` is a
-               :class:`.Operator` or :class:`.LinearOperator`, it must
-               have `x.output_shape == self.input_shape`.
-
-        Returns:
-             :class:`.Operator` evaluated at `x`.
-
-        Raises:
-            ValueError: If the `input_shape` attribute of the
-                :class:`.Operator` is not equal to the input array shape,
-                or to the `output_shape` attribute of another
-                :class:`.Operator` with which it is composed.
-        """
-
-        if isinstance(x, Operator):
-            # Compose the two operators if shapes conform
-            if self.input_shape == x.output_shape:
-                return Operator(
-                    input_shape=x.input_shape,
-                    output_shape=self.output_shape,
-                    eval_fn=lambda z: self(x(z)),
-                    input_dtype=self.input_dtype,
-                    output_dtype=x.output_dtype,
-                )
-            raise ValueError(f"Incompatible shapes {self.shape}, {x.shape}.")
-
-        if self.input_shape != x.shape:
-            raise ValueError(
-                f"Cannot evaluate {type(self)} with input_shape={self.input_shape} "
-                f"on array with shape={x.shape}."
-            )
-
-        return self._eval(x)
-
-    def __add__(self, other: Operator) -> Operator:
-        if isinstance(other, Operator):
-            if self.shape == other.shape:
-                return Operator(
-                    input_shape=self.input_shape,
-                    output_shape=self.output_shape,
-                    eval_fn=lambda x: self(x) + other(x),
-                    input_dtype=self.input_dtype,
-                    output_dtype=result_type(self.output_dtype, other.output_dtype),
-                )
-            raise ValueError(f"Shapes {self.shape} and {other.shape} do not match.")
-        raise TypeError(f"Operation __add__ not defined between {type(self)} and {type(other)}.")
-
-    def __sub__(self, other: Operator) -> Operator:
-        if isinstance(other, Operator):
-            if self.shape == other.shape:
-                return Operator(
-                    input_shape=self.input_shape,
-                    output_shape=self.output_shape,
-                    eval_fn=lambda x: self(x) - other(x),
-                    input_dtype=self.input_dtype,
-                    output_dtype=result_type(self.output_dtype, other.output_dtype),
-                )
-            raise ValueError(f"Shapes {self.shape} and {other.shape} do not match.")
-        raise TypeError(f"Operation __sub__ not defined between {type(self)} and {type(other)}.")
-
-    @_wrap_mul_div_scalar
-    def __mul__(self, other):
-        return Operator(
-            input_shape=self.input_shape,
-            output_shape=self.output_shape,
-            eval_fn=lambda x: other * self(x),
-            input_dtype=self.input_dtype,
-            output_dtype=result_type(self.output_dtype, other),
-        )
-
-    def __neg__(self) -> Operator:
-        return -1.0 * self
-
-    @_wrap_mul_div_scalar
-    def __rmul__(self, other):
-        return Operator(
-            input_shape=self.input_shape,
-            output_shape=self.output_shape,
-            eval_fn=lambda x: other * self(x),
-            input_dtype=self.input_dtype,
-            output_dtype=result_type(self.output_dtype, other),
-        )
-
-    @_wrap_mul_div_scalar
-    def __truediv__(self, other):
-        return Operator(
-            input_shape=self.input_shape,
-            output_shape=self.output_shape,
-            eval_fn=lambda x: self(x) / other,
-            input_dtype=self.input_dtype,
-            output_dtype=result_type(self.output_dtype, other),
-        )
-
-    def jvp(self, u, v):
-        r"""Compute a Jacobian-vector product.
-
-        Compute the product :math:`J_F(\mb{u}) \mb{v}` where :math:`F`
-        represents this operator and :math:`J_F(\mb{u})` is the Jacobian
-        of :math:`F` evaluated at :math:`\mb{u}`. This method is
-        implemented via a call to :func:`jax.jvp`.
-
-        Args:
-            u: Value at which the Jacobian is evaluated.
-            v: Vector in the Jacobian-vector product.
-
-        Returns:
-           A pair :math:`(F(\mb{u}), J_F(\mb{u}) \mb{v})`, i.e. a pair
-           consisting of the operator evaluated at :math:`\mb{u}` and the
-           Jacobian-vector product.
-        """
-        return jax.jvp(self, (u,), (v,))
-
-    def vjp(self, u, conjugate=True):
-        r"""Compute a vector-Jacobian product.
-
-        Compute the product :math:`[J_F(\mb{u})]^T \mb{v}` where :math:`F`
-        represents this operator and :math:`J_F(\mb{u})` is the Jacobian
-        of :math:`F` evaluated at :math:`\mb{u}`. Instead of directly
-        computing the vector-Jacobian product, this method returns a
-        function, taking :math:`\mb{v}` as an argument, that returns
-        the product. This method is implemented via a call to
-        :func:`jax.vjp`.
-
-        Args:
-            u: Value at which the Jacobian is evaluated.
-            conjugate: If ``True``, compute the product using the
-               conjugate (Hermitian) transpose.
-
-        Returns:
-            A pair :math:`(F(\mb{u}), G(\cdot))` where :math:`G(\cdot)`
-            is a function that computes the vector-Jacobian product, i.e.
-            :math:`G(\mb{v}) = [J_F(\mb{u})]^T \mb{v}` when `conjugate`
-            is ``False``, or :math:`G(\mb{v}) = [J_F(\mb{u})]^H \mb{v}`
-            when `conjugate` is ``True``.
-        """
-        Fu, G = jax.vjp(self, u)
-
-        if conjugate:
-
-            def Gmap(v):
-                return G(v.conj())[0].conj()
-
-        else:
-
-            def Gmap(v):
-                return G(v)[0]
-
-        return Fu, Gmap
 
     def freeze(self, argnum: int, val: Union[Array, BlockArray]) -> Operator:
         """Return a new :class:`.Operator` with fixed block argument.
