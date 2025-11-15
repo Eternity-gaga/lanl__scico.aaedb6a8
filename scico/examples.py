@@ -419,8 +419,6 @@ def create_circular_phantom(
         The computed circular phantom.
     """
 
-    dist_map = create_cone(img_shape, center)
-
     img = snp.zeros(img_shape)
     for r, val in zip(radius_list, val_list):
         # In numpy: img[dist_map < r] = val
