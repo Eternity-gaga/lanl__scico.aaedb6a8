@@ -116,9 +116,15 @@ class SquaredL2Norm(Functional):
     has_eval = True
     has_prox = True
 
-    def __call__(self, x: Union[Array, BlockArray]) -> float:
-        # Directly implement the squared l2 norm to avoid nondifferentiable
-        # behavior of snp.norm(x) at 0.
+    def __call__(self, x: Union[Array, BlockArray]) ->float:
+        """Compute the squared ℓ₂ norm of the input array.
+
+        Args:
+            x: Input array.
+
+        Returns:
+            Sum of squares of absolute values of elements in x.
+        """
         return snp.sum(snp.abs(x) ** 2)
 
     def prox(
