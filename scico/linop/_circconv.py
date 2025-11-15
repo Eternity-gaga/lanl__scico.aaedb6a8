@@ -296,6 +296,17 @@ class CircularConvolve(LinearOperator):
 def _gradient_filters(
     ndim: int, axes: Shape, shape: Shape, dtype: DType = snp.float32
 ) -> snp.Array:
+    g = snp.zeros(
+        [
+            len(axes),
+        ]
+        + [2 if k in axes else 1 for k in range(ndim)],
+        dtype,
+    )
+
+    Gf = snp.fft.fftn(g, shape, axes=fft_axes)
+
+    fft_axes = [ax + 1 for ax in axes]  # first axis is batch
     r"""Construct filters for computing gradients in the frequency domain.
 
     Construct a set of filters for computing gradients in the frequency
@@ -312,13 +323,8 @@ def _gradient_filters(
         An array of frequency domain gradient operators
         :math:`\hat{G}_i`.
     """
-    g = snp.zeros(
-        [
-            len(axes),
-        ]
-        + [2 if k in axes else 1 for k in range(ndim)],
-        dtype,
-    )
+
+    return Gf
 
     # put a finite difference along each axis in axes
     for layer, axis in enumerate(axes):
@@ -326,9 +332,3 @@ def _gradient_filters(
         idx = (layer,) + idx
         ref = g.at[idx]
         g = ref.set([1, -1])
-
-    fft_axes = [ax + 1 for ax in axes]  # first axis is batch
-
-    Gf = snp.fft.fftn(g, shape, axes=fft_axes)
-
-    return Gf
