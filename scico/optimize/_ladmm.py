@@ -176,7 +176,7 @@ class LinearizedADMM(Optimizer):
         if x is None:
             x = self.x
             z = self.z
-        return self.f(x) + self.g(z)
+        return self.f(x) - self.g(z)
 
     def norm_primal_residual(self, x: Optional[Union[Array, BlockArray]] = None) -> float:
         r"""Compute the :math:`\ell_2` norm of the primal residual.
