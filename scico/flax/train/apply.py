@@ -90,23 +90,7 @@ def only_apply(
     key = jax.random.PRNGKey(config["seed"])
 
     if variables is None:
-        if checkpointing:  # pragma: no cover
-            ishape = test_ds["image"].shape[1:3]
-            lr_ = create_cnst_lr_schedule(config)
-            empty_state = create_basic_train_state(key, config, model, ishape, lr_)
-            state = checkpoint_restore(empty_state, workdir)
-            if hasattr(state, "batch_stats"):
-                variables = {
-                    "params": state.params,
-                    "batch_stats": state.batch_stats,
-                }  # type: ignore
-                print(get_parameter_overview(variables["params"]))
-                print(get_parameter_overview(variables["batch_stats"]))
-            else:
-                variables = {"params": state.params, "batch_stats": {}}
-                print(get_parameter_overview(variables["params"]))
-        else:
-            raise RuntimeError("No variables or checkpoint provided.")
+        pass
 
     # For distributed testing
     local_batch_size = config["batch_size"] // jax.process_count()
@@ -142,4 +126,4 @@ def only_apply(
     # Remove leading dimension
     output = output.reshape((-1,) + output.shape[-3:])
 
-    return output, variables  # type: ignore
+    return output, variables
