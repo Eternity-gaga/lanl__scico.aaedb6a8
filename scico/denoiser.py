@@ -200,43 +200,6 @@ class DnCNN(FlaxMap):
     network architecture.
     """
 
-    def __init__(self, variant: str = "6M"):
-        """
-        Note that all DnCNN models are trained for single-channel image
-        input. Multi-channel input is supported via independent denoising
-        of each channel. Input images are expected to have pixel values
-        in the range [0, 1].
-
-        Args:
-            variant: Identify the DnCNN model to be used. Options are
-                '6L', '6M' (default), '6H', '6N', '17L', '17M', '17H',
-                and '17N', where the integer indicates the number of
-                layers in the network, and the postfix indicates the
-                training noise standard deviation (with respect to data
-                in the range [0, 1]): L (low) = 0.06, M (mid) = 0.10,
-                H (high) = 0.20, or N indicating that a noise standard
-                deviation input, `sigma`, is available.
-        """
-
-        self.variant = variant
-
-        if variant not in ["6L", "6M", "6H", "17L", "17M", "17H", "6N", "17N"]:
-            raise ValueError(f"Invalid value {variant} of parameter variant.")
-        if variant[0] == "6":
-            nlayer = 6
-        else:
-            nlayer = 17
-        channels = 2 if variant in ["6N", "17N"] else 1
-
-        if variant in ["6N", "17N"]:
-            self.is_blind = False
-        else:
-            self.is_blind = True
-
-        model = DnCNNNet(depth=nlayer, channels=channels, num_filters=64, dtype=np.float32)
-        variables = load_variables(_flax_data_path("dncnn%s.mpk" % variant))
-        super().__init__(model, variables)
-
     def __call__(self, x: snp.Array, sigma: Optional[float] = None) -> snp.Array:
         r"""Apply DnCNN denoiser.
 
@@ -305,3 +268,40 @@ class DnCNN(FlaxMap):
         y = y.reshape(x_in_shape)
 
         return y
+
+    def __init__(self, variant: str = "6M"):
+        """
+        Note that all DnCNN models are trained for single-channel image
+        input. Multi-channel input is supported via independent denoising
+        of each channel. Input images are expected to have pixel values
+        in the range [0, 1].
+
+        Args:
+            variant: Identify the DnCNN model to be used. Options are
+                '6L', '6M' (default), '6H', '6N', '17L', '17M', '17H',
+                and '17N', where the integer indicates the number of
+                layers in the network, and the postfix indicates the
+                training noise standard deviation (with respect to data
+                in the range [0, 1]): L (low) = 0.06, M (mid) = 0.10,
+                H (high) = 0.20, or N indicating that a noise standard
+                deviation input, `sigma`, is available.
+        """
+
+        self.variant = variant
+
+        if variant not in ["6L", "6M", "6H", "17L", "17M", "17H", "6N", "17N"]:
+            raise ValueError(f"Invalid value {variant} of parameter variant.")
+        if variant[0] == "6":
+            nlayer = 6
+        else:
+            nlayer = 17
+        channels = 2 if variant in ["6N", "17N"] else 1
+
+        if variant in ["6N", "17N"]:
+            self.is_blind = False
+        else:
+            self.is_blind = True
+
+        model = DnCNNNet(depth=nlayer, channels=channels, num_filters=64, dtype=np.float32)
+        variables = load_variables(_flax_data_path("dncnn%s.mpk" % variant))
+        super().__init__(model, variables)
