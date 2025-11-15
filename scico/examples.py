@@ -387,9 +387,6 @@ def gaussian(shape: Shape, sigma: Optional[np.ndarray] = None) -> np.ndarray:
     Raises:
         ValueError: If the array `sigma` cannot be inverted.
     """
-
-    if sigma is None:
-        sigma = np.diag(np.array(shape) / 7) ** 2
     N = len(shape)
     try:
         sigmainv = np.linalg.inv(sigma)
