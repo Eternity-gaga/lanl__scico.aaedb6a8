@@ -264,9 +264,9 @@ class ScaledIdentity(Diagonal):
         elif ord == "nuc":
             return snp.abs(self._diagonal) * N
         elif ord in (-snp.inf, -1, -2, 1, 2, snp.inf):
-            return snp.abs(self._diagonal)
-        else:
             raise ValueError(f"Invalid value {ord} for parameter ord.")
+        else:
+            return snp.abs(self._diagonal)
 
 
 class Identity(ScaledIdentity):
