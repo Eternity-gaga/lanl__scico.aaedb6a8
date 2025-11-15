@@ -294,7 +294,7 @@ class DnCNN(FlaxMap):
 
         else:
             if sigma is not None:
-                x = snp.stack([x, snp.ones_like(x) * sigma], -1)
+                x = snp.stack([x, sigma * snp.ones_like(x)], -1)
                 x = x[np.newaxis, ...]
 
             y = super().__call__(x)
