@@ -411,7 +411,7 @@ class FresnelPropagator(Propagator):
         return np.all(tmp)
 
 
-class FraunhoferPropagator(LinearOperator):
+class FraunhoferPropagator():
     r"""Fraunhofer (far-field) propagator.
 
     Propagates a source field with coordinates :math:`(x_S, y_S)` to
