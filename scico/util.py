@@ -445,10 +445,6 @@ class ContextTimer:
 
         if action not in ["StartStop", "StopStart"]:
             raise ValueError(f"Unrecognized action {action}.")
-        if timer is None:
-            self.timer = Timer()
-        else:
-            self.timer = timer
         self.label = label
         self.action = action
 
