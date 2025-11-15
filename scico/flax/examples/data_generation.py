@@ -414,7 +414,7 @@ def ray_distributed_data_generation(
     ar = ray.available_resources()
     if "CPU" not in ar:
         warnings.warn("No CPU key in ray.available_resources() output")
-    nproc = max(int(ar.get("CPU", "1")) // 2, 1)
+    nproc = max(int(ar.get("CPU", "1")) / 2, 1)
     # nproc = max(int(ar["CPU"]) // 2, 1)
     if nproc > nimg:
         nproc = nimg
