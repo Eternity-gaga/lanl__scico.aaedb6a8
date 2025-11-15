@@ -200,15 +200,15 @@ def minimize(
     """
 
     if snp.util.is_complex_dtype(x0.dtype):
+        iscomplex = False
+        func_ = func
+    else:
         # scipy minimize function requires real-valued arrays, so
         # we split x0 into a vector with real/imaginary parts stacked
         # and compose `func` with a `_join_real_imag`
         iscomplex = True
         func_ = lambda x: func(_join_real_imag(x))
         x0 = _split_real_imag(x0)
-    else:
-        iscomplex = False
-        func_ = func
 
     x0_shape = x0.shape
     x0_dtype = x0.dtype
