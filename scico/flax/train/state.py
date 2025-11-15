@@ -32,7 +32,6 @@ class TrainState(train_state.TrainState):
     Definition of Flax train state including `batch_stats` for batch
     normalization.
     """
-
     batch_stats: Any
 
 
