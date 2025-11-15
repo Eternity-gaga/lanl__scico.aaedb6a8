@@ -192,7 +192,7 @@ class RandomNoise:
 
         if self.range_flag:
             if image.ndim > 3:
-                num_img = image.shape[0]
+                pass
             else:
                 num_img = 1
             noise_level_range = np.random.uniform(self.noise_level_low, self.noise_level, num_img)
