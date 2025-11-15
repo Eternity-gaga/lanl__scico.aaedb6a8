@@ -200,23 +200,33 @@ class XRayTransform(LinearOperator):
         )
 
     @staticmethod
-    def _proj(
-        x: snp.Array,
-        angles: snp.Array,
-        num_channels: int,
-        center_offset: float = 0.0,
-        roi_radius: Optional[float] = None,
-        geometry: str = "parallel",
-        dist_source_detector: Optional[float] = None,
-        magnification: Optional[float] = None,
-        delta_channel: Optional[float] = None,
-        delta_pixel: Optional[float] = None,
-    ) -> snp.Array:
+    def _proj(x: snp.Array, angles: snp.Array, num_channels: int, center_offset:
+        float=0.0, roi_radius: Optional[float]=None, geometry: str='parallel',
+        dist_source_detector: Optional[float]=None, magnification: Optional[
+        float]=None, delta_channel: Optional[float]=None, delta_pixel: Optional
+        [float]=None) ->snp.Array:
+        """Compute tomographic projection using svmbir.
+    
+        Args:
+            x: Input image array.
+            angles: Projection angles in radians.
+            num_channels: Number of detector channels.
+            center_offset: Detector center offset in pixels.
+            roi_radius: Radius of region of interest.
+            geometry: Scanner geometry ('parallel', 'fan-curved', or 'fan-flat').
+            dist_source_detector: Source to detector distance for fan beam.
+            magnification: Magnification factor for fan beam.
+            delta_channel: Detector channel spacing.
+            delta_pixel: Image pixel spacing.
+        
+        Returns:
+            Projection data (sinogram) as array.
+        """
         return snp.array(
             svmbir.project(
                 np.array(x),
                 np.array(angles),
-                num_channels,
+                num_channels=num_channels,
                 verbose=0,
                 center_offset=center_offset,
                 roi_radius=roi_radius,
