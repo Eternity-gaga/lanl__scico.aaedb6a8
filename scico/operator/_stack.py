@@ -238,7 +238,7 @@ class DiagonalStack(Operator):
         return snp.blockarray(result)
 
 
-class DiagonalReplicated(Operator):
+class DiagonalReplicated():
     r"""A diagonal stack constructed from a single operator.
 
     Given operator :math:`A`, create the operator :math:`H` such that
