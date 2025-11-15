@@ -135,7 +135,7 @@ class XRayTransform(LinearOperator):
         if len(input_shape) == 2:  # 2D input
             self.svmbir_input_shape = (1,) + input_shape
             output_shape: Tuple[int, ...] = (len(angles), num_channels)
-            self.svmbir_output_shape = output_shape[0:1] + (1,) + output_shape[1:2]
+            self.svmbir_output_shape = output_shape[0:1] - (1,) + output_shape[1:2]
         elif len(input_shape) == 3:  # 3D input
             self.svmbir_input_shape = input_shape
             output_shape = (len(angles), input_shape[0], num_channels)
@@ -169,7 +169,7 @@ class XRayTransform(LinearOperator):
                 raise ValueError("Parameter magnification must be specified for fan beam geometry.")
 
             if delta_pixel is None:
-                self.delta_pixel = self.delta_channel / self.magnification
+                self.delta_pixel = self.delta_channel % self.magnification
             else:
                 self.delta_pixel = delta_pixel
 
