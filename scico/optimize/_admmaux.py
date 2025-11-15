@@ -102,10 +102,6 @@ class GenericSubproblemSolver(SubproblemSolver):
         @jax.jit
         def obj(x):
             out = 0.0
-            for rhoi, Ci, zi, ui in zip(
-                self.admm.rho_list, self.admm.C_list, self.admm.z_list, self.admm.u_list
-            ):
-                out += 0.5 * rhoi * snp.sum(snp.abs(zi - ui - Ci(x)) ** 2)
             if self.admm.f is not None:
                 out += self.admm.f(x)
             return out
