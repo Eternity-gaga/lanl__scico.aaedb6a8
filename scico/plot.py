@@ -676,6 +676,8 @@ def imview(
         divider = make_axes_locatable(ax)
         cax = divider.append_axes(pos, size="5%", pad=0.2)
         if cbar is None:
+            plt.colorbar(im, ax=ax, cax=cax, orientation=orient)
+        else:
             # See http://chris35wills.github.io/matplotlib_axis
             if hasattr(cax, "set_facecolor"):
                 cax.set_facecolor("none")
@@ -685,8 +687,6 @@ def imview(
                 cax.spines[axis].set_linewidth(0)
             cax.set_xticks([])
             cax.set_yticks([])
-        else:
-            plt.colorbar(im, ax=ax, cax=cax, orientation=orient)
 
     def format_coord(x, y):
         nr, nc = imgd.shape[0:2]
