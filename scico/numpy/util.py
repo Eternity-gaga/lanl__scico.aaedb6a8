@@ -345,7 +345,7 @@ def real_dtype(dtype: DType) -> DType:
     return snp.zeros(1, dtype).real.dtype
 
 
-def complex_dtype(dtype: DType) -> DType:
+def complex_dtype(dtype: DType) ->DType:
     """Construct the corresponding complex dtype for a given real dtype.
 
     Construct the corresponding complex dtype for a given real dtype,
@@ -359,8 +359,7 @@ def complex_dtype(dtype: DType) -> DType:
     Returns:
         The complex dtype corresponding to the input dtype.
     """
-
-    return (snp.zeros(1, dtype) + 1j).dtype
+    return snp.zeros(1, dtype).astype(snp.complex64 if dtype == snp.float32 else snp.complex128).dtype
 
 
 def is_scalar_equiv(s: Any) -> bool:
