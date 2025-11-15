@@ -80,22 +80,35 @@ def partial(func: Callable, indices: Sequence, *fixargs: Any, **fixkwargs: Any) 
     """
 
     def pfunc(*freeargs, **freekwargs):
-        numargs = len(fixargs) + len(freeargs)
-        args = [
-            None,
-        ] * numargs
-        kfix = 0
-        kfree = 0
-        for k in range(numargs):
-            if k in indices:
-                args[k] = fixargs[kfix]
-                kfix += 1
-            else:
-                args[k] = freeargs[kfree]
-                kfree += 1
-        kwargs = freekwargs.copy()
-        kwargs.update(fixkwargs)
-        return func(*args, **kwargs)
+        """TODO: Implement this function"""
+        # Create a list to hold all positional arguments
+        all_args = [None] * (max(indices) + 1 if indices else 0)
+    
+        # Place fixed arguments at their specified indices
+        for idx, arg in zip(indices, fixargs):
+            all_args[idx] = arg
+        
+        # Fill remaining positions with free arguments
+        free_idx = 0
+        for i in range(len(all_args)):
+            if all_args[i] is None:
+                if free_idx < len(freeargs):
+                    all_args[i] = freeargs[free_idx]
+                    free_idx += 1
+                else:
+                    all_args[i] = None
+                
+        # Remove any remaining None values (for positions not filled by fixed or free args)
+        all_args = [arg for arg in all_args if arg is not None]
+    
+        # Add any remaining free arguments that didn't fit into specified positions
+        all_args.extend(freeargs[free_idx:])
+    
+        # Combine fixed and free keyword arguments (free kwargs override fixed ones)
+        all_kwargs = {**fixkwargs, **freekwargs}
+    
+        # Call the original function with combined arguments
+        return func(*all_args, **all_kwargs)
 
     posdoc = ""
     if indices:
