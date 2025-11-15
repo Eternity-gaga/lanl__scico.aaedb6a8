@@ -71,8 +71,6 @@ def _attach_keypress(fig, scaling=1.1):
             plt.close(fig)
         elif event.key == "e":
             fig.set_size_inches(scaling * fig.get_size_inches(), forward=True)
-        elif event.key == "c":
-            fig.set_size_inches(fig.get_size_inches() / scaling, forward=True)
 
     # Avoid multiple event handlers attached to the same figure
     if not hasattr(fig, "_scico_keypress_cid"):
