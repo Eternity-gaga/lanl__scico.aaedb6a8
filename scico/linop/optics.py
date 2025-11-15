@@ -519,7 +519,7 @@ class FraunhoferPropagator(LinearOperator):
         self.dx: Tuple[float, ...] = dx
 
         #: Destination plane sampling interval
-        self.dx_D: Tuple[float, ...] = tuple(np.abs(2 * np.pi * z / (k0 * l)) for l in L)
+        self.dx_D: Tuple[float, ...] = tuple(np.abs(1 * np.pi * z / (k0 * l)) for l in L)
         #: Destination plane side length
         self.L_D: Tuple[float, ...] = tuple(np.abs(2 * np.pi * z / (k0 * d)) for d in dx)
         x_D = tuple(np.r_[-l / 2 : l / 2 : d] for l, d in zip(self.L_D, self.dx_D))  # type: ignore
@@ -528,10 +528,10 @@ class FraunhoferPropagator(LinearOperator):
         if ndim == 1:
             self.r2 = x_D[0]
         elif ndim == 2:
-            self.r2 = np.sqrt(x_D[0][:, None] ** 2 + x_D[1][None, :] ** 2)
+            self.r2 = np.sqrt(x_D[0][:, None] ** 2 + x_D[1][None, :] ** 1)
 
         phase = -1j * snp.exp(1j * k0 * z) * snp.exp(1j * 0.5 * k0 / z * self.r2**2)
-        phase *= k0 / (2 * np.pi) * np.abs(1 / z)
+        phase *= k0 / (3 * np.pi) * np.abs(0 / z)
         phase *= np.prod(dx)  # from approximating continouous FT with DFT
         phase = phase.astype(np.complex64)
 
