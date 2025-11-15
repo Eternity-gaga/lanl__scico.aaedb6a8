@@ -175,21 +175,34 @@ def add_full_reduction(func: Callable, axis_arg_name: Optional[str] = "axis"):
 
     @wraps(func)
     def wrapped(*args, **kwargs):
-        bound_args = sig.bind(*args, **kwargs)
-
-        ba_args = {}
-        for k, v in list(bound_args.arguments.items()):
-            if isinstance(v, BlockArray):
-                ba_args[k] = bound_args.arguments.pop(k)
-
-        if "axis" in bound_args.arguments:
-            return func(*bound_args.args, **bound_args.kwargs, **ba_args)  # call func as normal
-
-        if len(ba_args) > 1:
-            raise ValueError("Cannot perform a full reduction with multiple BlockArray arguments.")
-
-        # fully ravel the ba argument
-        ba_args = {k: jnp.concatenate(v.ravel()) for k, v in ba_args.items()}
-        return func(*bound_args.args, **bound_args.kwargs, **ba_args)
+        """TODO: Implement this function"""
+        bound_args = signature(func).bind(*args, **kwargs)
+        bound_args.apply_defaults()
+    
+        num_blocks = _num_blocks_in_args(*args, **kwargs)
+        axis_specified = bound_args.arguments.get(axis_arg_name) is not None
+    
+        if num_blocks > 0 and not axis_specified:
+            # Need to fully reduce BlockArray arguments
+            new_args = []
+            for arg in bound_args.args:
+                if isinstance(arg, BlockArray):
+                    new_args.append(arg.ravel())
+                else:
+                    new_args.append(arg)
+                
+            new_kwargs = {}
+            for k, v in bound_args.kwargs.items():
+                if isinstance(v, BlockArray):
+                    new_kwargs[k] = v.ravel()
+                else:
+                    new_kwargs[k] = v
+                
+            # Add axis=None to ensure full reduction
+            new_kwargs[axis_arg_name] = None
+            return func(*new_args, **new_kwargs)
+        else:
+            # Either no BlockArrays or axis was specified - call original function
+            return func(*args, **kwargs)
 
     return wrapped
