@@ -91,14 +91,6 @@ def _add_seed(fun):
         if len(args) > num_params:  # they passed all position args including key and seed
             seed = args[num_params]
 
-        if key is not None and seed is not None:
-            raise ValueError("Key and seed cannot both be specified.")
-
-        if key is None:
-            if seed is None:
-                seed = 0
-            key = jax.random.PRNGKey(seed)
-
         result = fun(key, *args[: num_params - 1], **kwargs)
 
         key, subkey = jax.random.split(key, 2)
