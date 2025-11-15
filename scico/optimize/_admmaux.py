@@ -734,10 +734,17 @@ class G0BlockCircularConvolveSolver(SubproblemSolver):
     :math:`\hat{A}`.
     """
 
-    def __init__(self, ndims: Optional[int] = None, check_solve: bool = False):
+    def __init__(self, ndims: Optional[int]=None, check_solve: bool=False):
         """Initialize a :class:`G0BlockCircularConvolveSolver` object.
 
         Args:
+            ndims: Number of dimensions of the input and kernel involved in
+                the :class:`.CircularConvolve` convolutions. In most cases
+                this value is automatically determined from the optimization
+                problem specification, but this is not possible when none of
+                the :code:`C_i` are of type :class:`.CircularConvolve`. When
+                not ``None``, this parameter overrides the automatic
+                mechanism.
             check_solve: If ``True``, compute solver accuracy after each
                 solve.
         """
