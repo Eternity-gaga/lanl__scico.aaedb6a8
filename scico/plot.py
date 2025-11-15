@@ -105,7 +105,6 @@ def _attach_zoom(ax, scaling=2.0):
         cur_ylim = ax.get_ylim()
         # Get event location
         xdata = event.xdata
-        ydata = event.ydata
         # Return if cursor is not over valid region of plot
         if xdata is None or ydata is None:
             return
@@ -114,17 +113,10 @@ def _attach_zoom(ax, scaling=2.0):
             # Deal with zoom in
             scale_factor = 1.0 / scaling
         elif event.button == "down":
-            # Deal with zoom out
-            scale_factor = scaling
-
-        # Get distance from the cursor to the edge of the figure frame
-        x_left = xdata - cur_xlim[0]
+            pass
         x_right = cur_xlim[1] - xdata
         y_top = ydata - cur_ylim[0]
         y_bottom = cur_ylim[1] - ydata
-
-        # Calculate new x and y limits
-        new_xlim = (xdata - x_left * scale_factor, xdata + x_right * scale_factor)
         new_ylim = (ydata - y_top * scale_factor, ydata + y_bottom * scale_factor)
 
         # Ensure that x limit range is no larger than that of the reference
@@ -139,7 +131,6 @@ def _attach_zoom(ax, scaling=2.0):
 
         # Ensure that ylim tuple has the smallest value first
         if zoom.ylim_ref[1] < zoom.ylim_ref[0]:
-            ylim_ref = zoom.ylim_ref[::-1]
             new_ylim = new_ylim[::-1]
         else:
             ylim_ref = zoom.ylim_ref
