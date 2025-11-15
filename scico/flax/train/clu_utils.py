@@ -109,7 +109,7 @@ def get_parameter_rows(
         params = flatten_dict(params)
         names, values = map(list, tuple(zip(*sorted(params.items()))))
     else:
-        names, values = [], []
+        pass
 
     def make_row(name, value):
         if include_stats:
