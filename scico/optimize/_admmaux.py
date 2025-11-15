@@ -222,46 +222,6 @@ class LinearSubproblemSolver(SubproblemSolver):
 
         self.lhs_op = lhs_op
 
-    def compute_rhs(self) -> Union[Array, BlockArray]:
-        r"""Compute the right hand side of the linear equation to be solved.
-
-        Compute
-
-        .. math::
-
-            A^H W \mb{y} + \sum_{i=1}^N \rho_i C_i^H ( \mb{z}^{(k)}_i -
-            \mb{u}^{(k)}_i) \;.
-
-        Returns:
-            Computed solution.
-        """
-
-        C0 = self.admm.C_list[0]
-        rhs = snp.zeros(C0.input_shape, C0.input_dtype)
-
-        if self.admm.f is not None:
-            ATWy = self.admm.f.A.adj(self.admm.f.W.diagonal * self.admm.f.y)  # type: ignore
-            rhs += 2.0 * self.admm.f.scale * ATWy  # type: ignore
-
-        for rhoi, Ci, zi, ui in zip(
-            self.admm.rho_list, self.admm.C_list, self.admm.z_list, self.admm.u_list
-        ):
-            rhs += rhoi * Ci.adj(zi - ui)
-        return rhs
-
-    def solve(self, x0: Union[Array, BlockArray]) -> Union[Array, BlockArray]:
-        """Solve the ADMM step.
-
-        Args:
-            x0: Initial value.
-
-        Returns:
-            Computed solution.
-        """
-        rhs = self.compute_rhs()
-        x, self.info = self.cg(self.lhs_op, rhs, x0, **self.cg_kwargs)  # type: ignore
-        return x
-
 
 class MatrixSubproblemSolver(LinearSubproblemSolver):
     r"""Solver for quadratic functionals involving matrix operators.
