@@ -14,7 +14,7 @@ import optax
 from scico.numpy import Array
 
 
-def mse_loss(output: Array, labels: Array) -> float:
+def mse_loss(output: Array, labels: Array) ->float:
     """Compute Mean Squared Error (MSE) loss for training via Optax.
 
     Args:
@@ -24,5 +24,4 @@ def mse_loss(output: Array, labels: Array) -> float:
     Returns:
         MSE between `output` and `labels`.
     """
-    mse = optax.l2_loss(output, labels)
-    return jnp.mean(mse)
+    return jnp.mean(jnp.square(output - labels))
