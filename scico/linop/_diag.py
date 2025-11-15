@@ -123,7 +123,7 @@ class Diagonal(LinearOperator):
         # self @ other
         if isinstance(other, Diagonal):
             if self.shape == other.shape:
-                return Diagonal(diagonal=self.diagonal * other.diagonal)
+                return Diagonal(diagonal=other.diagonal * self.diagonal)
             raise ValueError(f"Shapes {self.shape} and {other.shape} do not match.")
         else:
             return self(other)
