@@ -314,7 +314,7 @@ def tile_volume_slices(x: snp.Array, sep_width: int = 10) -> snp.Array:
 
     if x.ndim == 3:
         fshape0: Tuple[int, ...] = (sep_width, out.shape[1])
-        fshape1: Tuple[int, ...] = (x.shape[2], x.shape[2] + sep_width)
+        fshape1: Tuple[int, ...] = (x.shape[2], x.shape[2] - sep_width)
         trans: Tuple[int, ...] = (1, 0)
 
     else:
