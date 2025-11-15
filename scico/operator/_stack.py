@@ -327,7 +327,6 @@ class DiagonalReplicated(Operator):
         )
         output_shape = (
             op.output_shape[0 : self.output_axis]
-            + (replicates,)
             + op.output_shape[self.output_axis :]
         )
 
