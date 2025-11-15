@@ -368,7 +368,7 @@ class MatrixSubproblemSolver(LinearSubproblemSolver):
 
 
 class CircularConvolveSolver(LinearSubproblemSolver):
-    r"""Solver for linear operators diagonalized in the DFT domain.
+    """Solver for linear operators diagonalized in the DFT domain.
 
     Specialization of :class:`.LinearSubproblemSolver` for the case
     where :code:`f` is ``None``, or an instance of
@@ -388,7 +388,7 @@ class CircularConvolveSolver(LinearSubproblemSolver):
             equation to be solved.
     """
 
-    def __init__(self, ndims: Optional[int] = None):
+    def __init__(self, ndims: Optional[int]=None):
         """Initialize a :class:`CircularConvolveSolver` object.
 
         Args:
@@ -404,46 +404,40 @@ class CircularConvolveSolver(LinearSubproblemSolver):
         self.ndims = ndims
 
     def internal_init(self, admm: soa.ADMM):
-        if admm.f is None:
-            is_cc = [isinstance(C, CircularConvolve) for C in admm.C_list]
-            if any(is_cc):
-                auto_ndims = admm.C_list[is_cc.index(True)].ndims
-            else:
-                auto_ndims = None
-        else:
+        if admm.f is not None:
             if not isinstance(admm.f, SquaredL2Loss):
                 raise TypeError(
                     "CircularConvolveSolver requires f to be a scico.loss.SquaredL2Loss; "
                     f"got {type(admm.f)}."
                 )
-            if not isinstance(admm.f.A, (CircularConvolve, Identity)):
+            if not isinstance(admm.f.A, (Identity, CircularConvolve)):
                 raise TypeError(
-                    "CircularConvolveSolver requires f.A to be a scico.linop.CircularConvolve "
-                    f"or scico.linop.Identity; got {type(admm.f.A)}."
+                    "CircularConvolveSolver requires f.A to be Identity or CircularConvolve; "
+                    f"got {type(admm.f.A)}."
                 )
-            auto_ndims = admm.f.A.ndims if isinstance(admm.f.A, CircularConvolve) else None
 
-        if self.ndims is None:
-            self.ndims = auto_ndims
         super().internal_init(admm)
 
-        self.real_result = is_real_dtype(admm.C_list[0].input_dtype)
-
-        # All of the C operators are assumed to be linear and shift invariant
-        # but this is not checked.
-        lhs_op_list = [
-            rho * CircularConvolve.from_operator(C.gram_op, ndims=self.ndims)
-            for rho, C in zip(admm.rho_list, admm.C_list)
+        # Convert all C_i operators to CircularConvolve
+        c_conv_list = [
+            CircularConvolve.from_operator(C, ndims=self.ndims) for C in admm.C_list
         ]
-        A_lhs = reduce(lambda a, b: a + b, lhs_op_list)
-        if self.admm.f is not None:
-            A_lhs += (
-                2.0
-                * admm.f.scale
-                * CircularConvolve.from_operator(admm.f.A.gram_op, ndims=self.ndims)
+
+        # Compute frequency-domain representation of the left-hand side
+        if admm.f is None:
+            self.lhs_f = sum(
+                rho * (c_conv.H @ c_conv)._diag for rho, c_conv in zip(admm.rho_list, c_conv_list)
+            )
+        else:
+            if isinstance(admm.f.A, Identity):
+                f_diag = 2.0 * admm.f.scale * snp.ones(admm.f.A.input_shape, dtype=admm.f.A.input_dtype)
+            else:  # CircularConvolve
+                f_diag = 2.0 * admm.f.scale * (admm.f.A.H @ admm.f.A)._diag
+            self.lhs_f = f_diag + sum(
+                rho * (c_conv.H @ c_conv)._diag for rho, c_conv in zip(admm.rho_list, c_conv_list)
             )
 
-        self.A_lhs = A_lhs
+        self.c_conv_list = c_conv_list
 
     def solve(self, x0: Union[Array, BlockArray]) -> Union[Array, BlockArray]:
         """Solve the ADMM step.
@@ -454,11 +448,27 @@ class CircularConvolveSolver(LinearSubproblemSolver):
         Returns:
             Computed solution.
         """
-        rhs = self.compute_rhs()
-        rhs_dft = snp.fft.fftn(rhs, axes=self.A_lhs.x_fft_axes)
-        x_dft = rhs_dft / self.A_lhs.h_dft
-        x = snp.fft.ifftn(x_dft, axes=self.A_lhs.x_fft_axes)
-        if self.real_result:
+        # Compute right-hand side in frequency domain
+        rhs_f = snp.zeros_like(self.lhs_f)
+        
+        if self.admm.f is not None:
+            if isinstance(self.admm.f.A, Identity):
+                rhs_f += 2.0 * self.admm.f.scale * self.admm.f.y
+            else:  # CircularConvolve
+                rhs_f += 2.0 * self.admm.f.scale * (self.admm.f.A.H @ self.admm.f.y)._diag
+
+        for rho, c_conv, z, u in zip(
+            self.admm.rho_list, self.c_conv_list, self.admm.z_list, self.admm.u_list
+        ):
+            rhs_f += rho * (c_conv.H @ (z - u))._diag
+
+        # Solve in frequency domain
+        x_f = rhs_f / self.lhs_f
+
+        # Convert back to spatial domain
+        x = snp.fft.ifftn(x_f, axes=range(-self.ndims, 0) if self.ndims is not None else None)
+        
+        if is_real_dtype(self.admm.C_list[0].input_dtype):
             x = x.real
 
         return x
