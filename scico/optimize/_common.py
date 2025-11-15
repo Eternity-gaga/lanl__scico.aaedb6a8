@@ -157,13 +157,13 @@ class Optimizer:
 
         return itstat_fields, itstat_attrib
 
-    def _objective_evaluatable(self) -> bool:
+    def _objective_evaluatable(self) ->bool:
         """Determine whether the objective function can be evaluated.
 
         Determine whether the objective function for a :class:`Optimizer`
         object can be evaluated.
         """
-        return False
+        return hasattr(self, 'objective') and callable(self.objective) and hasattr(self, 'g') and callable(self.g)
 
     def _itstat_extra_fields(self) -> Tuple[Dict[str, str], List[str]]:
         """Define additional iterations stats fields.
