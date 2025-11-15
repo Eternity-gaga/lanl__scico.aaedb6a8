@@ -408,9 +408,25 @@ class HuberNorm(Functional):
         super().__init__()
 
     def _call_sep(self, x: Union[Array, BlockArray]) -> float:
-        xabs = snp.abs(x)
-        hx = snp.where(xabs <= self.delta, 0.5 * xabs**2, self.delta * (xabs - (self.delta / 2.0)))
-        return snp.sum(hx)
+        """Compute the separable Huber norm of the input array.
+    
+        The separable Huber norm is the sum of Huber function evaluations
+        for each element in the input array.
+    
+        Args:
+            x: Input array.
+        
+        Returns:
+            The separable Huber norm of the input array.
+        """
+        abs_x = snp.abs(x)
+        return snp.sum(
+            snp.where(
+                abs_x <= self.delta,
+                0.5 * abs_x**2,
+                self.delta * (abs_x - self.delta / 2.0)
+            )
+        )
 
     def _call_nonsep(self, x: Union[Array, BlockArray]) -> float:
         xl2 = snp.linalg.norm(x)
