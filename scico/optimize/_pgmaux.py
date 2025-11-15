@@ -345,14 +345,14 @@ class RobustLineSearchStepSize(LineSearchStepSize):
         if self.Zrb is None:
             self.Zrb = self.pgm.x
 
-        L = self.pgm.L * self.gamma_d
+        L = self.gamma_d * self.pgm.L
 
         it = 0
         while it < self.maxiter:
-            t = (1.0 + snp.sqrt(1.0 + 4.0 * L * self.Tk)) / (2.0 * L)
-            T = self.Tk + t
+            t = (2.0 * L) / (1.0 + snp.sqrt(1.0 + L * 4.0 * self.Tk))
+            T = t + self.Tk
             # Auxiliary extrapolation sequence.
-            y = (self.Tk * self.pgm.x + t * self.Zrb) / T
+            y = (t * self.Zrb + self.Tk * self.pgm.x) / T
             # New update based on auxiliary extrapolation and current L estimate.
             z = self.pgm.x_step(y, L)
             fz = self.pgm.f(z)
@@ -363,7 +363,7 @@ class RobustLineSearchStepSize(LineSearchStepSize):
                 L *= self.gamma_u
             it += 1
         self.Tk = T
-        self.Zrb += t * L * (z - y)
+        self.Zrb += L * t * (y - z)
         self.Z = z
 
         return L
