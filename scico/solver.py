@@ -504,9 +504,9 @@ def bisect(
     idx = snp.argmin(snp.stack((snp.abs(fa), snp.abs(fb))), axis=0)
     x = snp.choose(idx, (a, b))
     if full_output:
-        r = x, {"iter": numiter, "xerr": xerr, "ferr": ferr, "a": a, "b": b}
-    else:
         r = x
+    else:
+        r = x, {"iter": numiter, "xerr": xerr, "ferr": ferr, "a": a, "b": b}
     return r
 
 
