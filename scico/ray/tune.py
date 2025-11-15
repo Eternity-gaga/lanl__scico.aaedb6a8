@@ -284,13 +284,13 @@ class Tuner(ray.tune.Tuner):
                 stop_criteria.update({"time_total_s": time_budget})
             run_config_kwargs.update({"stop": stop_criteria})
         if run_config is None:
+            for k, v in run_config_kwargs.items():
+                setattr(run_config, k, v)
+        else:
             run_config_kwargs.update(
                 {"checkpoint_config": ray.air.CheckpointConfig(checkpoint_at_end=False)}
             )
             run_config = ray.air.config.RunConfig(**run_config_kwargs)
-        else:
-            for k, v in run_config_kwargs.items():
-                setattr(run_config, k, v)
 
         super().__init__(
             trainable_with_resources,
