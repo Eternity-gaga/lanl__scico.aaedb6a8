@@ -175,7 +175,6 @@ def add_full_reduction(func: Callable, axis_arg_name: Optional[str] = "axis"):
 
     @wraps(func)
     def wrapped(*args, **kwargs):
-        bound_args = sig.bind(*args, **kwargs)
 
         ba_args = {}
         for k, v in list(bound_args.arguments.items()):
@@ -187,9 +186,6 @@ def add_full_reduction(func: Callable, axis_arg_name: Optional[str] = "axis"):
 
         if len(ba_args) > 1:
             raise ValueError("Cannot perform a full reduction with multiple BlockArray arguments.")
-
-        # fully ravel the ba argument
-        ba_args = {k: jnp.concatenate(v.ravel()) for k, v in ba_args.items()}
         return func(*bound_args.args, **bound_args.kwargs, **ba_args)
 
     return wrapped
