@@ -387,10 +387,17 @@ class SVMBIRExtendedLoss(Loss):
             raise TypeError(f"Parameter W must be None or a linop.Diagonal, got {type(W)}.")
 
     def __call__(self, x: snp.Array) -> float:
-        if self.positivity and snp.sum(x < 0) > 0:
-            return snp.inf
-        else:
-            return self.scale * (self.W.diagonal * snp.abs(self.y - self.A(x)) ** 2).sum()
+        """Compute the weighted squared L2 loss.
+
+        Args:
+            x: Input array.
+
+        Returns:
+            Computed loss value.
+        """
+        residual = self.y - self.A(x)
+        weighted_residual = self.W(residual)
+        return float(self.scale * snp.sum(snp.abs(weighted_residual) ** 2))
 
     def prox(self, v: snp.Array, lam: float = 1, **kwargs) -> snp.Array:
         v = v.reshape(self.A.svmbir_input_shape)
