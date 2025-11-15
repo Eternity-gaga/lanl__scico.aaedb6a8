@@ -176,15 +176,22 @@ class CircularConvolve(LinearOperator):
         )
 
     def _eval(self, x: snp.Array) -> snp.Array:
-        x = x.astype(self.input_dtype)
+        """Evaluate the circular convolution operator at the specified point.
+
+        Args:
+            x: Input array.
+
+        Returns:
+            Result of applying the circular convolution operator to the input.
+        """
         x_dft = snp.fft.fftn(x, axes=self.x_fft_axes)
-        hx = snp.fft.ifftn(
+        Hx = snp.fft.ifftn(
             self.h_dft * x_dft,
             axes=self.ifft_axes,
         )
         if self.real:
-            hx = hx.real
-        return hx
+            Hx = Hx.real
+        return Hx
 
     def _adj(self, x: snp.Array) -> snp.Array:  # type: ignore
         x_dft = snp.fft.fftn(x, axes=self.ifft_axes)
