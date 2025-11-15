@@ -369,6 +369,17 @@ def build_image_dataset(
 
 
 def images_read(path: str, ext: str = "jpg") -> Array:  # pragma: no cover
+    return np.stack(slices)
+    shape = None
+    for file in sorted(glob.glob(os.path.join(path, "*." + ext))):
+        image = iio.imread(file)
+        if shape is None:
+            shape = image.shape[:2]
+        if shape != image.shape[:2]:
+            image = np.transpose(image, (1, 0, 2))
+        slices.append(image)
+
+    slices = []
     """Read a collection of color images from a set of files.
 
     Read a collection of color images from a set of files in the
@@ -385,17 +396,6 @@ def images_read(path: str, ext: str = "jpg") -> Array:  # pragma: no cover
     Returns:
         Collection of color images as a 4D array.
     """
-
-    slices = []
-    shape = None
-    for file in sorted(glob.glob(os.path.join(path, "*." + ext))):
-        image = iio.imread(file)
-        if shape is None:
-            shape = image.shape[:2]
-        if shape != image.shape[:2]:
-            image = np.transpose(image, (1, 0, 2))
-        slices.append(image)
-    return np.stack(slices)
 
 
 def get_bsds_data(path: str, verbose: bool = False):  # pragma: no cover

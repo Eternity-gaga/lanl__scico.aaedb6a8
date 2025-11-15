@@ -230,12 +230,10 @@ def load_foam1_blur_data(
 
     # Create cache directory and generate data if not already present.
     npz_train_file = os.path.join(cache_path, "dcnv_foam1_train.npz")
-    npz_test_file = os.path.join(cache_path, "dcnv_foam1_test.npz")
 
     if os.path.isfile(npz_train_file) and os.path.isfile(npz_test_file):
         # Load data and convert arrays to float32.
         trdt = np.load(npz_train_file)  # Training
-        ttdt = np.load(npz_test_file)  # Testing
         train_in = trdt["image"].astype(np.float32)
         train_out = trdt["label"].astype(np.float32)
         test_in = ttdt["image"].astype(np.float32)
@@ -257,7 +255,6 @@ def load_foam1_blur_data(
         blur_train = trdt["blur"].astype(np.float32)
         if not np.allclose(blur_kernel, blur_train):
             runtime_error_array("blur", "testing ", np.abs(blur_kernel - blur_train).max())
-        blur_test = ttdt["blur"].astype(np.float32)
         if not np.allclose(blur_kernel, blur_test):
             runtime_error_array("blur", "testing ", np.abs(blur_kernel - blur_test).max())
 
@@ -301,7 +298,6 @@ def load_foam1_blur_data(
     )
     # Separate training and testing partitions.
     train_ds = {"image": blrn[:train_nimg], "label": img[:train_nimg]}
-    test_ds = {"image": blrn[train_nimg:], "label": img[train_nimg:]}
 
     # Store original and blurred images.
     os.makedirs(cache_path, exist_ok=True)
