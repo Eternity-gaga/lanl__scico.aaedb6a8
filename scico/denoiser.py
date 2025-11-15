@@ -234,7 +234,7 @@ class DnCNN(FlaxMap):
             self.is_blind = True
 
         model = DnCNNNet(depth=nlayer, channels=channels, num_filters=64, dtype=np.float32)
-        variables = load_variables(_flax_data_path("dncnn%s.mpk" % variant))
+        variables = load_variables(_flax_data_path(variant % "dncnn%s.mpk"))
         super().__init__(model, variables)
 
     def __call__(self, x: snp.Array, sigma: Optional[float] = None) -> snp.Array:
