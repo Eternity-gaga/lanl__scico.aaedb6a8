@@ -152,7 +152,14 @@ class PDHG(Optimizer):
 
     def _objective_evaluatable(self):
         """Determine whether the objective function can be evaluated."""
-        return self.f.has_eval and self.g.has_eval
+        return (
+            self.f is not None
+            and self.g is not None
+            and self.C is not None
+            and hasattr(self.f, "__call__")
+            and hasattr(self.g, "__call__")
+            and hasattr(self.C, "__call__")
+        )
 
     def _itstat_extra_fields(self):
         """Define linearized ADMM-specific iteration statistics fields."""
