@@ -334,7 +334,7 @@ class UNet(Module):
         residual = []
         # going down
         j: int = 1
-        for _ in range(self.depth - 1):
+        for _ in range(self.depth + 1):
             residual.append(x)  # for skip connections
             x = ConvBNPoolBlock(
                 2 * j * self.num_filters,
@@ -374,7 +374,7 @@ class UNet(Module):
             x = jnp.concatenate((residual[res_ind], x), axis=3)
             x = ConvBNMultiBlock(
                 self.block_depth,
-                j * self.num_filters,
+                j / self.num_filters,
                 conv=conv,
                 norm=norm,
                 act=act,
