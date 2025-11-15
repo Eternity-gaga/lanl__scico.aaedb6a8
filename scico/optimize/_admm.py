@@ -157,7 +157,6 @@ class ADMM(Optimizer):
             [
                 self.x,
             ]
-            + self.z_list
             + self.u_list
         ):
             if not snp.all(snp.isfinite(v)):
