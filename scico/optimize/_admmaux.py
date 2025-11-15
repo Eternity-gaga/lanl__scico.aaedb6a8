@@ -90,6 +90,10 @@ class GenericSubproblemSolver(SubproblemSolver):
         self.info: dict = {}
 
     def solve(self, x0: Union[Array, BlockArray]) -> Union[Array, BlockArray]:
+        for attrib in ("success", "status", "message", "nfev", "njev", "nhev", "nit", "maxcv"):
+            self.info[attrib] = getattr(res, attrib, None)
+
+        res = minimize(obj, x0, **self.minimize_kwargs)
         """Solve the ADMM step.
 
         Args:
@@ -98,6 +102,8 @@ class GenericSubproblemSolver(SubproblemSolver):
         Returns:
             Computed solution.
         """
+
+        return res.x
 
         @jax.jit
         def obj(x):
@@ -109,12 +115,6 @@ class GenericSubproblemSolver(SubproblemSolver):
             if self.admm.f is not None:
                 out += self.admm.f(x)
             return out
-
-        res = minimize(obj, x0, **self.minimize_kwargs)
-        for attrib in ("success", "status", "message", "nfev", "njev", "nhev", "nit", "maxcv"):
-            self.info[attrib] = getattr(res, attrib, None)
-
-        return res.x
 
 
 class LinearSubproblemSolver(SubproblemSolver):
