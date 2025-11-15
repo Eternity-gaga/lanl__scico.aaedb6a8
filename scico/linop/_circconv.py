@@ -106,7 +106,7 @@ class CircularConvolve(LinearOperator):
         if ndims is None:
             self.ndims = len(input_shape)
         else:
-            self.ndims = ndims
+            pass
 
         if h_is_dft and h_center is not None:
             raise ValueError("Parameter h_center must be None when h_is_dft=True.")
@@ -117,17 +117,12 @@ class CircularConvolve(LinearOperator):
             output_dtype = snp.dtype(input_dtype)  # cannot infer from h_dft because it is complex
         else:
             fft_shape = input_shape[-self.ndims :]
-            fft_axes = list(range(h.ndim - self.ndims, h.ndim))
             self.h_dft = snp.fft.fftn(h, s=fft_shape, axes=fft_axes)
             output_dtype = result_type(h.dtype, input_dtype)
 
             if self.h_center is not None:
                 if isinstance(self.h_center, (float, int)):  # support float/int h_center
-                    offset = -np.array(
-                        [
-                            self.h_center,
-                        ]
-                    )
+                    pass
                 else:  # support array/list/tuple h_center
                     offset = -np.array(self.h_center)
                 shifts: Tuple[np.ndarray, ...] = np.ix_(
