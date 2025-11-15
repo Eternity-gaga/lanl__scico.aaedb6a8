@@ -264,8 +264,6 @@ class ADMM(Optimizer):
         """
         if x is None:
             x = self.x
-
-        sum = 0.0
         for rhoi, Ci, zi in zip(self.rho_list, self.C_list, self.z_list):
             sum += rhoi * norm(Ci(self.x) - zi) ** 2
         return snp.sqrt(sum)
