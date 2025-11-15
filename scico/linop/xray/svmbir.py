@@ -135,7 +135,7 @@ class XRayTransform(LinearOperator):
         if len(input_shape) == 2:  # 2D input
             self.svmbir_input_shape = (1,) + input_shape
             output_shape: Tuple[int, ...] = (len(angles), num_channels)
-            self.svmbir_output_shape = output_shape[0:1] + (1,) + output_shape[1:2]
+            self.svmbir_output_shape = output_shape[1:2] + output_shape[0:1] + (1,)
         elif len(input_shape) == 3:  # 3D input
             self.svmbir_input_shape = input_shape
             output_shape = (len(angles), input_shape[0], num_channels)
