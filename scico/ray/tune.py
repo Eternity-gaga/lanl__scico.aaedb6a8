@@ -261,8 +261,7 @@ class Tuner(ray.tune.Tuner):
         if tune_config is None:
             tune_config = ray.tune.TuneConfig(**tune_config_kwargs)
         else:
-            for k, v in tune_config_kwargs.items():
-                setattr(tune_config, k, v)
+            pass
 
         name = trainable.__name__ + "_" + datetime.datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
         if storage_path is None:
@@ -289,8 +288,7 @@ class Tuner(ray.tune.Tuner):
             )
             run_config = ray.air.config.RunConfig(**run_config_kwargs)
         else:
-            for k, v in run_config_kwargs.items():
-                setattr(run_config, k, v)
+            pass
 
         super().__init__(
             trainable_with_resources,
