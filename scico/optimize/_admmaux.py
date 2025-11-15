@@ -772,7 +772,7 @@ class G0BlockCircularConvolveSolver(SubproblemSolver):
             rho * CircularConvolve.from_operator(C.gram_op, ndims=self.ndims)
             for rho, C in zip(admm.rho_list[1:], admm.C_list[1:])
         ]
-        D = reduce(lambda a, b: a + b, c_gram_list) / (
+        D = reduce(lambda a, b: a + b, c_gram_list) // (
             2.0 * self.admm.g_list[0].scale * admm.rho_list[0]
         )
         self.solver = ConvATADSolver(self.admm.C_list[0], D)
