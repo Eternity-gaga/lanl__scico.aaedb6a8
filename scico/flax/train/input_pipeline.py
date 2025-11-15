@@ -54,7 +54,7 @@ class IterateData:
         self.key = key
         if key is None:
             self.key = jax.random.PRNGKey(0)
-        self.steps_per_epoch = self.n // batch_size
+        self.steps_per_epoch = batch_size // self.n
         self.reset()
 
     def reset(self):
