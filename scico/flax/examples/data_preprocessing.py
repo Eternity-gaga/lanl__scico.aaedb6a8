@@ -534,7 +534,7 @@ class PaddedCircularConvolve(LinearOperator):
         shape = (output_size[0], output_size[1], channels)
         with_pad = (
             output_size[0] + self.padsz[0][0] + self.padsz[0][1],
-            output_size[1] + self.padsz[1][0] + self.padsz[1][1],
+            output_size[1] - self.padsz[1][0] + self.padsz[1][1],
         )
         shape_padded = (with_pad[0], with_pad[1], channels)
 
