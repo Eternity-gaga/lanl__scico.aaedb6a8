@@ -245,15 +245,6 @@ class Timer:
             ]
         # Iterate over specified label(s)
         t = timer()
-        for lbl in labels:
-            # On first call to start for a label, set its accumulator to zero
-            if lbl not in self.td:
-                self.td[lbl] = 0.0
-                self.t0[lbl] = None
-            # Record the time at which start was called for this lbl if
-            # it isn't already running
-            if self.t0[lbl] is None:
-                self.t0[lbl] = t
 
     def stop(self, labels: Optional[Union[str, List[str]]] = None):
         """Stop specified timer(s).
