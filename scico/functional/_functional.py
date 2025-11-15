@@ -173,70 +173,68 @@ class ScaledFunctional(Functional):
 
 
 class SeparableFunctional(Functional):
-    r"""A functional that is separable in its arguments.
+    """A functional that is separable in its arguments.
 
-    A separable functional :math:`f : \mathbb{C}^N \to \mathbb{R}` can
-    be written as the sum of functionals :math:`f_i : \mathbb{C}^{N_i}
-    \to \mathbb{R}` with :math:`\sum_i N_i = N`. In particular,
+    A separable functional :math:`f : \\mathbb{C}^N \\to \\mathbb{R}` can
+    be written as the sum of functionals :math:`f_i : \\mathbb{C}^{N_i}
+    \\to \\mathbb{R}` with :math:`\\sum_i N_i = N`. In particular,
 
     .. math::
-       f(\mb{x}) = f(\mb{x}_1, \dots, \mb{x}_N) = f_1(\mb{x}_1) + \dots
-       + f_N(\mb{x}_N) \;.
+       f(\\mb{x}) = f(\\mb{x}_1, \\dots, \\mb{x}_N) = f_1(\\mb{x}_1) + \\dots
+       + f_N(\\mb{x}_N) \\;.
 
     A :class:`SeparableFunctional` accepts a :class:`.BlockArray` and is
     separable in the block components.
     """
 
     def __init__(self, functional_list: List[Functional]):
-        r"""
+        """
         Args:
             functional_list: List of component functionals f_i. This
                functional takes as an input a :class:`.BlockArray` with
                `num_blocks == len(functional_list)`.
         """
-        self.functional_list: List[Functional] = functional_list
-
-        self.has_eval: bool = all(fi.has_eval for fi in functional_list)
-        self.has_prox: bool = all(fi.has_prox for fi in functional_list)
-
+        self.functional_list = functional_list
+        # The separable functional can be evaluated if all components can be evaluated
+        self.has_eval = all(f.has_eval for f in functional_list)
+        # The separable functional has a prox if all components have a prox
+        self.has_prox = all(f.has_prox for f in functional_list)
         super().__init__()
 
     def __call__(self, x: BlockArray) -> float:
-        if len(x.shape) == len(self.functional_list):
-            return snp.sum(snp.array([fi(xi) for fi, xi in zip(self.functional_list, x)]))
-        raise ValueError(
-            f"Number of blocks in x, {len(x.shape)}, and length of functional_list, "
-            f"{len(self.functional_list)}, do not match."
-        )
+        if len(x) != len(self.functional_list):
+            raise ValueError(
+                f"BlockArray has {len(x)} blocks but expected {len(self.functional_list)}"
+            )
+        return sum(f(xi) for f, xi in zip(self.functional_list, x))
 
-    def prox(self, v: BlockArray, lam: float = 1.0, **kwargs) -> BlockArray:
-        r"""Evaluate proximal operator of the separable functional.
+    def prox(self, v: BlockArray, lam: float=1.0, **kwargs) -> BlockArray:
+        """Evaluate proximal operator of the separable functional.
 
         Evaluate proximal operator of the separable functional (see
         Theorem 6.6 of :cite:`beck-2017-first`).
 
           .. math::
-             \prox_{\lambda f}(\mb{v})
+             \\prox_{\\lambda f}(\\mb{v})
              =
-             \begin{bmatrix}
-               \prox_{\lambda f_1}(\mb{v}_1) \\ \vdots \\
-               \prox_{\lambda f_N}(\mb{v}_N) \\
-             \end{bmatrix} \;.
+             \\begin{bmatrix}
+               \\prox_{\\lambda f_1}(\\mb{v}_1) \\\\ \\vdots \\\\
+               \\prox_{\\lambda f_N}(\\mb{v}_N) \\\\
+             \\end{bmatrix} \\;.
 
         Args:
-            v: Input array :math:`\mb{v}`.
-            lam: Proximal parameter :math:`\lambda`.
+            v: Input array :math:`\\mb{v}`.
+            lam: Proximal parameter :math:`\\lambda`.
             kwargs: Additional arguments that may be used by derived
                 classes.
 
         """
-        if len(v.shape) == len(self.functional_list):
-            return snp.blockarray(
-                [fi.prox(vi, lam, **kwargs) for fi, vi in zip(self.functional_list, v)]
+        if len(v) != len(self.functional_list):
+            raise ValueError(
+                f"BlockArray has {len(v)} blocks but expected {len(self.functional_list)}"
             )
-        raise ValueError(
-            f"Number of blocks in v, {len(v.shape)}, and length of functional_list, "
-            f"{len(self.functional_list)}, do not match."
+        return snp.blockarray(
+            [f.prox(vi, lam, **kwargs) for f, vi in zip(self.functional_list, v)]
         )
 
 
