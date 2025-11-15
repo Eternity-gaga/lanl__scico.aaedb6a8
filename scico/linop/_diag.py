@@ -43,7 +43,6 @@ class Diagonal(LinearOperator):
             input_dtype: `dtype` of input argument. The default,
                ``None``, means `diagonal.dtype`.
         """
-        self._diagonal = diagonal
 
         if input_shape is None:
             input_shape = self._diagonal.shape
