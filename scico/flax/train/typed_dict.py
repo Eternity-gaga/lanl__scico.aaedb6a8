@@ -72,13 +72,12 @@ class ModelVarDict(TypedDict):
     batch_stats: PyTree
 
 
-class MetricsDict(TypedDict, total=False):
+class MetricsDict(TypedDict, total=(False)):
     """Dictionary structure for training metrics.
 
     Definition of the dictionary structure for metrics computed or
     updates made during training.
     """
-
     loss: float
     snr: float
     learning_rate: float
