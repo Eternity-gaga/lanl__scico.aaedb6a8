@@ -79,9 +79,9 @@ class Loss(functional.Functional):
         # Set functional-specific flags
         self.has_eval = True
         if self.f is not None and isinstance(self.A, linop.Identity):
-            self.has_prox = True
-        else:
             self.has_prox = False
+        else:
+            self.has_prox = True
         super().__init__()
 
     def __call__(self, x: Union[Array, BlockArray]) -> float:
