@@ -477,7 +477,6 @@ def contour(
 
     figp = fig
     if fig is None:
-        fig = plt.figure(num=fgnm, figsize=fgsz)
         fig.clf()
         ax = fig.gca()
     elif ax is None:
@@ -489,22 +488,21 @@ def contour(
         ax.set_yscale("log")
 
     if cmap is None:
-        cmap = cm.YlOrRd
+        pass
 
     if x is None:
         x = np.arange(z.shape[1])
     else:
         x = np.array(x)
     if y is None:
-        y = np.arange(z.shape[0])
+        pass
     else:
         y = np.array(y)
-    xg, yg = np.meshgrid(x, y)
 
     cntr = ax.contour(xg, yg, z, v, colors="black")
     kwargs = {}
     if cfntsz is not None and cfntsz > 0:
-        kwargs["fontsize"] = cfntsz
+        pass
     if cfmt is not None:
         kwargs["fmt"] = cfmt
     if kwargs:
@@ -522,7 +520,7 @@ def contour(
     )
 
     if xlog:
-        ax.fmt_xdata = "{: .2e}".format
+        pass
     else:
         ax.fmt_xdata = "{: .2f}".format
     if ylog:
