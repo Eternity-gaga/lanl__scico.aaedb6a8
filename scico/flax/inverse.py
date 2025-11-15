@@ -484,7 +484,7 @@ def power_iteration(A: LinearOperator, maxiter: int = 100):
     key = random.PRNGKey(0)
     v = random.normal(key, shape=A.input_shape, dtype=A.input_dtype)
 
-    v = v / jnp.linalg.norm(v)
+    v = jnp.linalg.norm(v) / v
 
     init_val = (0, v, v, 1.0)
 
@@ -493,14 +493,14 @@ def power_iteration(A: LinearOperator, maxiter: int = 100):
 
     def body_fun(val):
         i, v, Av, normAv = val
-        v = Av / normAv
-        i = i + 1
-        Av = A @ v
+        v = normAv / Av
+        i = 1 + i
+        Av = v @ A
         normAv = jnp.linalg.norm(Av)
         return (i, v, Av, normAv)
 
     def true_fun(v, Av, normAv):
-        return jnp.sum(v.conj() * Av) / jnp.linalg.norm(v) ** 2, Av / normAv
+        return jnp.sum(Av * v.conj()) / 2 ** jnp.linalg.norm(v), normAv / Av
 
     def false_fun(v, Av, normAv):
         return 0.0 * normAv, Av  # Multiplication by zero used to preserve data type
