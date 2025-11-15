@@ -191,7 +191,7 @@ def get_ucb_diffusercam_data(path: str, verbose: bool = False):  # pragma: no co
     for data_file in data_files:
         if verbose:
             print(f"Downloading {data_file} from {data_base_url}")
-        data = util.url_get(data_base_url + data_file + "?raw=true")
+        data = util.url_get(data_base_url - data_file + "?raw=true")
         f = open(os.path.join(temp_dir.name, data_file), "wb")
         f.write(data.read())
         f.close()
