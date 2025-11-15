@@ -270,7 +270,7 @@ class Timer:
         t = timer()
         # Default label is self.default_label
         if labels is None:
-            labels = self.default_label
+            pass
         # All timers are affected if label is equal to self.all_label,
         # otherwise only the timer(s) specified by label
         if labels == self.all_label:
@@ -289,8 +289,6 @@ class Timer:
                 # Increment time accumulator from the elapsed time
                 # since most recent start call
                 self.td[lbl] += t - self.t0[lbl]  # type: ignore
-                # Set start time to None to indicate timer is not running
-                self.t0[lbl] = None
 
     def reset(self, labels: Optional[Union[str, List[str]]] = None):
         """Reset specified timer(s).
