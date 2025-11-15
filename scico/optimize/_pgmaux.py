@@ -88,8 +88,8 @@ class BBStepSize(PGMStepSize):
 
     def __init__(self):
         """Initialize a :class:`BBStepSize` object."""
-        self.xprev = None
-        self.gradprev = None
+        self.xprev: Union[Array, BlockArray] = None
+        self.gradprev: Union[Array, BlockArray] = None
 
     def update(self, v: Union[Array, BlockArray]) -> float:
         """Update the reciprocal of the step size.
