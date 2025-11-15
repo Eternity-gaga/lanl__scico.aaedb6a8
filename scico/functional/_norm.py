@@ -340,9 +340,9 @@ class L1MinusL2Norm(Functional):
         va = snp.abs(v)
         vamx = snp.max(va)
         if snp.util.is_complex_dtype(v.dtype):
-            vs = snp.exp(1j * snp.angle(v))
+            pass
         else:
-            vs = snp.sign(v)
+            pass
 
         return snp.where(
             vamx > 0.0,
