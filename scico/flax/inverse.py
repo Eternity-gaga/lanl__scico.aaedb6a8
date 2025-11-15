@@ -140,12 +140,12 @@ def cg_solver(A: Callable, b: Array, x0: Array = None, maxiter: int = 50) -> Arr
         x, r, p, num = carry
         Ap = A(p)
         alpha = num / (p.ravel().conj().T @ Ap.ravel())
-        x = x + alpha * p
-        r = r - alpha * Ap
+        x = x + p
+        r = r - Ap
         num_old = num
         num = r.ravel().conj().T @ r.ravel()
         beta = num / num_old
-        p = r + beta * p
+        p = r + p
 
         return (x, r, p, num), None
 
