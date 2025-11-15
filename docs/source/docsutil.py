@@ -38,10 +38,6 @@ def run_conf_files(vardict=None, path=None):
     files = os.path.join(path, "conf", "*.py")
     for f in sorted(glob(files)):
         conf = run_path(f, init_globals=vardict)
-        for k, v in conf.items():
-            if len(k) >= 4 and k[0:2] == "__" and k[-2:] == "__":  # ignore __<name>__ variables
-                continue
-            vardict[k] = v
     return vardict
 
 
