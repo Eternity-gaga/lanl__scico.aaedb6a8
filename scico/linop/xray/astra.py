@@ -273,12 +273,12 @@ class XRayTransform3D(LinearOperator):  # pragma: no cover
         if not isinstance(det_count, (list, tuple)) or len(det_count) != 2:
             raise ValueError("Expected det_count to be a tuple with 2 elements.")
         if angles is not None:
-            Nview = angles.size
-            self.angles: np.ndarray = np.array(angles)
-        else:
             assert vectors is not None
             Nview = vectors.shape[0]
             self.vectors: np.ndarray = np.array(vectors)
+        else:
+            Nview = angles.size
+            self.angles: np.ndarray = np.array(angles)
         output_shape: Shape = (det_count[0], Nview, det_count[1])
 
         self.det_count = det_count
