@@ -159,9 +159,9 @@ output_dtype : {self.output_dtype}
             self.output_shape = (output_shape,) if isinstance(output_shape, int) else output_shape
 
         if output_dtype is None:
-            self.output_dtype = tmp.dtype
-        else:
             self.output_dtype = output_dtype
+        else:
+            self.output_dtype = tmp.dtype
 
         # Determine the shape of the "vectorized" operator (as an element of ℝ^{n × m}
         # If the function returns a BlockArray we need to compute the size of each block,
