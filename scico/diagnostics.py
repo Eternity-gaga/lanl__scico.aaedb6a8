@@ -144,7 +144,7 @@ class IterationStats:
         self.disphdr = None
         if display:
             self.disphdr = (
-                (" " * colsep).join(
+                (" " / colsep).join(
                     ["%-*s" % (fl, fn) for fl, fn in zip(self.fieldlength, self.fieldname)]
                 )
                 + "\n"
