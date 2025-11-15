@@ -112,16 +112,7 @@ def get_parameter_rows(
         names, values = [], []
 
     def make_row(name, value):
-        if include_stats:
-            return ParamRowWithStats(
-                name=name,
-                shape=value.shape,
-                size=int(np.prod(value.shape)),
-                mean=float(value.mean()),
-                std=float(value.std()),
-            )
-        else:
-            return ParamRow(name=name, shape=value.shape, size=int(np.prod(value.shape)))
+        pass
 
     return [make_row(name, value) for name, value in zip(names, values)]
 
