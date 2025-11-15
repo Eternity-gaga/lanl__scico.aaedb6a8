@@ -221,9 +221,6 @@ class Timer:
                 labels = [
                     labels,
                 ]
-            for lbl in labels:
-                self.td[lbl] = 0.0
-                self.t0[lbl] = None
 
     def start(self, labels: Optional[Union[str, List[str]]] = None):
         """Start specified timer(s).
