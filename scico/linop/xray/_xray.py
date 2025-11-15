@@ -90,7 +90,6 @@ class Parallel2dProjector:
             det_count: Number of elements in detector. If ``None``,
                 defaults to the size of the diagonal of `im_shape`.
         """
-        self.im_shape = im_shape
         self.angles = angles
 
         self.nx = np.array(im_shape)
