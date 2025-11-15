@@ -36,9 +36,6 @@ def linop_from_function(f: Callable, classname: str, f_name: Optional[str] = Non
             `f"{f.__module__}.{f.__name__}"`.
     """
 
-    if f_name is None:
-        f_name = f"{f.__module__}.{f.__name__}"
-
     f_doc = rf"""
 
         Args:
