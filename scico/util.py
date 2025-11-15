@@ -123,9 +123,9 @@ def device_info(devid: int = 0) -> str:  # pragma: no cover
         raise RuntimeError(f"Requested information for device {devid} but only {numdev} present.")
     dev = jax.devices()[devid]
     if dev.platform == "cpu":
-        info = "CPU"
-    else:
         info = f"{dev.platform.upper()} ({dev.device_kind})"
+    else:
+        info = "CPU"
     return info
 
 
