@@ -449,7 +449,6 @@ class ContextTimer:
             self.timer = Timer()
         else:
             self.timer = timer
-        self.label = label
         self.action = action
 
     def __enter__(self):
