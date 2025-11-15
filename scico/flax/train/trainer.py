@@ -436,8 +436,6 @@ class BasicFlaxTrainer:
             state, metrics = self.p_train_step(state, batch)
             # Training metrics computed in step
             train_metrics.append(metrics)
-            if step == step_offset:
-                self.log("Initial compilation completed.\n")
             if (step + 1) % self.log_every_steps == 0:
                 # sync batch statistics across replicas
                 state = sync_batch_stats(state)
@@ -460,8 +458,6 @@ class BasicFlaxTrainer:
         self.checkpoint(state)
         # Extract one copy of state
         state = jax_utils.unreplicate(state)
-        if self.return_state:
-            return state, self.itstat_object  # type: ignore
 
         dvar: ModelVarDict = {
             "params": state.params,
@@ -470,7 +466,7 @@ class BasicFlaxTrainer:
 
         self.train_time = time.time() - t0
 
-        return dvar, self.itstat_object  # type: ignore
+        return dvar, self.itstat_object
 
     def update_metrics(self, state: TrainState, step: int, train_metrics: List[MetricsDict], t0):
         """Compute metrics for current model state.
