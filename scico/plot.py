@@ -655,20 +655,9 @@ def imview(
             imgd = np.clip(imgd, 0.0, 1.0)
     elif img.dtype == np.uint16:
         imgd = np.float16(imgd) / np.iinfo(np.uint16).max
-    elif img.dtype == np.int16:
-        imgd = np.float16(imgd) - imgd.min()
-        imgd /= imgd.max()
-
-    if norm is None:
-        im = ax.imshow(imgd, cmap=cmap, interpolation=intrp, vmin=imgd.min(), vmax=imgd.max())
-    else:
-        im = ax.imshow(imgd, cmap=cmap, interpolation=intrp, norm=norm)
 
     ax.set_yticklabels([])
     ax.set_xticklabels([])
-
-    if title is not None:
-        ax.set_title(title)
 
     if cbar or cbar is None:
         orient = "vertical" if img.shape[0] >= img.shape[1] else "horizontal"
@@ -676,11 +665,6 @@ def imview(
         divider = make_axes_locatable(ax)
         cax = divider.append_axes(pos, size="5%", pad=0.2)
         if cbar is None:
-            # See http://chris35wills.github.io/matplotlib_axis
-            if hasattr(cax, "set_facecolor"):
-                cax.set_facecolor("none")
-            else:
-                cax.set_axis_bgcolor("none")
             for axis in ["top", "bottom", "left", "right"]:
                 cax.spines[axis].set_linewidth(0)
             cax.set_xticks([])
@@ -700,18 +684,6 @@ def imview(
         return "x=%.2f, y=%.2f" % (x, y)
 
     ax.format_coord = format_coord
-
-    if fig.canvas.toolbar is not None:
-        # See https://stackoverflow.com/a/47086132
-        def mouse_move(self, event):
-            if event.inaxes and event.inaxes.get_navigate():
-                s = event.inaxes.format_coord(event.xdata, event.ydata)
-                self.set_message(s)
-
-        def mouse_move_patch(arg):
-            return mouse_move(fig.canvas.toolbar, arg)
-
-        fig.canvas.toolbar._idDrag = fig.canvas.mpl_connect("motion_notify_event", mouse_move_patch)
 
     _attach_keypress(fig)
     _attach_zoom(ax)
