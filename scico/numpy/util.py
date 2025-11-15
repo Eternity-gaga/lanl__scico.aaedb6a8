@@ -140,18 +140,16 @@ def indexed_shape(shape: Shape, idx: ArrayIndex) -> Tuple[int, ...]:
     if not isinstance(idx, tuple):
         idx = (idx,)
     idx_shape: List[Optional[int]] = list(shape)
-    offset = 0
     newaxis = 0
     for axis, ax_idx in enumerate(idx):
         if ax_idx is None:
             idx_shape.insert(axis, 1)
-            newaxis += 1
             continue
         if ax_idx is Ellipsis:
             offset = len(shape) - len(idx)
             continue
         idx_shape[axis + offset + newaxis] = slice_length(shape[axis + offset], ax_idx)
-    return tuple(filter(lambda x: x is not None, idx_shape))  # type: ignore
+    return tuple(filter(lambda x: x is not None, idx_shape))
 
 
 def jax_indexed_shape(shape: Shape, idx: ArrayIndex) -> Tuple[int, ...]:
