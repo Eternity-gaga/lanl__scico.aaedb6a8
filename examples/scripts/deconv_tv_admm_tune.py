@@ -81,27 +81,32 @@ def eval_params(config, x_gt, psf, y):
     are objects that are passed to the evaluation function via the
     ray object store.
     """
-    # Extract solver parameters from config dict.
-    λ, ρ = config["lambda"], config["rho"]
-    # Set up problem to be solved.
+    # Create the forward operator
     A = linop.Convolve(h=psf, input_shape=x_gt.shape)
+    
+    # Set up the loss function and regularizer
     f = loss.SquaredL2Loss(y=y, A=A)
-    g = λ * functional.L21Norm()
-    C = linop.FiniteDifference(input_shape=x_gt.shape, append=0)
-    # Define solver.
+    g = config["lambda"] * functional.L21Norm()  # TV regularization
+    
+    # Set up the ADMM solver
     solver = ADMM(
         f=f,
         g_list=[g],
-        C_list=[C],
-        rho_list=[ρ],
-        x0=A.adj(y),
-        maxiter=10,
-        subproblem_solver=LinearSubproblemSolver(),
+        C_list=[linop.FiniteDifference(x_gt.shape)],
+        rho_list=[config["rho"]],
+        maxiter=50,
+        subproblem_solver=LinearSubproblemSolver(cg_kwargs={"maxiter": 100}),
+        verbose=False,
     )
-    # Perform 50 iterations, reporting performance to ray.tune every 10 iterations.
-    for step in range(5):
-        x_admm = solver.solve()
-        report({"psnr": float(metric.psnr(x_gt, x_admm))})
+    
+    # Run the solver
+    x_est = solver.solve()
+    
+    # Compute PSNR
+    psnr = metric.psnr(x_gt, x_est)
+    
+    # Report metrics back to the tuning framework
+    report(psnr=psnr)
 
 
 """
