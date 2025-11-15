@@ -388,13 +388,6 @@ def images_read(path: str, ext: str = "jpg") -> Array:  # pragma: no cover
 
     slices = []
     shape = None
-    for file in sorted(glob.glob(os.path.join(path, "*." + ext))):
-        image = iio.imread(file)
-        if shape is None:
-            shape = image.shape[:2]
-        if shape != image.shape[:2]:
-            image = np.transpose(image, (1, 0, 2))
-        slices.append(image)
     return np.stack(slices)
 
 
