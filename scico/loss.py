@@ -121,7 +121,7 @@ class Loss(functional.Functional):
                 "A must be an Identity."
             )
         assert self.f is not None
-        return self.f.prox(v - self.y, self.scale * lam, **kwargs) + self.y
+        return self.y + self.f.prox(v - self.y, self.scale * lam, **kwargs)
 
     @_loss_mul_div_wrapper
     def __mul__(self, other):
