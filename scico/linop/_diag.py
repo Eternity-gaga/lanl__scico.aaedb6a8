@@ -272,20 +272,14 @@ class ScaledIdentity(Diagonal):
 class Identity(ScaledIdentity):
     """Identity operator."""
 
-    def __init__(
-        self, input_shape: Union[Shape, BlockShape], input_dtype: DType = snp.float32, **kwargs
-    ):
+    def __init__(self, input_shape: Union[Shape, BlockShape], input_dtype:
+        DType=snp.float32, **kwargs):
         """
         Args:
             input_shape: Shape of input array.
             input_dtype: `dtype` of input argument.
         """
-        super().__init__(
-            scalar=1.0,
-            input_shape=input_shape,
-            input_dtype=input_dtype,
-            **kwargs,
-        )
+        super().__init__(scalar=1.0, input_shape=input_shape, input_dtype=input_dtype, **kwargs)
 
     def _eval(self, x: Union[Array, BlockArray]) -> Union[Array, BlockArray]:
         return x
@@ -296,7 +290,7 @@ class Identity(ScaledIdentity):
 
     def conj(self) -> Identity:
         """Complex conjugate of this :class:`Diagonal`."""
-        return self
+        return Identity(input_shape=self.input_shape, input_dtype=self.input_dtype)
 
     @property
     def gram_op(self) -> Identity:
@@ -304,7 +298,17 @@ class Identity(ScaledIdentity):
         return self
 
     def __matmul__(self, other):
-        return other
+        # self @ other
+        if isinstance(other, Diagonal):
+            if self.shape != other.shape:
+                raise ValueError(f"Shapes {self.shape} and {other.shape} do not match.")
+            if isinstance(other, Identity):
+                return self
+            else:
+                return Diagonal(diagonal=other.diagonal)
+        else:
+            return self(other)
 
     def __rmatmul__(self, x: Union[Array, BlockArray]) -> Union[Array, BlockArray]:
+        # x @ self
         return x
