@@ -23,7 +23,7 @@ from scico.typing import DType, Shape
 from ._linop import LinearOperator, _wrap_add_sub, _wrap_mul_div_scalar
 
 
-class Convolve(LinearOperator):
+class Convolve():
     """A convolution linear operator."""
 
     def __init__(
