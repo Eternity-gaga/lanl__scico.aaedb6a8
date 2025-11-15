@@ -362,15 +362,9 @@ class SingleAxisFiniteSum(LinearOperator):
        \end{array}\right) \;.
     """
 
-    def __init__(
-        self,
-        input_shape: Shape,
-        input_dtype: DType = snp.float32,
-        axis: int = -1,
-        jit: bool = True,
-        **kwargs,
-    ):
-        r"""
+    def __init__(self, input_shape: Shape, input_dtype: DType=snp.float32, axis:
+        int=-1, jit: bool=True, **kwargs):
+        """
         Args:
             input_shape: Shape of input array.
             input_dtype: `dtype` for input argument. Defaults to
@@ -379,26 +373,16 @@ class SingleAxisFiniteSum(LinearOperator):
             jit: If ``True``, jit the evaluation, adjoint, and gram
                 functions of the :class:`LinearOperator`.
         """
-
-        if not isinstance(axis, int):
-            raise TypeError(f"Expected axis to be of type int, got {type(axis)} instead.")
-
-        if axis < 0:
-            axis = len(input_shape) + axis
-        if axis >= len(input_shape):
-            raise ValueError(
-                f"Invalid axis {axis} specified; axis must be less than "
-                f"len(input_shape)={len(input_shape)}."
-            )
         self.axis = axis
-
+    
+        # Initialize as LinearOperator
         super().__init__(
             input_shape=input_shape,
-            output_shape=input_shape,
             input_dtype=input_dtype,
+            output_shape=input_shape,
             output_dtype=input_dtype,
             jit=jit,
-            **kwargs,
+            **kwargs
         )
 
     def _eval(self, x: snp.Array) -> snp.Array:
