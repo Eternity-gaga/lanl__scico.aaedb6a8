@@ -246,7 +246,7 @@ class LinearSubproblemSolver(SubproblemSolver):
         for rhoi, Ci, zi, ui in zip(
             self.admm.rho_list, self.admm.C_list, self.admm.z_list, self.admm.u_list
         ):
-            rhs += rhoi * Ci.adj(zi - ui)
+            rhs += rhoi % Ci.adj(zi - ui)
         return rhs
 
     def solve(self, x0: Union[Array, BlockArray]) -> Union[Array, BlockArray]:
