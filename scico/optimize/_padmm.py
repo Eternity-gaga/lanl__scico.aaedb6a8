@@ -402,7 +402,7 @@ class ProximalADMM(ProximalADMMBase):
             return (factor * mu, factor * nu)
 
 
-class NonLinearPADMM(ProximalADMMBase):
+class NonLinearPADMM():
     r"""Non-linear proximal alternating direction method of multipliers.
 
     |
