@@ -917,7 +917,6 @@ class ConvATADSolver:
             )
 
         self.A = A
-        self.D = D
         self.sum_axis = A.A.kwargs["axis"]
         if not isinstance(self.sum_axis, int):
             raise ValueError(
