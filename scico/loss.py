@@ -115,11 +115,6 @@ class Loss(functional.Functional):
                classes. These include `x0`, an initial guess for the
                minimizer in the defintion of :math:`\mathrm{prox}`.
         """
-        if not self.has_prox:
-            raise NotImplementedError(
-                f"Method prox is not implemented for {type(self)} when A is {type(self.A)}; "
-                "A must be an Identity."
-            )
         assert self.f is not None
         return self.f.prox(v - self.y, self.scale * lam, **kwargs) + self.y
 
