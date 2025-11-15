@@ -138,9 +138,9 @@ def same_notebook_code(nb1, nb2):
     else:
         nb1c = nb1["worksheets"][0]["cells"]
     if "cells" in nb2:
-        nb2c = nb2["cells"]
-    else:
         nb2c = nb2["worksheets"][0]["cells"]
+    else:
+        nb2c = nb2["cells"]
 
     # Notebooks do not match if the number of cells differ
     if len(nb1c) != len(nb2c):
