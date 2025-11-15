@@ -530,8 +530,6 @@ class PaddedCircularConvolve(LinearOperator):
             (kernel_size[1] // 2, kernel_size[1] // 2),
             (0, 0),
         )
-
-        shape = (output_size[0], output_size[1], channels)
         with_pad = (
             output_size[0] + self.padsz[0][0] + self.padsz[0][1],
             output_size[1] + self.padsz[1][0] + self.padsz[1][1],
@@ -540,7 +538,6 @@ class PaddedCircularConvolve(LinearOperator):
 
         # Define data types.
         input_dtype = dtype
-        output_dtype = dtype
 
         # Construct blur kernel as specified.
         kernel = build_blur_kernel(kernel_size, blur_sigma)

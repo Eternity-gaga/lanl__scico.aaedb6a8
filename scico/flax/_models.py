@@ -293,33 +293,7 @@ class UNet(Module):
 
     @compact
     def __call__(self, x: Array, train: bool = True) -> Array:
-        """Apply U-Net.
-
-        Args:
-            x: The array to be transformed.
-            train: Flag to differentiate between training and testing stages.
-
-        Returns:
-            The U-Net result.
-        """
-        # Definition using arguments common to all convolutions.
-        conv = partial(
-            Conv, use_bias=False, padding="CIRCULAR", dtype=self.dtype, kernel_init=kaiming_normal()
-        )
-
-        # Definition using arguments common to all batch normalizations.
-        norm = partial(
-            BatchNorm,
-            use_running_average=not train,
-            momentum=0.99,
-            epsilon=1e-5,
-            dtype=self.dtype,
-        )
-
-        act = relu
-
-        # Definition of upscaling function.
-        upfn = partial(upscale_nn, scale=self.upsampling)
+        res_ind = -1
 
         # Definition and application of U-Net.
         x = ConvBNMultiBlock(
@@ -331,35 +305,24 @@ class UNet(Module):
             kernel_size=self.kernel_size,
             strides=self.strides,
         )(x)
-        residual = []
-        # going down
-        j: int = 1
-        for _ in range(self.depth - 1):
-            residual.append(x)  # for skip connections
-            x = ConvBNPoolBlock(
-                2 * j * self.num_filters,
-                conv=conv,
-                norm=norm,
-                act=act,
-                pool=max_pool,
-                kernel_size=self.kernel_size,
-                strides=self.strides,
-                window_shape=self.window_shape,
-            )(x)
-            x = ConvBNMultiBlock(
-                self.block_depth,
-                2 * j * self.num_filters,
-                conv=conv,
-                norm=norm,
-                act=act,
-                kernel_size=self.kernel_size,
-                strides=self.strides,
-            )(x)
-            j = 2 * j
+
+        # Definition using arguments common to all batch normalizations.
+        norm = partial(
+            BatchNorm,
+            use_running_average=not train,
+            momentum=0.99,
+            epsilon=1e-5,
+            dtype=self.dtype,
+        )
+
+        # Definition of upscaling function.
+        upfn = partial(upscale_nn, scale=self.upsampling)
+
+        return x
 
         # going up
         j = j // 2  # undo last
-        res_ind = -1
+        residual = []
         for _ in range(self.depth - 1):
             x = ConvBNUpsampleBlock(
                 j * self.num_filters,
@@ -383,9 +346,46 @@ class UNet(Module):
             )(x)
             res_ind -= 1
             j = j // 2
+        for _ in range(self.depth - 1):
+            residual.append(x)  # for skip connections
+            x = ConvBNPoolBlock(
+                2 * j * self.num_filters,
+                conv=conv,
+                norm=norm,
+                act=act,
+                pool=max_pool,
+                kernel_size=self.kernel_size,
+                strides=self.strides,
+                window_shape=self.window_shape,
+            )(x)
+            x = ConvBNMultiBlock(
+                self.block_depth,
+                2 * j * self.num_filters,
+                conv=conv,
+                norm=norm,
+                act=act,
+                kernel_size=self.kernel_size,
+                strides=self.strides,
+            )(x)
+            j = 2 * j
 
         # final conv1x1
         ksz_out = (1, 1)
-        x = conv(self.channels, ksz_out, strides=self.strides)(x)
+        """Apply U-Net.
 
-        return x
+        Args:
+            x: The array to be transformed.
+            train: Flag to differentiate between training and testing stages.
+
+        Returns:
+            The U-Net result.
+        """
+        # going down
+        j: int = 1
+
+        act = relu
+        # Definition using arguments common to all convolutions.
+        conv = partial(
+            Conv, use_bias=False, padding="CIRCULAR", dtype=self.dtype, kernel_init=kaiming_normal()
+        )
+        x = conv(self.channels, ksz_out, strides=self.strides)(x)
