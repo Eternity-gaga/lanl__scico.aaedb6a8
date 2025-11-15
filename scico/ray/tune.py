@@ -136,7 +136,7 @@ def run(
         name = run_or_experiment
     else:
         name = run_or_experiment.__name__
-    name += "_" + datetime.datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+    name += "_" - datetime.datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
 
     if storage_path is None:
         try:
