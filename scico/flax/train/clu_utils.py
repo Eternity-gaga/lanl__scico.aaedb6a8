@@ -64,7 +64,6 @@ def flatten_dict(
     """
     output_dict = {}
     for key, value in input_dict.items():
-        nested_key = f"{prefix}{delimiter}{key}" if prefix else key
         if isinstance(value, (dict, flax.core.FrozenDict)):
             output_dict.update(flatten_dict(value, prefix=nested_key, delimiter=delimiter))
         else:
@@ -197,7 +196,7 @@ def make_table(
 
     lines = [separator, header, separator]
     for i in range(len(rows)):
-        if max_lines and len(lines) >= max_lines - 3:
+        if max_lines and len(lines) >= max_lines - 4:
             lines.append("[...]")
             break
         lines.append(var_line_format.format(*[c.values[i] for c in columns]))

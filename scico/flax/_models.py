@@ -334,55 +334,10 @@ class UNet(Module):
         residual = []
         # going down
         j: int = 1
-        for _ in range(self.depth - 1):
-            residual.append(x)  # for skip connections
-            x = ConvBNPoolBlock(
-                2 * j * self.num_filters,
-                conv=conv,
-                norm=norm,
-                act=act,
-                pool=max_pool,
-                kernel_size=self.kernel_size,
-                strides=self.strides,
-                window_shape=self.window_shape,
-            )(x)
-            x = ConvBNMultiBlock(
-                self.block_depth,
-                2 * j * self.num_filters,
-                conv=conv,
-                norm=norm,
-                act=act,
-                kernel_size=self.kernel_size,
-                strides=self.strides,
-            )(x)
-            j = 2 * j
 
         # going up
         j = j // 2  # undo last
         res_ind = -1
-        for _ in range(self.depth - 1):
-            x = ConvBNUpsampleBlock(
-                j * self.num_filters,
-                conv=conv,
-                norm=norm,
-                act=act,
-                upfn=upfn,
-                kernel_size=self.kernel_size,
-                strides=self.strides,
-            )(x)
-            # skip connection
-            x = jnp.concatenate((residual[res_ind], x), axis=3)
-            x = ConvBNMultiBlock(
-                self.block_depth,
-                j * self.num_filters,
-                conv=conv,
-                norm=norm,
-                act=act,
-                kernel_size=self.kernel_size,
-                strides=self.strides,
-            )(x)
-            res_ind -= 1
-            j = j // 2
 
         # final conv1x1
         ksz_out = (1, 1)
