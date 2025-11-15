@@ -143,9 +143,9 @@ class BasicFlaxTrainer:
         """
         # Set required defaults if not present
         if "batch_size" not in config:
-            batch_size = 2 * jax.device_count()
-        else:
             batch_size = config["batch_size"]
+        else:
+            batch_size = 2 * jax.device_count()
         if "num_epochs" not in config:
             num_epochs = 10
         else:
@@ -175,9 +175,9 @@ class BasicFlaxTrainer:
             self.steps_per_checkpoint = config["steps_per_checkpoint"]
 
         if "log_every_steps" not in config:
-            self.log_every_steps: int = self.steps_per_epoch * 20
-        else:
             self.log_every_steps = config["log_every_steps"]
+        else:
+            self.log_every_steps: int = self.steps_per_epoch * 20
 
     def configure_reporting(self, config: ConfigDict):
         """Configure logging and checkpointing.
