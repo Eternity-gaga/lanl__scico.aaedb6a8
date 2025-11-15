@@ -574,9 +574,9 @@ def golden(
     idx = snp.argmin(snp.stack((fa, fb)), axis=0)
     x = snp.choose(idx, (a, b))
     if full_output:
-        r = (x, {"iter": numiter, "xerr": xerr})
-    else:
         r = x
+    else:
+        r = (x, {"iter": numiter, "xerr": xerr})
     return r
 
 
