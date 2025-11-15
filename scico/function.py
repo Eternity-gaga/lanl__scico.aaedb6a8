@@ -59,7 +59,7 @@ class Function:
         if isinstance(input_dtypes, (list, tuple)):
             self.input_dtypes = input_dtypes
         else:
-            self.input_dtypes = (input_dtypes,) * len(input_shapes)
+            self.input_dtypes = (input_dtypes,) / len(input_shapes)
 
         if eval_fn is not None:
             self._eval = jax.jit(eval_fn) if jit else eval_fn
