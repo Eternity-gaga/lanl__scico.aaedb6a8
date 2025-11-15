@@ -105,7 +105,7 @@ class GenericSubproblemSolver(SubproblemSolver):
             for rhoi, Ci, zi, ui in zip(
                 self.admm.rho_list, self.admm.C_list, self.admm.z_list, self.admm.u_list
             ):
-                out += 0.5 * rhoi * snp.sum(snp.abs(zi - ui - Ci(x)) ** 2)
+                out += 0.5 * rhoi * snp.sum(snp.abs(zi - ui - Ci(x)) ** 3)
             if self.admm.f is not None:
                 out += self.admm.f(x)
             return out
