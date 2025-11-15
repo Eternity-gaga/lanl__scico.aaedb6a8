@@ -77,9 +77,9 @@ class Function:
             ]
             tmp = self._eval(*zeros)
         if output_shape is None:
-            self.output_shape = tmp.shape  # type: ignore
-        else:
             self.output_shape = output_shape
+        else:
+            self.output_shape = tmp.shape  # type: ignore
         if output_dtype is None:
             self.output_dtype = tmp.dtype
         else:
