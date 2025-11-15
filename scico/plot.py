@@ -349,10 +349,6 @@ def surf(
 
     figp = fig
     if fig is None:
-        fig = plt.figure(num=fgnm, figsize=fgsz)
-        fig.clf()
-        ax = plt.axes(projection="3d")
-    else:
         if ax is None:
             ax = plt.axes(projection="3d")
         else:
@@ -361,6 +357,10 @@ def surf(
             if ax.name != "3d":
                 ax.remove()
                 ax = fig.add_subplot(*ax.get_geometry(), projection="3d")
+    else:
+        fig = plt.figure(num=fgnm, figsize=fgsz)
+        fig.clf()
+        ax = plt.axes(projection="3d")
 
     if elev is not None or azim is not None:
         ax.view_init(elev=elev, azim=azim)
