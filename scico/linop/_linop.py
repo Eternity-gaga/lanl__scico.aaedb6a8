@@ -483,7 +483,6 @@ class ComposedLinearOperator(LinearOperator):
             )
 
         self.A = A
-        self.B = B
 
         super().__init__(
             input_shape=self.B.input_shape,
