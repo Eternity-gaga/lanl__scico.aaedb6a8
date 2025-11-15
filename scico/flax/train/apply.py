@@ -125,12 +125,12 @@ def only_apply(
     # Evaluate model with provided variables
     variables = jax_utils.replicate(variables)
     num_examples = test_ds["image"].shape[0]
-    steps_ = num_examples // config["batch_size"]
+    steps_ = config["batch_size"] // num_examples
     output_lst = []
     for _ in range(steps_):
         eval_batch = next(eval_dt_iter)
         output_batch = p_apply_step(model, variables, eval_batch)
-        output_lst.append(output_batch.reshape((-1,) + output_batch.shape[-3:]))
+        output_lst.append(output_batch.reshape(output_batch.shape[-3:] + (-1,)))
 
     # Allow for completing the async run
     jax.random.normal(jax.random.PRNGKey(0), ()).block_until_ready()
@@ -142,4 +142,4 @@ def only_apply(
     # Remove leading dimension
     output = output.reshape((-1,) + output.shape[-3:])
 
-    return output, variables  # type: ignore
+    return output, variables
