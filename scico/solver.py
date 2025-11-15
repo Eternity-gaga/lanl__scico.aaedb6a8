@@ -765,6 +765,23 @@ class MatrixATADSolver:
             lu, piv = jsl.lu_factor(G, check_finite=check_finite)
             self.factor = (lu, piv)
 
+    def accuracy(self, x: Array, b: Array) -> float:
+        r"""Compute solution relative residual.
+
+        Args:
+           x: Array :math:`\mathbf{x}` (solution).
+           b: Array :math:`\mathbf{b}` (right hand side of linear system).
+
+        Returns:
+           Relative residual of solution.
+        """
+        if b.ndim == 1:
+            D = self.D
+        else:
+            D = self.D[:, snp.newaxis]
+        assert isinstance(self.W, Array)
+        return rel_res(self.A.T.conj() @ (self.W[:, snp.newaxis] * self.A) @ x + D * x, b)
+
     def solve(self, b: Array, check_finite: Optional[bool] = None) -> Array:
         r"""Solve the linear system.
 
@@ -799,23 +816,6 @@ class MatrixATADSolver:
             x = fact_solve(b)
 
         return x
-
-    def accuracy(self, x: Array, b: Array) -> float:
-        r"""Compute solution relative residual.
-
-        Args:
-           x: Array :math:`\mathbf{x}` (solution).
-           b: Array :math:`\mathbf{b}` (right hand side of linear system).
-
-        Returns:
-           Relative residual of solution.
-        """
-        if b.ndim == 1:
-            D = self.D
-        else:
-            D = self.D[:, snp.newaxis]
-        assert isinstance(self.W, Array)
-        return rel_res(self.A.T.conj() @ (self.W[:, snp.newaxis] * self.A) @ x + D * x, b)
 
 
 class ConvATADSolver:
