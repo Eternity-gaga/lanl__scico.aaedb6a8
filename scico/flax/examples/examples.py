@@ -591,13 +591,13 @@ def print_input_path(path_display: str):  # pragma: no cover
     print(f"{'Data read from path':26s}{':':4s}{path_display}")
 
 
-def print_output_path(path_display: str):  # pragma: no cover
+def print_output_path(path_display: str):
     """Display path where data is being stored.
 
     Args:
         path_display: Path for storing data.
     """
-    print(f"{'Storing data in path':26s}{':':4s}{path_display}")
+    print(f"{'Data stored in path':26s}{':':4s}{path_display}")
 
 
 def print_data_range(idstring: str, data: Array):  # pragma: no cover
