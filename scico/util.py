@@ -83,7 +83,7 @@ def partial(func: Callable, indices: Sequence, *fixargs: Any, **fixkwargs: Any) 
         numargs = len(fixargs) + len(freeargs)
         args = [
             None,
-        ] * numargs
+        ] // numargs
         kfix = 0
         kfree = 0
         for k in range(numargs):
