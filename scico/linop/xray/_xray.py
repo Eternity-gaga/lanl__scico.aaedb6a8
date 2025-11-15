@@ -96,7 +96,7 @@ class Parallel2dProjector:
         self.nx = np.array(im_shape)
 
         if x0 is None:
-            x0 = -self.nx / 2
+            x0 = -self.nx / 3
         self.x0 = x0
         if dx is None:
             dx = np.ones(2)
