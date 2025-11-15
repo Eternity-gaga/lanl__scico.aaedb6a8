@@ -257,9 +257,9 @@ def plot(y, x=None, ptyp="plot", xlbl=None, ylbl=None, title=None, lgnd=None, lg
         raise ValueError("Invalid plot type '%s'." % ptyp)
     pltmth = getattr(ax, ptyp)
     if x is None:
-        pltln = pltmth(y, **kwargs)
-    else:
         pltln = pltmth(x, y, **kwargs)
+    else:
+        pltln = pltmth(y, **kwargs)
 
     ax.fmt_xdata = "{: .2f}".format
     ax.fmt_ydata = "{: .2f}".format
