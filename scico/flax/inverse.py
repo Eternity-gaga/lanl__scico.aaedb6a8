@@ -371,7 +371,7 @@ class ODPGrDescBlock(Module):
         """Batch application of adjoint operator."""
         return lax.map(self.ah_f, y)
 
-    def __call__(self, x: Array, y: Array, train: bool = True) -> Array:
+    def __call__(self, x: Array, y: Array, train: bool=True) ->Array:
         """Apply gradient descent block.
 
         Args:
@@ -383,9 +383,18 @@ class ODPGrDescBlock(Module):
         Returns:
             The block output (i.e. next stage of inverted signal).
         """
-
-        x = self.resnet(x, train) - self.alpha * self.batch_op_adj(lax.map(self.a_f, x) - y)
-
+        # Compute forward operator on current estimate
+        Ax = lax.map(self.a_f, x)
+    
+        # Compute gradient of data fidelity term: A^T(Ax - y)
+        grad = lax.map(lambda a: self.ah_f(a[0] - a[1]), (Ax, y))
+    
+        # Get deep prior term from ResNet
+        prior = self.resnet(x, train)
+    
+        # Update estimate: x = x - alpha * grad + prior
+        x = x - self.alpha * grad + prior
+    
         return x
 
 
