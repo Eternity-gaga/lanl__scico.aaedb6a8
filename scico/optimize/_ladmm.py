@@ -120,21 +120,22 @@ class LinearizedADMM(Optimizer):
 
         super().__init__(**kwargs)
 
-    def _working_vars_finite(self) -> bool:
-        """Determine where ``NaN`` of ``Inf`` encountered in solve.
+    def u_init(self, x0: Union[Array, BlockArray]) -> Union[Array, BlockArray]:
+        r"""Initialize scaled Lagrange multiplier :math:`\mb{u}`.
 
-        Return ``False`` if a ``NaN`` or ``Inf`` value is encountered in
-        a solver working variable.
+        Initialized to
+
+        .. math::
+            \mb{u} = \mb{0} \;.
+
+        Note that the parameter `x0` is unused, but is provided for
+        potential use in an overridden method.
+
+        Args:
+            x0: Starting point for :math:`\mb{x}`.
         """
-        return (
-            snp.all(snp.isfinite(self.x))
-            and snp.all(snp.isfinite(self.z))
-            and snp.all(snp.isfinite(self.u))
-        )
-
-    def _objective_evaluatable(self):
-        """Determine whether the objective function can be evaluated."""
-        return self.f.has_eval and self.g.has_eval
+        u = snp.zeros(self.C.output_shape, dtype=self.C.output_dtype)
+        return u
 
     def _itstat_extra_fields(self):
         """Define linearized ADMM-specific iteration statistics fields."""
@@ -142,9 +143,30 @@ class LinearizedADMM(Optimizer):
         itstat_attrib = ["norm_primal_residual()", "norm_dual_residual()"]
         return itstat_fields, itstat_attrib
 
-    def minimizer(self):
-        """Return current estimate of the functional mimimizer."""
-        return self.x
+    def norm_primal_residual(self, x: Optional[Union[Array, BlockArray]] = None) -> float:
+        r"""Compute the :math:`\ell_2` norm of the primal residual.
+
+        Compute the :math:`\ell_2` norm of the primal residual
+
+        .. math::
+            \norm{C \mb{x} - \mb{z}}_2 \;.
+
+        Args:
+            x: Point at which to evaluate primal residual. If ``None``,
+               the primal residual is evaluated at the current iterate
+               :code:`self.x`.
+
+        Returns:
+            Norm of primal residual.
+        """
+        if x is None:
+            x = self.x
+
+        return norm(self.C(self.x) - self.z)
+
+    def _objective_evaluatable(self):
+        """Determine whether the objective function can be evaluated."""
+        return self.f.has_eval and self.g.has_eval
 
     def objective(
         self,
@@ -178,26 +200,9 @@ class LinearizedADMM(Optimizer):
             z = self.z
         return self.f(x) + self.g(z)
 
-    def norm_primal_residual(self, x: Optional[Union[Array, BlockArray]] = None) -> float:
-        r"""Compute the :math:`\ell_2` norm of the primal residual.
-
-        Compute the :math:`\ell_2` norm of the primal residual
-
-        .. math::
-            \norm{C \mb{x} - \mb{z}}_2 \;.
-
-        Args:
-            x: Point at which to evaluate primal residual. If ``None``,
-               the primal residual is evaluated at the current iterate
-               :code:`self.x`.
-
-        Returns:
-            Norm of primal residual.
-        """
-        if x is None:
-            x = self.x
-
-        return norm(self.C(self.x) - self.z)
+    def minimizer(self):
+        """Return current estimate of the functional mimimizer."""
+        return self.x
 
     def norm_dual_residual(self) -> float:
         r"""Compute the :math:`\ell_2` norm of the dual residual.
@@ -211,42 +216,6 @@ class LinearizedADMM(Optimizer):
             Current norm of dual residual.
         """
         return norm(self.C.adj(self.z - self.z_old))
-
-    def z_init(
-        self, x0: Union[Array, BlockArray]
-    ) -> Tuple[Union[Array, BlockArray], Union[Array, BlockArray]]:
-        r"""Initialize auxiliary variable :math:`\mb{z}`.
-
-        Initialized to
-
-        .. math::
-            \mb{z} = C \mb{x}^{(0)} \;.
-
-        :code:`z` and :code:`z_old` are initialized to the same value.
-
-        Args:
-            x0: Starting point for :math:`\mb{x}`.
-        """
-        z = self.C(x0)
-        z_old = z
-        return z, z_old
-
-    def u_init(self, x0: Union[Array, BlockArray]) -> Union[Array, BlockArray]:
-        r"""Initialize scaled Lagrange multiplier :math:`\mb{u}`.
-
-        Initialized to
-
-        .. math::
-            \mb{u} = \mb{0} \;.
-
-        Note that the parameter `x0` is unused, but is provided for
-        potential use in an overridden method.
-
-        Args:
-            x0: Starting point for :math:`\mb{x}`.
-        """
-        u = snp.zeros(self.C.output_shape, dtype=self.C.output_dtype)
-        return u
 
     def step(self):
         r"""Perform a single linearized ADMM iteration.
@@ -277,3 +246,34 @@ class LinearizedADMM(Optimizer):
         Cx = self.C(self.x)
         self.z = self.g.prox(Cx + self.u, self.nu, v0=self.z)
         self.u = self.u + Cx - self.z
+
+    def _working_vars_finite(self) -> bool:
+        """Determine where ``NaN`` of ``Inf`` encountered in solve.
+
+        Return ``False`` if a ``NaN`` or ``Inf`` value is encountered in
+        a solver working variable.
+        """
+        return (
+            snp.all(snp.isfinite(self.x))
+            and snp.all(snp.isfinite(self.z))
+            and snp.all(snp.isfinite(self.u))
+        )
+
+    def z_init(
+        self, x0: Union[Array, BlockArray]
+    ) -> Tuple[Union[Array, BlockArray], Union[Array, BlockArray]]:
+        r"""Initialize auxiliary variable :math:`\mb{z}`.
+
+        Initialized to
+
+        .. math::
+            \mb{z} = C \mb{x}^{(0)} \;.
+
+        :code:`z` and :code:`z_old` are initialized to the same value.
+
+        Args:
+            x0: Starting point for :math:`\mb{x}`.
+        """
+        z = self.C(x0)
+        z_old = z
+        return z, z_old
