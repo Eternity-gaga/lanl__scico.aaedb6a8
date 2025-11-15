@@ -65,6 +65,36 @@ def _wrap_add_sub_matrix(func, op):
 class MatrixOperator(LinearOperator):
     """Linear operator implementing matrix multiplication."""
 
+    @property
+    def H(self):
+        """Hermitian (conjugate) transpose of this :class:`.MatrixOperator`.
+
+        Return a :class:`.MatrixOperator` corresponding to the Hermitian
+        (conjugate) transpose of this matrix.
+        """
+        return MatrixOperator(self.A.conj().T)
+
+    # Could write another wrapper for mul, truediv, and rtuediv, but there is
+    # no operator.__rtruediv__;  have to write that case out manually anyway.
+    def __mul__(self, other):
+        if np.isscalar(other):
+            return MatrixOperator(other * self.A)
+
+        if isinstance(other, MatrixOperator):
+            if self.shape == other.shape:
+                return MatrixOperator(self.A * other.A)
+
+            raise ValueError(f"Shapes {self.shape} and {other.shape} do not match.")
+
+        if isinstance(other, (jnp.ndarray, np.ndarray)):
+            if self.matrix_shape == other.shape:
+                return MatrixOperator(self.A * other)
+
+            raise ValueError(f"Shapes {self.matrix_shape} and {other.shape} do not match.")
+
+        # includes generic LinearOperator
+        raise TypeError(f"Operation __mul__ not defined between {type(self)} and {type(other)}.")
+
     def __init__(self, A: ArrayLike, input_cols: int = 0):
         """
         Args:
@@ -101,6 +131,87 @@ class MatrixOperator(LinearOperator):
             input_shape=input_shape, output_shape=output_shape, input_dtype=self.A.dtype
         )
 
+    def __getitem__(self, key):
+        return self.A[key]
+
+    @partial(_wrap_add_sub_matrix, op=operator.sub)
+    def __sub__(self, other):
+        pass
+
+    def __neg__(self):
+        return MatrixOperator(-self.A)
+
+    def norm(self, ord=None, axis=None, keepdims=False):  # pylint: disable=W0622
+        """Compute the norm of the dense matrix `self.A`.
+
+        Call :func:`scico.numpy.linalg.norm` on the dense matrix `self.A`.
+        """
+        return snp.linalg.norm(self.A, ord=ord, axis=axis, keepdims=keepdims)
+
+    def __rsub__(self, other):
+        return -self + other
+
+    def _eval(self, other):
+        return self.A @ other
+
+    def gram(self, other):
+        return self.A.conj().T @ self.A @ other
+
+    def __rtruediv__(self, other):
+        if np.isscalar(other):
+            return MatrixOperator(other / self.A)
+
+        if isinstance(other, (jnp.ndarray, np.ndarray)):
+            if self.matrix_shape == other.shape:
+                return MatrixOperator(other / self.A)
+
+            raise ValueError(f"Shapes {other.shape} and {self.matrix_shape} do not match.")
+
+        raise TypeError(
+            f"Operation __truediv__ not defined between {type(other)} and {type(self)}."
+        )
+
+    @partial(_wrap_add_sub_matrix, op=operator.add)
+    def __add__(self, other):
+        pass
+
+    def to_array(self):
+        """Return a :class:`numpy.ndarray` containing `self.A`."""
+        return np.array(self.A)
+
+    @property
+    def gram_op(self):
+        """Gram operator of this :class:`.MatrixOperator`.
+
+        Return a new :class:`.LinearOperator` `G` such that
+        `G(x) = A.adj(A(x)))`."""
+        return MatrixOperator(A=self.A.conj().T @ self.A)
+
+    @property
+    def T(self):
+        """Transpose of this :class:`.MatrixOperator`.
+
+        Return a :class:`.MatrixOperator` corresponding to the transpose
+        of this matrix.
+        """
+        return MatrixOperator(self.A.T)
+
+    def conj(self):
+        """Complex conjugate of this :class:`.MatrixOperator`.
+
+        Return a :class:`.MatrixOperator` with complex conjugated
+        elements.
+        """
+        return MatrixOperator(A=self.A.conj())
+
+    def __rmul__(self, other):
+        # multiplication is commutative
+        return self * other
+
+    def __radd__(self, other):
+        # Addition is commutative
+        return self + other
+
     def __call__(self, other):
         if isinstance(other, LinearOperator):
             if self.input_shape == other.output_shape:
@@ -125,55 +236,6 @@ class MatrixOperator(LinearOperator):
 
         return self._eval(other)
 
-    def _eval(self, other):
-        return self.A @ other
-
-    def gram(self, other):
-        return self.A.conj().T @ self.A @ other
-
-    @partial(_wrap_add_sub_matrix, op=operator.add)
-    def __add__(self, other):
-        pass
-
-    @partial(_wrap_add_sub_matrix, op=operator.sub)
-    def __sub__(self, other):
-        pass
-
-    def __radd__(self, other):
-        # Addition is commutative
-        return self + other
-
-    def __rsub__(self, other):
-        return -self + other
-
-    def __neg__(self):
-        return MatrixOperator(-self.A)
-
-    # Could write another wrapper for mul, truediv, and rtuediv, but there is
-    # no operator.__rtruediv__;  have to write that case out manually anyway.
-    def __mul__(self, other):
-        if np.isscalar(other):
-            return MatrixOperator(other * self.A)
-
-        if isinstance(other, MatrixOperator):
-            if self.shape == other.shape:
-                return MatrixOperator(self.A * other.A)
-
-            raise ValueError(f"Shapes {self.shape} and {other.shape} do not match.")
-
-        if isinstance(other, (jnp.ndarray, np.ndarray)):
-            if self.matrix_shape == other.shape:
-                return MatrixOperator(self.A * other)
-
-            raise ValueError(f"Shapes {self.matrix_shape} and {other.shape} do not match.")
-
-        # includes generic LinearOperator
-        raise TypeError(f"Operation __mul__ not defined between {type(self)} and {type(other)}.")
-
-    def __rmul__(self, other):
-        # multiplication is commutative
-        return self * other
-
     def __truediv__(self, other):
         if np.isscalar(other):
             return MatrixOperator(self.A / other)
@@ -193,67 +255,5 @@ class MatrixOperator(LinearOperator):
             f"Operation __truediv__ not defined between {type(self)} and {type(other)}."
         )
 
-    def __rtruediv__(self, other):
-        if np.isscalar(other):
-            return MatrixOperator(other / self.A)
-
-        if isinstance(other, (jnp.ndarray, np.ndarray)):
-            if self.matrix_shape == other.shape:
-                return MatrixOperator(other / self.A)
-
-            raise ValueError(f"Shapes {other.shape} and {self.matrix_shape} do not match.")
-
-        raise TypeError(
-            f"Operation __truediv__ not defined between {type(other)} and {type(self)}."
-        )
-
-    def __getitem__(self, key):
-        return self.A[key]
-
-    @property
-    def T(self):
-        """Transpose of this :class:`.MatrixOperator`.
-
-        Return a :class:`.MatrixOperator` corresponding to the transpose
-        of this matrix.
-        """
-        return MatrixOperator(self.A.T)
-
-    @property
-    def H(self):
-        """Hermitian (conjugate) transpose of this :class:`.MatrixOperator`.
-
-        Return a :class:`.MatrixOperator` corresponding to the Hermitian
-        (conjugate) transpose of this matrix.
-        """
-        return MatrixOperator(self.A.conj().T)
-
-    def conj(self):
-        """Complex conjugate of this :class:`.MatrixOperator`.
-
-        Return a :class:`.MatrixOperator` with complex conjugated
-        elements.
-        """
-        return MatrixOperator(A=self.A.conj())
-
     def adj(self, y):
         return self.A.conj().T @ y
-
-    def to_array(self):
-        """Return a :class:`numpy.ndarray` containing `self.A`."""
-        return np.array(self.A)
-
-    @property
-    def gram_op(self):
-        """Gram operator of this :class:`.MatrixOperator`.
-
-        Return a new :class:`.LinearOperator` `G` such that
-        `G(x) = A.adj(A(x)))`."""
-        return MatrixOperator(A=self.A.conj().T @ self.A)
-
-    def norm(self, ord=None, axis=None, keepdims=False):  # pylint: disable=W0622
-        """Compute the norm of the dense matrix `self.A`.
-
-        Call :func:`scico.numpy.linalg.norm` on the dense matrix `self.A`.
-        """
-        return snp.linalg.norm(self.A, ord=ord, axis=axis, keepdims=keepdims)
