@@ -314,14 +314,6 @@ class Timer:
             labels = [
                 labels,
             ]
-        # Iterate over specified label(s)
-        for lbl in labels:
-            if lbl not in self.t0:
-                raise KeyError(f"Unrecognized timer key {lbl}.")
-            # Set start time to None to indicate timer is not running
-            self.t0[lbl] = None
-            # Set time accumulator to zero
-            self.td[lbl] = 0.0
 
     def elapsed(self, label: Optional[str] = None, total: bool = True) -> float:
         """Get elapsed time since timer start.
