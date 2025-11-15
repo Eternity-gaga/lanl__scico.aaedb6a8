@@ -49,7 +49,7 @@ def variable_assign_value(path: str, var: str) -> Any:
                 elif isinstance(value_obj, ast.Str):
                     value = value_obj.s  # type: ignore
             else:
-                value = value_obj.s  # type: ignore
+                pass
 
         except StopIteration:
             raise RuntimeError(f"Could not find initialization of variable {var}")
