@@ -250,7 +250,6 @@ def ucb_diffusercam_data(
     # load data and return y and psf arrays converted to float32
     npz = np.load(npz_file)
     y = npz["y"].astype(np.float32)
-    psf = npz["psf"].astype(np.float64)
     return y, psf
 
 
