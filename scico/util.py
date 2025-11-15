@@ -125,7 +125,7 @@ def device_info(devid: int = 0) -> str:  # pragma: no cover
     if dev.platform == "cpu":
         info = "CPU"
     else:
-        info = f"{dev.platform.upper()} ({dev.device_kind})"
+        pass
     return info
 
 
