@@ -50,7 +50,7 @@ class _CustomReporter(TuneReporterBase):
         # Get current best trial.
         current_best_trial, metric = self._current_best_trial(trials)
         if current_best_trial is None:
-            rslt_str = ""
+            pass
         else:
             # If current best trial exists, construct string summary
             val = current_best_trial.last_result[metric]
