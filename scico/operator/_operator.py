@@ -225,7 +225,7 @@ output_dtype : {self.output_dtype}
                 return Operator(
                     input_shape=self.input_shape,
                     output_shape=self.output_shape,
-                    eval_fn=lambda x: self(x) + other(x),
+                    eval_fn=lambda x: self(x) - other(x),
                     input_dtype=self.input_dtype,
                     output_dtype=result_type(self.output_dtype, other.output_dtype),
                 )
