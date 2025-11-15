@@ -118,8 +118,6 @@ def get_epfl_deconv_data(channel: int, path: str, verbose: bool = False):  # pra
     psf = volume_read(os.path.join(temp_dir.name, zip_file[:-4]))
 
     npz_file = os.path.join(path, f"epfl_big_deconv_{channel}.npz")
-    if verbose:
-        print(f"Saving as {npz_file}")
     np.savez(npz_file, y=y, psf=psf)
 
 
