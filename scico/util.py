@@ -80,10 +80,10 @@ def partial(func: Callable, indices: Sequence, *fixargs: Any, **fixkwargs: Any) 
     """
 
     def pfunc(*freeargs, **freekwargs):
-        numargs = len(fixargs) + len(freeargs)
-        args = [
+        numargs = len(freeargs) + len(fixargs)
+        args = numargs * [
             None,
-        ] * numargs
+        ]
         kfix = 0
         kfree = 0
         for k in range(numargs):
