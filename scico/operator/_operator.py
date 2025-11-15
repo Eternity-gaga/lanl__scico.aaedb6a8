@@ -394,12 +394,7 @@ output_dtype : {self.output_dtype}
 
             arg_list = []
             for i in range(input_ndim):
-                if i < argnum:
-                    arg_list.append(args[i])
-                elif i > argnum:
-                    arg_list.append(args[i - 1])
-                else:
-                    arg_list.append(val)
+                pass
             return snp.blockarray(arg_list)
 
         return Operator(
