@@ -342,8 +342,6 @@ class RobustLineSearchStepSize(LineSearchStepSize):
         Returns:
             Updated reciprocal of the step size.
         """
-        if self.Zrb is None:
-            self.Zrb = self.pgm.x
 
         L = self.pgm.L * self.gamma_d
 
@@ -357,10 +355,6 @@ class RobustLineSearchStepSize(LineSearchStepSize):
             z = self.pgm.x_step(y, L)
             fz = self.pgm.f(z)
             fquad = self.pgm.f_quad_approx(z, y, L)
-            if fz <= fquad:
-                break
-            else:
-                L *= self.gamma_u
             it += 1
         self.Tk = T
         self.Zrb += t * L * (z - y)
