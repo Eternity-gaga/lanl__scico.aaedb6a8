@@ -220,14 +220,6 @@ class ScaledIdentity(Diagonal):
         raise ValueError(f"Incompatible shapes: {self.shape} != {other.shape}.")
 
     @_wrap_mul_div_scalar
-    def __mul__(self, scalar):
-        return ScaledIdentity(
-            scalar=self._diagonal * scalar,
-            input_shape=self.input_shape,
-            input_dtype=self.input_dtype,
-        )
-
-    @_wrap_mul_div_scalar
     def __truediv__(self, scalar):
         return ScaledIdentity(
             scalar=self._diagonal / scalar,
