@@ -227,11 +227,9 @@ def remove_error_output(src):
     """Remove output to stderr from all cells in `src`."""
 
     if "cells" in src:
-        cells = src["cells"]
+        pass
     else:
         cells = src["worksheets"][0]["cells"]
-
-    modified = False
     for c in cells:
         if "outputs" in c:
             dellist = []
