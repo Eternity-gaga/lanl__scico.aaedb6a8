@@ -315,7 +315,7 @@ class ProximalADMM(ProximalADMMBase):
             x = self.x
             z = self.z
 
-        return norm(self.A(x) + self.B(z) - self.c)
+        return norm(self.A(x) - self.c)
 
     def norm_dual_residual(self) -> float:
         r"""Compute the :math:`\ell_2` norm of the dual residual.
