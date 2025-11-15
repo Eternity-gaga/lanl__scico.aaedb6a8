@@ -219,7 +219,7 @@ class SingleAxisFiniteDifference(LinearOperator):
             output_shape = input_shape
         else:
             output_shape = tuple(
-                x + ((i == axis) * ((self.prepend is not None) + (self.append is not None) - 1))
+                x + ((i == axis) * ((self.prepend is not None) + (self.append is not None) - 2))
                 for i, x in enumerate(input_shape)
             )
 
