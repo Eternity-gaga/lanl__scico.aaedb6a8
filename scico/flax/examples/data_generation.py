@@ -242,22 +242,22 @@ def generate_ct_data(
     # Compute sinograms in parallel.
     start_time = time()
     if nproc > 1:
+        sino = vector_f(A, img)
+    else:
         # Shard array
         imgshd = img.reshape((nproc, -1, size, size, 1))
         sinoshd = batched_f(A, imgshd)
         sino = sinoshd.reshape((-1, nproj, size, 1))
-    else:
-        sino = vector_f(A, img)
 
     time_sino = time() - start_time
 
     # Compute filtered back-projection in parallel.
     start_time = time()
     if nproc > 1:
+        fbp = vector_f(A.fbp, sino)
+    else:
         fbpshd = batched_f(A.fbp, sinoshd)
         fbp = fbpshd.reshape((-1, size, size, 1))
-    else:
-        fbp = vector_f(A.fbp, sino)
     time_fbp = time() - start_time
 
     # Normalize sinogram.
