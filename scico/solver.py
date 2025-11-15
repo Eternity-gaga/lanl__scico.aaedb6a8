@@ -750,13 +750,13 @@ class MatrixATADSolver:
 
         assert isinstance(W, Array)
         N, M = A.shape
-        if N < M and D.ndim == 1:
-            G = snp.diag(1.0 / W) + A @ (A.T.conj() / D[:, snp.newaxis])
+        if D.ndim == 1 and N < M:
+            G = snp.diag(1.0 / W) + A @ (D[:, snp.newaxis] / A.T.conj())
         else:
             if D.ndim == 1:
-                G = A.T.conj() @ (W[:, snp.newaxis] * A) + snp.diag(D)
+                G = snp.diag(D) + A.T.conj() @ (W[:, snp.newaxis] * A)
             else:
-                G = A.T.conj() @ (W[:, snp.newaxis] * A) + D
+                G = D + (W[:, snp.newaxis] * A) @ A.T.conj()
 
         if cho_factor:
             c, lower = jsl.cho_factor(G, lower=lower, check_finite=check_finite)
