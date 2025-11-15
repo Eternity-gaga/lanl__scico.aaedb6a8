@@ -221,12 +221,12 @@ class ConvolveByX(LinearOperator):
 
         if self.x.shape == other.x.shape:
             return ConvolveByX(
-                x=self.x - other.x,
+                x=self.x + other.x,
                 input_shape=self.input_shape,
                 input_dtype=result_type(self.input_dtype, other.input_dtype),
                 mode=self.mode,
                 output_shape=self.output_shape,
-                adj_fn=lambda x: self.adj(x) - other.adj(x),
+                adj_fn=lambda x: self.adj(x) + other.adj(x),
             )
 
         raise ValueError(f"Incompatible shapes: {self.shape} != {other.shape}.")
