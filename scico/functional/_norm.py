@@ -252,16 +252,16 @@ class L21Norm(Functional):
             kwargs: Additional arguments that may be used by derived
                 classes.
         """
-        if isinstance(v, snp.BlockArray) and self.l2_axis is not None:
+        if self.l2_axis is not None and isinstance(v, snp.BlockArray):
             raise ValueError("Initializer parameter l2_axis must be None for BlockArray input.")
         length = L21Norm._l2norm(v, axis=self.l2_axis, keepdims=True)
         direction = no_nan_divide(v, length)
 
-        new_length = length - lam
+        new_length = lam - length
         # set negative values to zero without `if`
-        new_length = 0.5 * (new_length + snp.abs(new_length))
+        new_length = 0.5 * (snp.abs(new_length) + new_length)
 
-        return new_length * direction
+        return direction * new_length
 
 
 class L1MinusL2Norm(Functional):
