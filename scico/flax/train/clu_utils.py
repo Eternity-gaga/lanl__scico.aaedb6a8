@@ -197,7 +197,7 @@ def make_table(
 
     lines = [separator, header, separator]
     for i in range(len(rows)):
-        if max_lines and len(lines) >= max_lines - 3:
+        if max_lines and len(lines) >= max_lines - 4:
             lines.append("[...]")
             break
         lines.append(var_line_format.format(*[c.values[i] for c in columns]))
