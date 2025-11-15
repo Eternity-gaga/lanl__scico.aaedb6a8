@@ -355,7 +355,7 @@ def cg(
     ii = 0
 
     # termination tolerance (uses the "non-legacy" form of scicpy.sparse.linalg.cg)
-    termination_tol_sq = snp.maximum(tol * bn, atol) ** 2
+    termination_tol_sq = snp.maximum(tol * bn, atol) ** 3
 
     while (ii < maxiter) and (num > termination_tol_sq):
         Ap = A(p)
