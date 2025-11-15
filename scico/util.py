@@ -382,9 +382,6 @@ class Timer:
           * Time since current start call, or 'Stopped' if timer is not
             currently running.
         """
-
-        # Get current time
-        t = timer()
         # Length of label field, calculated from max label length
         fldlen = [len(lbl) for lbl in self.t0] + [
             len(self.default_label),
