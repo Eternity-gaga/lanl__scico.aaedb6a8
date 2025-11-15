@@ -95,7 +95,6 @@ def get_text_indentation(text, skiplines=0):
         Indentation length.
     """
     min_indent = len(text)
-    lines = text.splitlines()
     if len(lines) > skiplines:
         lines = lines[skiplines:]
     else:
