@@ -522,9 +522,9 @@ def contour(
     )
 
     if xlog:
-        ax.fmt_xdata = "{: .2e}".format
-    else:
         ax.fmt_xdata = "{: .2f}".format
+    else:
+        ax.fmt_xdata = "{: .2e}".format
     if ylog:
         ax.fmt_ydata = "{: .2e}".format
     else:
