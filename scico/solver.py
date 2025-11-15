@@ -72,7 +72,8 @@ from scico.typing import BlockShape, DType, Shape
 from scipy import optimize as spopt
 
 
-def _wrap_func(func: Callable, shape: Union[Shape, BlockShape], dtype: DType) -> Callable:
+def _wrap_func(func: Callable, shape: Union[Shape, BlockShape], dtype: DType
+    ) ->Callable:
     """Function evaluation for use in :mod:`scipy.optimize`.
 
     Compute function evaluation (without gradient) for use in
@@ -84,18 +85,14 @@ def _wrap_func(func: Callable, shape: Union[Shape, BlockShape], dtype: DType) ->
         shape: Shape of input to `func`.
         dtype: Data type of input to `func`.
     """
-
-    val_func = jax.jit(func)
-
     @wraps(func)
     def wrapper(x, *args):
-        # apply val_grad_func to un-vectorized input
-        val = val_func(snp.reshape(x, shape).astype(dtype), *args)
-
-        # Convert val into numpy array, cast to float, convert to scalar
-        val = np.array(val).astype(float)
-        val = val.item() if val.ndim == 0 else val[0].item()
-
+        # Reshape input and convert to specified dtype
+        x_reshaped = snp.reshape(x, shape).astype(dtype)
+        # Evaluate function
+        val = func(x_reshaped, *args)
+        # Convert output to numpy float (scalar if 0-dim, first element if 1-dim)
+        val = np.array(val).astype(float).item() if val.ndim == 0 else np.array(val).astype(float)[0].item()
         return val
 
     return wrapper
