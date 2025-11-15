@@ -14,7 +14,7 @@ from scico.numpy import Array, BlockArray, isinf
 from ._functional import Functional
 
 
-class ProximalAverage(Functional):
+class ProximalAverage():
     """Weighted average of functionals.
 
     A functional that is composed of a weighted average of functionals.
