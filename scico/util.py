@@ -193,136 +193,6 @@ class Timer:
     :func:`timeit.default_timer`.
     """
 
-    def __init__(
-        self,
-        labels: Optional[Union[str, List[str]]] = None,
-        default_label: str = "main",
-        all_label: str = "all",
-    ):
-        """
-        Args:
-            labels: Label(s) of the timer(s) to be initialised to zero.
-            default_label: Default timer label to be used when methods
-                are called without specifying a label.
-            all_label: Label string that will be used to denote all
-                timer labels.
-        """
-
-        # Initialise current and accumulated time dictionaries
-        self.t0: Dict[str, Optional[float]] = {}
-        self.td: Dict[str, float] = {}
-        # Record default label and string indicating all labels
-        self.default_label = default_label
-        self.all_label = all_label
-        # Initialise dictionary entries for labels to be created
-        # immediately
-        if labels is not None:
-            if not isinstance(labels, (list, tuple)):
-                labels = [
-                    labels,
-                ]
-            for lbl in labels:
-                self.td[lbl] = 0.0
-                self.t0[lbl] = None
-
-    def start(self, labels: Optional[Union[str, List[str]]] = None):
-        """Start specified timer(s).
-
-        Args:
-            labels: Label(s) of the timer(s) to be started. If it is
-               ``None``, start the default timer with label specified by
-               the `default_label` parameter of :meth:`__init__`.
-        """
-
-        # Default label is self.default_label
-        if labels is None:
-            labels = self.default_label
-        # If label is not a list or tuple, create a singleton list
-        # containing it
-        if not isinstance(labels, (list, tuple)):
-            labels = [
-                labels,
-            ]
-        # Iterate over specified label(s)
-        t = timer()
-        for lbl in labels:
-            # On first call to start for a label, set its accumulator to zero
-            if lbl not in self.td:
-                self.td[lbl] = 0.0
-                self.t0[lbl] = None
-            # Record the time at which start was called for this lbl if
-            # it isn't already running
-            if self.t0[lbl] is None:
-                self.t0[lbl] = t
-
-    def stop(self, labels: Optional[Union[str, List[str]]] = None):
-        """Stop specified timer(s).
-
-        Args:
-            labels: Label(s) of the timer(s) to be stopped. If it is
-               ``None``, stop the default timer with label specified by
-               the `default_label` parameter of :meth:`__init__`. If it
-               is equal to the string specified by the `all_label`
-               parameter of :meth:`__init__`, stop all timers.
-        """
-
-        # Get current time
-        t = timer()
-        # Default label is self.default_label
-        if labels is None:
-            labels = self.default_label
-        # All timers are affected if label is equal to self.all_label,
-        # otherwise only the timer(s) specified by label
-        if labels == self.all_label:
-            labels = list(self.t0.keys())
-        elif not isinstance(labels, (list, tuple)):
-            labels = [
-                labels,
-            ]
-        # Iterate over specified label(s)
-        for lbl in labels:
-            if lbl not in self.t0:
-                raise KeyError(f"Unrecognized timer key {lbl}.")
-            # If self.t0[lbl] is None, the corresponding timer is
-            # already stopped, so no action is required
-            if self.t0[lbl] is not None:
-                # Increment time accumulator from the elapsed time
-                # since most recent start call
-                self.td[lbl] += t - self.t0[lbl]  # type: ignore
-                # Set start time to None to indicate timer is not running
-                self.t0[lbl] = None
-
-    def reset(self, labels: Optional[Union[str, List[str]]] = None):
-        """Reset specified timer(s).
-
-        Args:
-            labels: Label(s) of the timer(s) to be stopped. If it is
-                ``None``, stop the default timer with label specified by
-                the `default_label` parameter of :meth:`__init__`. If it
-                is equal to the string specified by the `all_label`
-                parameter of :meth:`__init__`, stop all timers.
-        """
-
-        # Default label is self.default_label
-        if labels is None:
-            labels = self.default_label
-        # All timers are affected if label is equal to self.all_label,
-        # otherwise only the timer(s) specified by label
-        if labels == self.all_label:
-            labels = list(self.t0.keys())
-        elif not isinstance(labels, (list, tuple)):
-            labels = [
-                labels,
-            ]
-        # Iterate over specified label(s)
-        for lbl in labels:
-            if lbl not in self.t0:
-                raise KeyError(f"Unrecognized timer key {lbl}.")
-            # Set start time to None to indicate timer is not running
-            self.t0[lbl] = None
-            # Set time accumulator to zero
-            self.td[lbl] = 0.0
-
     def elapsed(self, label: Optional[str] = None, total: bool = True) -> float:
         """Get elapsed time since timer start.
 
@@ -363,14 +233,35 @@ class Timer:
 
         return te
 
-    def labels(self) -> List[str]:
-        """Get a list of timer labels.
+    def start(self, labels: Optional[Union[str, List[str]]] = None):
+        """Start specified timer(s).
 
-        Returns:
-          List of timer labels.
+        Args:
+            labels: Label(s) of the timer(s) to be started. If it is
+               ``None``, start the default timer with label specified by
+               the `default_label` parameter of :meth:`__init__`.
         """
 
-        return list(self.t0.keys())
+        # Default label is self.default_label
+        if labels is None:
+            labels = self.default_label
+        # If label is not a list or tuple, create a singleton list
+        # containing it
+        if not isinstance(labels, (list, tuple)):
+            labels = [
+                labels,
+            ]
+        # Iterate over specified label(s)
+        t = timer()
+        for lbl in labels:
+            # On first call to start for a label, set its accumulator to zero
+            if lbl not in self.td:
+                self.td[lbl] = 0.0
+                self.t0[lbl] = None
+            # Record the time at which start was called for this lbl if
+            # it isn't already running
+            if self.t0[lbl] is None:
+                self.t0[lbl] = t
 
     def __str__(self) -> str:
         """Return string representation of object.
@@ -403,6 +294,115 @@ class Timer:
             s += f"{lbl:{lfldln}s}  {td:.2e} s  {ts}\n"
 
         return s
+
+    def __init__(
+        self,
+        labels: Optional[Union[str, List[str]]] = None,
+        default_label: str = "main",
+        all_label: str = "all",
+    ):
+        """
+        Args:
+            labels: Label(s) of the timer(s) to be initialised to zero.
+            default_label: Default timer label to be used when methods
+                are called without specifying a label.
+            all_label: Label string that will be used to denote all
+                timer labels.
+        """
+
+        # Initialise current and accumulated time dictionaries
+        self.t0: Dict[str, Optional[float]] = {}
+        self.td: Dict[str, float] = {}
+        # Record default label and string indicating all labels
+        self.default_label = default_label
+        self.all_label = all_label
+        # Initialise dictionary entries for labels to be created
+        # immediately
+        if labels is not None:
+            if not isinstance(labels, (list, tuple)):
+                labels = [
+                    labels,
+                ]
+            for lbl in labels:
+                self.td[lbl] = 0.0
+                self.t0[lbl] = None
+
+    def reset(self, labels: Optional[Union[str, List[str]]] = None):
+        """Reset specified timer(s).
+
+        Args:
+            labels: Label(s) of the timer(s) to be stopped. If it is
+                ``None``, stop the default timer with label specified by
+                the `default_label` parameter of :meth:`__init__`. If it
+                is equal to the string specified by the `all_label`
+                parameter of :meth:`__init__`, stop all timers.
+        """
+
+        # Default label is self.default_label
+        if labels is None:
+            labels = self.default_label
+        # All timers are affected if label is equal to self.all_label,
+        # otherwise only the timer(s) specified by label
+        if labels == self.all_label:
+            labels = list(self.t0.keys())
+        elif not isinstance(labels, (list, tuple)):
+            labels = [
+                labels,
+            ]
+        # Iterate over specified label(s)
+        for lbl in labels:
+            if lbl not in self.t0:
+                raise KeyError(f"Unrecognized timer key {lbl}.")
+            # Set start time to None to indicate timer is not running
+            self.t0[lbl] = None
+            # Set time accumulator to zero
+            self.td[lbl] = 0.0
+
+    def stop(self, labels: Optional[Union[str, List[str]]] = None):
+        """Stop specified timer(s).
+
+        Args:
+            labels: Label(s) of the timer(s) to be stopped. If it is
+               ``None``, stop the default timer with label specified by
+               the `default_label` parameter of :meth:`__init__`. If it
+               is equal to the string specified by the `all_label`
+               parameter of :meth:`__init__`, stop all timers.
+        """
+
+        # Get current time
+        t = timer()
+        # Default label is self.default_label
+        if labels is None:
+            labels = self.default_label
+        # All timers are affected if label is equal to self.all_label,
+        # otherwise only the timer(s) specified by label
+        if labels == self.all_label:
+            labels = list(self.t0.keys())
+        elif not isinstance(labels, (list, tuple)):
+            labels = [
+                labels,
+            ]
+        # Iterate over specified label(s)
+        for lbl in labels:
+            if lbl not in self.t0:
+                raise KeyError(f"Unrecognized timer key {lbl}.")
+            # If self.t0[lbl] is None, the corresponding timer is
+            # already stopped, so no action is required
+            if self.t0[lbl] is not None:
+                # Increment time accumulator from the elapsed time
+                # since most recent start call
+                self.td[lbl] += t - self.t0[lbl]  # type: ignore
+                # Set start time to None to indicate timer is not running
+                self.t0[lbl] = None
+
+    def labels(self) -> List[str]:
+        """Get a list of timer labels.
+
+        Returns:
+          List of timer labels.
+        """
+
+        return list(self.t0.keys())
 
 
 class ContextTimer:
