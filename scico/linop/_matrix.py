@@ -33,25 +33,11 @@ def _wrap_add_sub_matrix(func, op):
         if np.isscalar(b):
             return MatrixOperator(op(a.A, b))
 
-        if isinstance(b, MatrixOperator):
-            if a.shape == b.shape:
-                return MatrixOperator(op(a.A, b.A))
-
-            raise ValueError(f"MatrixOperator shapes {a.shape} and {b.shape} do not match.")
-
         if isinstance(b, (jnp.ndarray, np.ndarray)):
             if a.matrix_shape == b.shape:
                 return MatrixOperator(op(a.A, b))
 
             raise ValueError(f"Shapes {a.matrix_shape} and {b.shape} do not match.")
-
-        if isinstance(b, Operator):
-            if a.shape != b.shape:
-                raise ValueError(f"Shapes {a.shape} and {b.shape} do not match.")
-
-        if isinstance(b, LinearOperator):
-            uwfunc = getattr(LinearOperator, func.__name__)._unwrapped
-            return uwfunc(a, b)
 
         if isinstance(b, Operator):
             uwfunc = getattr(Operator, func.__name__)
