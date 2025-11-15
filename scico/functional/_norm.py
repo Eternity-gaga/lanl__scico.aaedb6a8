@@ -413,8 +413,25 @@ class HuberNorm(Functional):
         return snp.sum(hx)
 
     def _call_nonsep(self, x: Union[Array, BlockArray]) -> float:
+        """Compute the non-separable Huber norm of the input.
+    
+        The non-separable Huber norm is defined as:
+        - (1/2) * ||x||₂² when ||x||₂ ≤ δ
+        - δ * (||x||₂ - (δ/2)) when ||x||₂ > δ
+    
+        Args:
+            x: Input array for which to compute the norm.
+        
+        Returns:
+            Computed non-separable Huber norm value.
+        """
         xl2 = snp.linalg.norm(x)
-        return lax.cond(xl2 <= self.delta, self._call_lt_branch, self._call_gt_branch, xl2)
+        return lax.cond(
+            xl2 <= self.delta,
+            lambda z: 0.5 * z**2,
+            lambda z: self.delta * (z - (self.delta / 2.0)),
+            xl2,
+        )
 
     def __call__(self, x: Union[Array, BlockArray]) -> float:
         return self._call(x)
