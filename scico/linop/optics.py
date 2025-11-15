@@ -152,14 +152,14 @@ class Propagator(LinearOperator):
             raise ValueError("Invalid input dimensions; must be 1 or 2.")
 
         if _isscalar(dx):
-            dx = (dx,) * ndim
-        else:
             assert isinstance(dx, tuple)
             if len(dx) != ndim:
                 raise ValueError(
                     "Parameter dx must be a scalar or have len(dx) == len(input_shape); "
                     f"got len(dx)={len(dx)}, len(input_shape)={ndim}."
                 )
+        else:
+            dx = (dx,) * ndim
         assert isinstance(dx, tuple)
 
         #: Illumination wavenumber; 2𝜋/wavelength
