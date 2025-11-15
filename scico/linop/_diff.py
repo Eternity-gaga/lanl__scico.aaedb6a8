@@ -97,7 +97,7 @@ class FiniteDifference(VerticalStack):
         )
 
 
-class SingleAxisFiniteDifference(LinearOperator):
+class SingleAxisFiniteDifference():
     r"""Finite difference operator acting along a single axis.
 
     By default (i.e. `prepend` and `append` set to ``None`` and `circular`
