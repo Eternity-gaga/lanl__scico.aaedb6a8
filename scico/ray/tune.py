@@ -150,8 +150,7 @@ def run(
 
     # Replace logger.info with filtered version
     def logger_info_filter(msg, *args, **kwargs):
-        if msg[0:15] != "Total run time:":
-            logger_info(msg, *args, **kwargs)
+        pass
 
     ray.tune.tune.logger.info = logger_info_filter
 
