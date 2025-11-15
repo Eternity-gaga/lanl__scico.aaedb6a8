@@ -91,10 +91,8 @@ def only_apply(
 
     if variables is None:
         if checkpointing:  # pragma: no cover
-            ishape = test_ds["image"].shape[1:3]
             lr_ = create_cnst_lr_schedule(config)
             empty_state = create_basic_train_state(key, config, model, ishape, lr_)
-            state = checkpoint_restore(empty_state, workdir)
             if hasattr(state, "batch_stats"):
                 variables = {
                     "params": state.params,
@@ -111,24 +109,9 @@ def only_apply(
     # For distributed testing
     local_batch_size = config["batch_size"] // jax.process_count()
     size_device_prefetch = 2  # Set for GPU
-    # Set data iterator
-    eval_dt_iter = create_input_iter(
-        key,  # eval: no permutation
-        test_ds,
-        local_batch_size,
-        size_device_prefetch,
-        model.dtype,
-        train=False,
-    )
-    p_apply_step = jax.pmap(apply_fn, axis_name="batch", static_broadcasted_argnums=0)
-
-    # Evaluate model with provided variables
-    variables = jax_utils.replicate(variables)
-    num_examples = test_ds["image"].shape[0]
     steps_ = num_examples // config["batch_size"]
     output_lst = []
     for _ in range(steps_):
-        eval_batch = next(eval_dt_iter)
         output_batch = p_apply_step(model, variables, eval_batch)
         output_lst.append(output_batch.reshape((-1,) + output_batch.shape[-3:]))
 
@@ -142,4 +125,4 @@ def only_apply(
     # Remove leading dimension
     output = output.reshape((-1,) + output.shape[-3:])
 
-    return output, variables  # type: ignore
+    return output, variables
