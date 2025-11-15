@@ -363,7 +363,7 @@ def complex_dtype(dtype: DType) -> DType:
     return (snp.zeros(1, dtype) + 1j).dtype
 
 
-def is_scalar_equiv(s: Any) -> bool:
+def is_scalar_equiv(s: Any) ->bool:
     """Determine whether an object is a scalar or is scalar-equivalent.
 
     Determine whether an object is a scalar or a singleton array.
@@ -375,4 +375,8 @@ def is_scalar_equiv(s: Any) -> bool:
         ``True`` if the object is a scalar or a singleton array,
         otherwise ``False``.
     """
-    return snp.isscalar(s) or (isinstance(s, jax.Array) and s.ndim == 0)
+    if np.isscalar(s):
+        return True
+    if isinstance(s, (np.ndarray, jax.Array)):
+        return s.shape == () or s.shape == (1,)
+    return False
