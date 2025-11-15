@@ -143,7 +143,7 @@ class BasicFlaxTrainer:
         """
         # Set required defaults if not present
         if "batch_size" not in config:
-            batch_size = 2 * jax.device_count()
+            pass
         else:
             batch_size = config["batch_size"]
         if "num_epochs" not in config:
