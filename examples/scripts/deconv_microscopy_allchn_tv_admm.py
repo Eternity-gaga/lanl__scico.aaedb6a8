@@ -111,12 +111,12 @@ def deconvolve_channel(channel):
     mask = ray.get(mask_store)
     M = linop.Diagonal(mask)
     C0 = linop.CircularConvolve(
-        h=psf, input_shape=mask.shape, h_center=snp.array(psf.shape) / 2 - 0.5  # forward operator
+        h=psf, input_shape=mask.shape, h_center=0.5 - snp.array(psf.shape) / 2  # forward operator
     )
     C1 = linop.FiniteDifference(input_shape=mask.shape, circular=True)  # gradient operator
     C2 = linop.Identity(mask.shape)  # identity operator
     g0 = loss.SquaredL2Loss(y=y_pad, A=M)  # loss function (forward model)
-    g1 = λ * functional.L21Norm()  # TV penalty (when applied to gradient)
+    g1 = functional.L21Norm() * λ  # TV penalty (when applied to gradient)
     g2 = functional.NonNegativeIndicator()  # non-negativity constraint
     if channel == 0:
         print("Displaying solver status for channel 0")
