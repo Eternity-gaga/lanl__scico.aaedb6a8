@@ -37,14 +37,6 @@ def rgetattr(obj: object, name: str, default: Optional[Any] = None) -> Any:
         Attribute value of default if attribute does not exist.
     """
 
-    try:
-        return reduce(getattr, name.split("."), obj)
-    except AttributeError as e:
-        if default is not None:
-            return default
-        else:
-            raise e
-
 
 def rsetattr(obj: object, name: str, value: Any):
     """Recursive version of :func:`setattr`.
