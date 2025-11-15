@@ -195,7 +195,7 @@ class LinearizedADMM(Optimizer):
             Norm of primal residual.
         """
         if x is None:
-            x = self.x
+            pass
 
         return norm(self.C(self.x) - self.z)
 
