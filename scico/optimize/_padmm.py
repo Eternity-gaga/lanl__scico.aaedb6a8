@@ -448,6 +448,137 @@ class NonLinearPADMM(ProximalADMMBase):
         H (:class:`.Function`): :math:`H` function.
     """
 
+    def step(self):
+        r"""Perform a single algorithm iteration.
+
+        Perform a single algorithm iteration.
+        """
+        AH = self.H.vjp(0, self.x, self.z, conjugate=True)[1]
+        proxarg = self.x - (1.0 / self.mu) * AH(2.0 * self.u - self.u_old)
+        self.x = self.f.prox(proxarg, (1.0 / (self.rho * self.mu)), v0=self.x)
+        BH = self.H.vjp(1, self.x, self.z, conjugate=True)[1]
+        proxarg = self.z - (1.0 / self.nu) * BH(self.H(self.x, self.z) + self.u)
+        self.z_old = self.z
+        self.z = self.g.prox(proxarg, (1.0 / (self.rho * self.nu)), v0=self.z)
+        self.u_old = self.u
+        self.u = self.u + self.H(self.x, self.z)
+
+    def norm_dual_residual(self) -> float:
+        r"""Compute the :math:`\ell_2` norm of the dual residual.
+
+        Compute the :math:`\ell_2` norm of the dual residual. If the flag
+        requesting a fast approximate calculation is set, it is computed
+        as
+
+        .. math::
+            \norm{\mb{z}^{(k+1)} - \mb{z}^{(k)}}_2 \;,
+
+        otherwise it is computed as
+
+        .. math::
+            \norm{A^T B ( \mb{z}^{(k+1)} - \mb{z}^{(k)} ) }_2 \;,
+
+        where
+
+        .. math::
+            A &= J_{\mb{x}} H(\mb{x}^{(k+1)}, \mb{z}^{(k+1)}) \\
+            B &= J_{\mb{z}} H(\mb{x}^{(k+1)}, \mb{z}^{(k+1)}) \;.
+
+        Returns:
+            Current norm of dual residual.
+        """
+        if self.fast_dual_residual:
+            rsdl = self.z - self.z_old  # fast but poor approximation
+        else:
+            Hz = lambda z: self.H(self.x, z)
+            B = lambda u: jvp(Hz, (self.z,), (u,))[1]
+            Hx = lambda x: self.H(x, self.z)
+            AH = cvjp(Hx, self.x)[1]
+            rsdl = AH(B(self.z - self.z_old))
+        return norm(rsdl)
+
+    @staticmethod
+    def estimate_parameters(
+        H: Function,
+        x: Optional[Union[Array, BlockArray]] = None,
+        z: Optional[Union[Array, BlockArray]] = None,
+        factor: Optional[float] = 1.01,
+        maxiter: int = 100,
+        key: Optional[PRNGKey] = None,
+    ) -> Tuple[float, float]:
+        r"""Estimate `mu` and `nu` parameters of :class:`NonLinearPADMM`.
+
+        Find values of the `mu` and `nu` parameters of :class:`NonLinearPADMM`
+        that respect the constraints
+
+        .. math::
+           \mu > \norm{ J_x H(\mb{x}, \mb{z}) }_2^2 \quad \text{and} \quad
+           \nu > \norm{ J_z H(\mb{x}, \mb{z}) }_2^2 \;.
+
+        Args:
+            H: Constraint function :math:`H`.
+            x: Value of :math:`\mb{x}` at which to evaluate the Jacobian.
+               If ``None``, defaults to an array of zeros.
+            z: Value of :math:`\mb{z}` at which to evaluate the Jacobian.
+               If ``None``, defaults to an array of zeros.
+            factor: Safety factor with which to multiply estimated
+               operator norms to ensure strict inequality compliance. If
+               ``None``, return the estimated squared operator norms.
+            maxiter: Maximum number of power iterations to use in operator
+               norm estimation (see :func:`.operator_norm`). Default: 100.
+            key: Jax PRNG key to use in operator norm estimation (see
+               :func:`.operator_norm`). Defaults to ``None``, in which
+               case a new key is created.
+
+        Returns:
+            A tuple (`mu`, `nu`) representing the estimated parameter
+            values or corresponding squared operator norm values,
+            depending on the value of the `factor` parameter.
+        """
+        if x is None:
+            x = snp.zeros(H.input_shapes[0], dtype=H.input_dtypes[0])
+        if z is None:
+            z = snp.zeros(H.input_shapes[1], dtype=H.input_dtypes[1])
+        Jx = H.jacobian(0, x, z)
+        Jz = H.jacobian(1, x, z)
+        mu = operator_norm(Jx, maxiter=maxiter, key=key) ** 2
+        nu = operator_norm(Jz, maxiter=maxiter, key=key) ** 2
+        if factor is None:
+            return (mu, nu)
+        else:
+            return (factor * mu, factor * nu)
+
+    def norm_primal_residual(
+        self,
+        x: Optional[Union[Array, BlockArray]] = None,
+        z: Optional[Union[Array, BlockArray]] = None,
+    ) -> float:
+        r"""Compute the :math:`\ell_2` norm of the primal residual.
+
+        Compute the :math:`\ell_2` norm of the primal residual
+
+        .. math::
+            \norm{H(\mb{x}, \mb{z})}_2 \;.
+
+        Args:
+            x: Point at which to evaluate primal residual. If ``None``,
+               the primal residual is evaluated at the current iterate
+               :code:`self.x`.
+            z: Point at which to evaluate primal residual. If ``None``,
+               the primal residual is evaluated at the current iterate
+               :code:`self.z`.
+
+        Returns:
+            Norm of primal residual.
+        """
+        if (x is None) != (z is None):
+            raise ValueError("Both or neither of x and z must be supplied")
+        if x is None:
+            x = self.x
+            z = self.z
+
+        return norm(self.H(x, z))
+
     def __init__(
         self,
         f: Functional,
@@ -503,134 +634,3 @@ class NonLinearPADMM(ProximalADMMBase):
             fast_dual_residual=fast_dual_residual,
             **kwargs,
         )
-
-    def norm_primal_residual(
-        self,
-        x: Optional[Union[Array, BlockArray]] = None,
-        z: Optional[Union[Array, BlockArray]] = None,
-    ) -> float:
-        r"""Compute the :math:`\ell_2` norm of the primal residual.
-
-        Compute the :math:`\ell_2` norm of the primal residual
-
-        .. math::
-            \norm{H(\mb{x}, \mb{z})}_2 \;.
-
-        Args:
-            x: Point at which to evaluate primal residual. If ``None``,
-               the primal residual is evaluated at the current iterate
-               :code:`self.x`.
-            z: Point at which to evaluate primal residual. If ``None``,
-               the primal residual is evaluated at the current iterate
-               :code:`self.z`.
-
-        Returns:
-            Norm of primal residual.
-        """
-        if (x is None) != (z is None):
-            raise ValueError("Both or neither of x and z must be supplied")
-        if x is None:
-            x = self.x
-            z = self.z
-
-        return norm(self.H(x, z))
-
-    def norm_dual_residual(self) -> float:
-        r"""Compute the :math:`\ell_2` norm of the dual residual.
-
-        Compute the :math:`\ell_2` norm of the dual residual. If the flag
-        requesting a fast approximate calculation is set, it is computed
-        as
-
-        .. math::
-            \norm{\mb{z}^{(k+1)} - \mb{z}^{(k)}}_2 \;,
-
-        otherwise it is computed as
-
-        .. math::
-            \norm{A^T B ( \mb{z}^{(k+1)} - \mb{z}^{(k)} ) }_2 \;,
-
-        where
-
-        .. math::
-            A &= J_{\mb{x}} H(\mb{x}^{(k+1)}, \mb{z}^{(k+1)}) \\
-            B &= J_{\mb{z}} H(\mb{x}^{(k+1)}, \mb{z}^{(k+1)}) \;.
-
-        Returns:
-            Current norm of dual residual.
-        """
-        if self.fast_dual_residual:
-            rsdl = self.z - self.z_old  # fast but poor approximation
-        else:
-            Hz = lambda z: self.H(self.x, z)
-            B = lambda u: jvp(Hz, (self.z,), (u,))[1]
-            Hx = lambda x: self.H(x, self.z)
-            AH = cvjp(Hx, self.x)[1]
-            rsdl = AH(B(self.z - self.z_old))
-        return norm(rsdl)
-
-    def step(self):
-        r"""Perform a single algorithm iteration.
-
-        Perform a single algorithm iteration.
-        """
-        AH = self.H.vjp(0, self.x, self.z, conjugate=True)[1]
-        proxarg = self.x - (1.0 / self.mu) * AH(2.0 * self.u - self.u_old)
-        self.x = self.f.prox(proxarg, (1.0 / (self.rho * self.mu)), v0=self.x)
-        BH = self.H.vjp(1, self.x, self.z, conjugate=True)[1]
-        proxarg = self.z - (1.0 / self.nu) * BH(self.H(self.x, self.z) + self.u)
-        self.z_old = self.z
-        self.z = self.g.prox(proxarg, (1.0 / (self.rho * self.nu)), v0=self.z)
-        self.u_old = self.u
-        self.u = self.u + self.H(self.x, self.z)
-
-    @staticmethod
-    def estimate_parameters(
-        H: Function,
-        x: Optional[Union[Array, BlockArray]] = None,
-        z: Optional[Union[Array, BlockArray]] = None,
-        factor: Optional[float] = 1.01,
-        maxiter: int = 100,
-        key: Optional[PRNGKey] = None,
-    ) -> Tuple[float, float]:
-        r"""Estimate `mu` and `nu` parameters of :class:`NonLinearPADMM`.
-
-        Find values of the `mu` and `nu` parameters of :class:`NonLinearPADMM`
-        that respect the constraints
-
-        .. math::
-           \mu > \norm{ J_x H(\mb{x}, \mb{z}) }_2^2 \quad \text{and} \quad
-           \nu > \norm{ J_z H(\mb{x}, \mb{z}) }_2^2 \;.
-
-        Args:
-            H: Constraint function :math:`H`.
-            x: Value of :math:`\mb{x}` at which to evaluate the Jacobian.
-               If ``None``, defaults to an array of zeros.
-            z: Value of :math:`\mb{z}` at which to evaluate the Jacobian.
-               If ``None``, defaults to an array of zeros.
-            factor: Safety factor with which to multiply estimated
-               operator norms to ensure strict inequality compliance. If
-               ``None``, return the estimated squared operator norms.
-            maxiter: Maximum number of power iterations to use in operator
-               norm estimation (see :func:`.operator_norm`). Default: 100.
-            key: Jax PRNG key to use in operator norm estimation (see
-               :func:`.operator_norm`). Defaults to ``None``, in which
-               case a new key is created.
-
-        Returns:
-            A tuple (`mu`, `nu`) representing the estimated parameter
-            values or corresponding squared operator norm values,
-            depending on the value of the `factor` parameter.
-        """
-        if x is None:
-            x = snp.zeros(H.input_shapes[0], dtype=H.input_dtypes[0])
-        if z is None:
-            z = snp.zeros(H.input_shapes[1], dtype=H.input_dtypes[1])
-        Jx = H.jacobian(0, x, z)
-        Jz = H.jacobian(1, x, z)
-        mu = operator_norm(Jx, maxiter=maxiter, key=key) ** 2
-        nu = operator_norm(Jz, maxiter=maxiter, key=key) ** 2
-        if factor is None:
-            return (mu, nu)
-        else:
-            return (factor * mu, factor * nu)
