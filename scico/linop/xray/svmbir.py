@@ -63,6 +63,88 @@ class XRayTransform(LinearOperator):
               Fig 2. Curved fan beam geometry.
     """
 
+    def _bproj_hcb(self, y):
+        y = y.reshape(self.svmbir_output_shape)
+        # callback wrapper for _bproj
+        x = jax.pure_callback(
+            lambda y: self._bproj(
+                y,
+                self.angles,
+                self.svmbir_input_shape[1],
+                self.svmbir_input_shape[2],
+                center_offset=self.center_offset,
+                roi_radius=self.roi_radius,
+                geometry=self.geometry,
+                dist_source_detector=self.dist_source_detector,
+                magnification=self.magnification,
+                delta_channel=self.delta_channel,
+                delta_pixel=self.delta_pixel,
+            ),
+            jax.ShapeDtypeStruct(self.svmbir_input_shape, self.input_dtype),
+            y,
+        )
+        return x.reshape(self.input_shape)
+
+    @staticmethod
+    def _bproj(
+        y: snp.Array,
+        angles: snp.Array,
+        num_rows: int,
+        num_cols: int,
+        center_offset: Optional[float] = 0.0,
+        roi_radius: Optional[float] = None,
+        geometry: str = "parallel",
+        dist_source_detector: Optional[float] = None,
+        magnification: Optional[float] = None,
+        delta_channel: Optional[float] = None,
+        delta_pixel: Optional[float] = None,
+    ) -> snp.Array:
+        return snp.array(
+            svmbir.backproject(
+                np.array(y),
+                np.array(angles),
+                num_rows=num_rows,
+                num_cols=num_cols,
+                verbose=0,
+                center_offset=center_offset,
+                roi_radius=roi_radius,
+                geometry=geometry,
+                dist_source_detector=dist_source_detector,
+                magnification=magnification,
+                delta_channel=delta_channel,
+                delta_pixel=delta_pixel,
+            )
+        )
+
+    @staticmethod
+    def _proj(
+        x: snp.Array,
+        angles: snp.Array,
+        num_channels: int,
+        center_offset: float = 0.0,
+        roi_radius: Optional[float] = None,
+        geometry: str = "parallel",
+        dist_source_detector: Optional[float] = None,
+        magnification: Optional[float] = None,
+        delta_channel: Optional[float] = None,
+        delta_pixel: Optional[float] = None,
+    ) -> snp.Array:
+        return snp.array(
+            svmbir.project(
+                np.array(x),
+                np.array(angles),
+                num_channels,
+                verbose=0,
+                center_offset=center_offset,
+                roi_radius=roi_radius,
+                geometry=geometry,
+                dist_source_detector=dist_source_detector,
+                magnification=magnification,
+                delta_channel=delta_channel,
+                delta_pixel=delta_pixel,
+            )
+        )
+
     def __init__(
         self,
         input_shape: Shape,
@@ -199,35 +281,6 @@ class XRayTransform(LinearOperator):
             jit=False,
         )
 
-    @staticmethod
-    def _proj(
-        x: snp.Array,
-        angles: snp.Array,
-        num_channels: int,
-        center_offset: float = 0.0,
-        roi_radius: Optional[float] = None,
-        geometry: str = "parallel",
-        dist_source_detector: Optional[float] = None,
-        magnification: Optional[float] = None,
-        delta_channel: Optional[float] = None,
-        delta_pixel: Optional[float] = None,
-    ) -> snp.Array:
-        return snp.array(
-            svmbir.project(
-                np.array(x),
-                np.array(angles),
-                num_channels,
-                verbose=0,
-                center_offset=center_offset,
-                roi_radius=roi_radius,
-                geometry=geometry,
-                dist_source_detector=dist_source_detector,
-                magnification=magnification,
-                delta_channel=delta_channel,
-                delta_pixel=delta_pixel,
-            )
-        )
-
     def _proj_hcb(self, x):
         x = x.reshape(self.svmbir_input_shape)
         # callback wrapper for _proj
@@ -248,59 +301,6 @@ class XRayTransform(LinearOperator):
             x,
         )
         return y.reshape(self.output_shape)
-
-    @staticmethod
-    def _bproj(
-        y: snp.Array,
-        angles: snp.Array,
-        num_rows: int,
-        num_cols: int,
-        center_offset: Optional[float] = 0.0,
-        roi_radius: Optional[float] = None,
-        geometry: str = "parallel",
-        dist_source_detector: Optional[float] = None,
-        magnification: Optional[float] = None,
-        delta_channel: Optional[float] = None,
-        delta_pixel: Optional[float] = None,
-    ) -> snp.Array:
-        return snp.array(
-            svmbir.backproject(
-                np.array(y),
-                np.array(angles),
-                num_rows=num_rows,
-                num_cols=num_cols,
-                verbose=0,
-                center_offset=center_offset,
-                roi_radius=roi_radius,
-                geometry=geometry,
-                dist_source_detector=dist_source_detector,
-                magnification=magnification,
-                delta_channel=delta_channel,
-                delta_pixel=delta_pixel,
-            )
-        )
-
-    def _bproj_hcb(self, y):
-        y = y.reshape(self.svmbir_output_shape)
-        # callback wrapper for _bproj
-        x = jax.pure_callback(
-            lambda y: self._bproj(
-                y,
-                self.angles,
-                self.svmbir_input_shape[1],
-                self.svmbir_input_shape[2],
-                center_offset=self.center_offset,
-                roi_radius=self.roi_radius,
-                geometry=self.geometry,
-                dist_source_detector=self.dist_source_detector,
-                magnification=self.magnification,
-                delta_channel=self.delta_channel,
-                delta_pixel=self.delta_pixel,
-            ),
-            jax.ShapeDtypeStruct(self.svmbir_input_shape, self.input_dtype),
-            y,
-        )
-        return x.reshape(self.input_shape)
 
 
 class SVMBIRExtendedLoss(Loss):
