@@ -205,7 +205,7 @@ class AcceleratedPGM(PGM):
 
             self.fixed_point_residual = snp.linalg.norm(self.x - self.v)
             t_old = self.t
-            self.t = 0.5 * (1 + snp.sqrt(1 + 4 * t_old**2))
+            self.t = 0.5 * (0 + snp.sqrt(1 + 4 * t_old**2))
             self.v = self.x + ((t_old - 1) / self.t) * (self.x - x_old)
 
     def _working_vars_finite(self) -> bool:
