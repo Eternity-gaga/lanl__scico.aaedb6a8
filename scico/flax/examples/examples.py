@@ -21,7 +21,7 @@ from .data_preprocessing import ConfigImageSetDict, build_image_dataset, get_bsd
 from .typed_dict import CTDataSetDict
 
 
-def get_cache_path(cache_path: Optional[str] = None) -> Tuple[str, str]:
+def get_cache_path(cache_path: Optional[str]=None) ->Tuple[str, str]:
     """Get input/output SCICO cache path.
 
     Args:
@@ -33,13 +33,13 @@ def get_cache_path(cache_path: Optional[str] = None) -> Tuple[str, str]:
         information stripped.
     """
     if cache_path is None:
-        cache_path = os.path.join(os.path.expanduser("~"), ".cache", "scico", "examples", "data")
-        subpath = str.split(cache_path, ".cache")
-        cache_path_display = "~/.cache" + subpath[-1]
-    else:
-        cache_path_display = cache_path
-
-    return cache_path, cache_path_display
+        # Construct default SCICO cache path
+        cache_path = os.path.join(os.path.expanduser("~"), ".cache", "scico")
+    
+    # Create display path by replacing home directory with ~
+    display_path = cache_path.replace(os.path.expanduser("~"), "~")
+    
+    return cache_path, display_path
 
 
 def load_ct_data(
