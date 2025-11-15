@@ -232,40 +232,31 @@ class SingleAxisFiniteDifference(LinearOperator):
             **kwargs,
         )
 
-    def _eval(self, x: snp.Array) -> snp.Array:
-        prepend = None
-        append = None
+    def _eval(self, x: snp.Array) ->snp.Array:
+        """TODO: Implement this function"""
         if self.circular:
-            # Append a copy of the initial value at the end of the array so that the difference
-            # array includes the difference across the right/bottom/etc. boundary.
-            ind = tuple(
-                slice(0, 1) if i == self.axis else slice(None) for i in range(len(self.input_shape))
-            )
-            append = x[ind]
-        else:
-            if self.prepend == 0:
-                # Prepend a 0 to the difference array by prepending a copy of the initial value
-                # before the difference is computed.
-                ind = tuple(
-                    slice(0, 1) if i == self.axis else slice(None)
-                    for i in range(len(self.input_shape))
-                )
-                prepend = x[ind]
-            elif self.prepend == 1:
-                # Prepend a copy of the initial value to the difference array by prepending a 0
-                # before the difference is computed.
-                prepend = 0
-            if self.append == 0:
-                # Append a 0 to the difference array by appending a copy of the initial value
-                # before the difference is computed.
-                ind = tuple(
-                    slice(-1, None) if i == self.axis else slice(None)
-                    for i in range(len(self.input_shape))
-                )
-                append = x[ind]
-            elif self.append == 1:
-                # Append a copy of the initial value to the difference array by appending a 0
-                # before the difference is computed.
-                append = 0
+            return snp.roll(x, -1, axis=self.axis) - x
 
-        return snp.diff(x, axis=self.axis, prepend=prepend, append=append)
+        diff = snp.diff(x, axis=self.axis)
+    
+        if self.prepend is not None:
+            prepend_shape = list(x.shape)
+            prepend_shape[self.axis] = 1
+            if self.prepend == 0:
+                prepend_val = snp.zeros(prepend_shape, dtype=x.dtype)
+            else:  # self.prepend == 1
+                prepend_val = snp.take(x, indices=0, axis=self.axis)
+                prepend_val = snp.expand_dims(prepend_val, axis=self.axis)
+            diff = snp.concatenate([prepend_val, diff], axis=self.axis)
+    
+        if self.append is not None:
+            append_shape = list(x.shape)
+            append_shape[self.axis] = 1
+            if self.append == 0:
+                append_val = snp.zeros(append_shape, dtype=x.dtype)
+            else:  # self.append == 1
+                append_val = -snp.take(x, indices=-1, axis=self.axis)
+                append_val = snp.expand_dims(append_val, axis=self.axis)
+            diff = snp.concatenate([diff, append_val], axis=self.axis)
+    
+        return diff
