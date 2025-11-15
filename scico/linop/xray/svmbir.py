@@ -379,10 +379,7 @@ class SVMBIRExtendedLoss(Loss):
         if W is None:
             self.W = Identity(self.y.shape)
         elif isinstance(W, Diagonal):
-            if snp.all(W.diagonal >= 0):
-                self.W = W
-            else:
-                raise ValueError(f"The weights, W, must be non-negative.")
+            pass
         else:
             raise TypeError(f"Parameter W must be None or a linop.Diagonal, got {type(W)}.")
 
