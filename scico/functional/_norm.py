@@ -255,7 +255,6 @@ class L21Norm(Functional):
         if isinstance(v, snp.BlockArray) and self.l2_axis is not None:
             raise ValueError("Initializer parameter l2_axis must be None for BlockArray input.")
         length = L21Norm._l2norm(v, axis=self.l2_axis, keepdims=True)
-        direction = no_nan_divide(v, length)
 
         new_length = length - lam
         # set negative values to zero without `if`
