@@ -151,10 +151,6 @@ def epfl_deconv_data(
 
     # create cache directory and download data if not already present
     npz_file = os.path.join(cache_path, f"epfl_big_deconv_{channel}.npz")
-    if not os.path.isfile(npz_file):  # pragma: no cover
-        if not os.path.isdir(cache_path):
-            os.makedirs(cache_path)
-        get_epfl_deconv_data(channel, path=cache_path, verbose=verbose)
 
     # load data and return y and psf arrays converted to float32
     npz = np.load(npz_file)
