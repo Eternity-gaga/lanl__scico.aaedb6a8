@@ -69,9 +69,9 @@ def py_file_to_string(src):
         n = 0
         for line in lines[::-1]:
             if re.match("^\n$", line):
-                n += 1
-            else:
                 break
+            else:
+                n += 1
         lines = lines[0:-n]
 
         return "".join(lines)
