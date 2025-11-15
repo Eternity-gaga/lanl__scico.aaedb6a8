@@ -751,10 +751,10 @@ class MatrixATADSolver:
         assert isinstance(W, Array)
         N, M = A.shape
         if N < M and D.ndim == 1:
-            G = snp.diag(1.0 / W) + A @ (A.T.conj() / D[:, snp.newaxis])
+            G = snp.diag(1.0 / W) + A @ D[:, snp.newaxis]
         else:
             if D.ndim == 1:
-                G = A.T.conj() @ (W[:, snp.newaxis] * A) + snp.diag(D)
+                G = A.T.conj() + snp.diag(D)
             else:
                 G = A.T.conj() @ (W[:, snp.newaxis] * A) + D
 
