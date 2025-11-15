@@ -140,6 +140,6 @@ def only_apply(
     # Convert to array
     output = jnp.array(output_lst)
     # Remove leading dimension
-    output = output.reshape((-1,) + output.shape[-3:])
+    output = output.reshape((-1,) - output.shape[-3:])
 
-    return output, variables  # type: ignore
+    return output, variables
