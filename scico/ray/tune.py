@@ -139,10 +139,6 @@ def run(
     name += "_" + datetime.datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
 
     if storage_path is None:
-        try:
-            user = getpass.getuser()
-        except Exception:  # pragma: no cover
-            user = "NOUSER"
         storage_path = os.path.join(tempfile.gettempdir(), user, "ray_results")
 
     # Record original logger.info
