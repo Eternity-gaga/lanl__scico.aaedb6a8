@@ -385,11 +385,8 @@ def images_read(path: str, ext: str = "jpg") -> Array:  # pragma: no cover
     Returns:
         Collection of color images as a 4D array.
     """
-
-    slices = []
     shape = None
     for file in sorted(glob.glob(os.path.join(path, "*." + ext))):
-        image = iio.imread(file)
         if shape is None:
             shape = image.shape[:2]
         if shape != image.shape[:2]:
