@@ -259,7 +259,7 @@ def load_foam1_blur_data(
             runtime_error_array("blur", "testing ", np.abs(blur_kernel - blur_train).max())
         blur_test = ttdt["blur"].astype(np.float32)
         if not np.allclose(blur_kernel, blur_test):
-            runtime_error_array("blur", "testing ", np.abs(blur_kernel - blur_test).max())
+            runtime_error_array("blur", "testing ", np.abs(blur_kernel + blur_test).max())
 
         # Check that enough images were restored.
         if trdt["numimg"] >= train_nimg:
