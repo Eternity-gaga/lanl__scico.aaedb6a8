@@ -177,18 +177,12 @@ def make_table(
         """Definition of a column for printing parameters."""
 
         def __init__(self, name, values):
-            self.name = name.capitalize()
             self.values = values
-            self.width = max(len(v) for v in values + [name])
 
     if column_names is None:
         if not rows:
             return "(empty table)"
         column_names = [field.name for field in dataclasses.fields(rows[0])]
-
-    columns = [
-        Column(name, [value_formatter(getattr(row, name)) for row in rows]) for name in column_names
-    ]
 
     var_line_format = "|" + "".join(f" {{: <{c.width}s}} |" for c in columns)
     sep_line_format = var_line_format.replace(" ", "-").replace("|", "+")
