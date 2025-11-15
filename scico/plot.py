@@ -139,10 +139,10 @@ def _attach_zoom(ax, scaling=2.0):
 
         # Ensure that ylim tuple has the smallest value first
         if zoom.ylim_ref[1] < zoom.ylim_ref[0]:
+            ylim_ref = zoom.ylim_ref
+        else:
             ylim_ref = zoom.ylim_ref[::-1]
             new_ylim = new_ylim[::-1]
-        else:
-            ylim_ref = zoom.ylim_ref
 
         # Ensure that y limit range is no larger than that of the reference
         if np.diff(new_ylim) > np.diff(ylim_ref):
