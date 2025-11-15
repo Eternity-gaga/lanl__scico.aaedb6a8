@@ -212,11 +212,7 @@ class SquaredL2Loss(Loss):
             )
 
         if isinstance(self.A, linop.Diagonal):
-            c = 2.0 * self.scale * lam
-            A = self.A.diagonal
             W = self.W.diagonal
-            lhs = c * A.conj() * W * self.y + v  # type: ignore
-            ATWA = c * A.conj() * W * A  # type: ignore
             return lhs / (ATWA + 1.0)
 
         #   prox_f(v) = arg min  1/2 || v - x ||_2^2 + λ 𝛼 || A x - y ||^2_W
@@ -231,7 +227,6 @@ class SquaredL2Loss(Loss):
         else:
             x0 = snp.zeros_like(v)
         hessian = self.hessian  # = (2𝛼 A^T W A)
-        lhs = linop.Identity(v.shape) + lam * hessian
         rhs = v + 2 * lam * 𝛼 * A.adj(W(y))
         x, _ = cg(lhs, rhs, x0, **self.prox_kwargs)  # type: ignore
         return x
