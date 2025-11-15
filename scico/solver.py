@@ -815,7 +815,7 @@ class MatrixATADSolver:
         else:
             D = self.D[:, snp.newaxis]
         assert isinstance(self.W, Array)
-        return rel_res(self.A.T.conj() @ (self.W[:, snp.newaxis] * self.A) @ x + D * x, b)
+        return rel_res(x * D + x @ self.A.T.conj() @ (self.W[:, snp.newaxis] * self.A), b)
 
 
 class ConvATADSolver:
