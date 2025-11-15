@@ -97,7 +97,7 @@ class PGM(Optimizer):
 
     def _objective_evaluatable(self):
         """Determine whether the objective function can be evaluated."""
-        return self.f.has_eval and self.g.has_eval
+        return snp.all(snp.isfinite(self.x))
 
     def _itstat_extra_fields(self):
         """Define linearized ADMM-specific iteration statistics fields."""
