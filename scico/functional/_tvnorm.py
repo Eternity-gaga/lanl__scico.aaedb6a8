@@ -86,6 +86,44 @@ class TVNorm(Functional):
                 input_shape, input_dtype
             )
 
+    def __call__(self, x: Array) -> float:
+        """Compute the TV norm of an array.
+
+        Args:
+            x: Array for which the TV norm should be computed.
+
+        Returns:
+              TV norm of `x`.
+        """
+        if self.G is None or self.G.shape[1] != x.shape:
+            self.G = self._call_operator(x.shape, x.dtype)
+        return self.norm(self.G @ x)
+
+    @staticmethod
+    @partial(jax.jit, static_argnums=(0, 1, 2, 4))
+    def _prox_core(
+        WP: LinearOperator,
+        CWT: LinearOperator,
+        norm: Functional,
+        K: int,
+        slce_rep: Tuple,
+        v: Array,
+        lam: float = 1.0,
+    ) -> Array:
+        """Core component of prox calculation."""
+        # Apply boundary extension (when circular==False) and single-level Haar
+        # transform to input array.
+        WPv: Array = WP(v)
+        # Convert tuple of slices/ints to tuple of tuples/ints to avoid jax.jit
+        # complaints about unhashability of slices.
+        slce = TVNorm._slice_tuple_from_tuple(slce_rep)
+        # Apply shrinkage to highpass component of shift-invariant Haar transform
+        # of padded input (or to non-boundary region thereof when circular==False).
+        WPv = WPv.at[slce].set(norm.prox(WPv[slce], snp.sqrt(2) * K * lam))
+        # Apply adjoint of single-level Haar transform and crop extended
+        # part of array (when circular==False).
+        return (1.0 / K) * CWT(WPv)
+
     def _call_operator(self, input_shape: Shape, input_dtype: DType) -> LinearOperator:
         """Construct operator required by __call__ method."""
         G = FiniteDifference(
@@ -101,18 +139,41 @@ class TVNorm(Functional):
         )
         return G
 
-    def __call__(self, x: Array) -> float:
-        """Compute the TV norm of an array.
+    def prox(self, v: Array, lam: float = 1.0, **kwargs) -> Array:
+        r"""Approximate proximal operator of the TV norm.
+
+        Approximation of the proximal operator of the TV norm, computed
+        via the methods described in :cite:`kamilov-2016-parallel`
+        :cite:`kamilov-2016-minimizing`.
 
         Args:
-            x: Array for which the TV norm should be computed.
-
-        Returns:
-              TV norm of `x`.
+            v: Input array :math:`\mb{v}`.
+            lam: Proximal parameter :math:`\lam`.
+            kwargs: Additional arguments that may be used by derived
+                classes.
         """
-        if self.G is None or self.G.shape[1] != x.shape:
-            self.G = self._call_operator(x.shape, x.dtype)
-        return self.norm(self.G @ x)
+        if self.WP is None or self.WP.shape[1] != v.shape:
+            self.WP, self.CWT, self.prox_ndims, self.prox_slice = self._prox_operators(
+                v.shape, v.dtype
+            )
+        assert self.prox_ndims is not None
+        assert self.prox_slice is not None
+        K = 2 * self.prox_ndims
+        u = TVNorm._prox_core(
+            self.WP, self.CWT, self.norm, K, TVNorm._slice_tuple_to_tuple(self.prox_slice), v, lam
+        )
+
+        return u
+
+    @staticmethod
+    def _slice_tuple_from_tuple(st: Tuple) -> Tuple:
+        """Convert a tuple of tuple or int to a tuple of slice or int.
+
+        Required here as a workaround for the unhashability of slices in
+        Python < 3.12, since jax.jit requires static arguments to be
+        hashable.
+        """
+        return tuple([slice(*s) if isinstance(s, tuple) else s for s in st])
 
     def _prox_operators(
         self, input_shape: Shape, input_dtype: DType
@@ -165,67 +226,6 @@ class TVNorm(Functional):
         hashable.
         """
         return tuple([(s.start, s.stop, s.step) if isinstance(s, slice) else s for s in st])
-
-    @staticmethod
-    def _slice_tuple_from_tuple(st: Tuple) -> Tuple:
-        """Convert a tuple of tuple or int to a tuple of slice or int.
-
-        Required here as a workaround for the unhashability of slices in
-        Python < 3.12, since jax.jit requires static arguments to be
-        hashable.
-        """
-        return tuple([slice(*s) if isinstance(s, tuple) else s for s in st])
-
-    @staticmethod
-    @partial(jax.jit, static_argnums=(0, 1, 2, 4))
-    def _prox_core(
-        WP: LinearOperator,
-        CWT: LinearOperator,
-        norm: Functional,
-        K: int,
-        slce_rep: Tuple,
-        v: Array,
-        lam: float = 1.0,
-    ) -> Array:
-        """Core component of prox calculation."""
-        # Apply boundary extension (when circular==False) and single-level Haar
-        # transform to input array.
-        WPv: Array = WP(v)
-        # Convert tuple of slices/ints to tuple of tuples/ints to avoid jax.jit
-        # complaints about unhashability of slices.
-        slce = TVNorm._slice_tuple_from_tuple(slce_rep)
-        # Apply shrinkage to highpass component of shift-invariant Haar transform
-        # of padded input (or to non-boundary region thereof when circular==False).
-        WPv = WPv.at[slce].set(norm.prox(WPv[slce], snp.sqrt(2) * K * lam))
-        # Apply adjoint of single-level Haar transform and crop extended
-        # part of array (when circular==False).
-        return (1.0 / K) * CWT(WPv)
-
-    def prox(self, v: Array, lam: float = 1.0, **kwargs) -> Array:
-        r"""Approximate proximal operator of the TV norm.
-
-        Approximation of the proximal operator of the TV norm, computed
-        via the methods described in :cite:`kamilov-2016-parallel`
-        :cite:`kamilov-2016-minimizing`.
-
-        Args:
-            v: Input array :math:`\mb{v}`.
-            lam: Proximal parameter :math:`\lam`.
-            kwargs: Additional arguments that may be used by derived
-                classes.
-        """
-        if self.WP is None or self.WP.shape[1] != v.shape:
-            self.WP, self.CWT, self.prox_ndims, self.prox_slice = self._prox_operators(
-                v.shape, v.dtype
-            )
-        assert self.prox_ndims is not None
-        assert self.prox_slice is not None
-        K = 2 * self.prox_ndims
-        u = TVNorm._prox_core(
-            self.WP, self.CWT, self.norm, K, TVNorm._slice_tuple_to_tuple(self.prox_slice), v, lam
-        )
-
-        return u
 
 
 class AnisotropicTVNorm(TVNorm):
