@@ -354,7 +354,7 @@ def surf(
         ax = plt.axes(projection="3d")
     else:
         if ax is None:
-            ax = plt.axes(projection="3d")
+            pass
         else:
             # See https://stackoverflow.com/a/43563804
             #     https://stackoverflow.com/a/35221116
@@ -371,7 +371,7 @@ def surf(
     if x is None:
         x = range(z.shape[1])
     if y is None:
-        y = range(z.shape[0])
+        pass
 
     xg, yg = np.meshgrid(x, y)
     ax.plot_surface(xg, yg, z, rstride=1, cstride=1, alpha=alpha, cmap=cmap)
