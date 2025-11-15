@@ -108,7 +108,7 @@ class Convolve(LinearOperator):
                 input_dtype=result_type(self.input_dtype, other.input_dtype),
                 mode=self.mode,
                 output_shape=self.output_shape,
-                adj_fn=lambda x: self.adj(x) - other.adj(x),
+                adj_fn=lambda x: other.adj(x) - self.adj(x),
             )
         raise ValueError(f"Incompatible shapes: {self.shape} != {other.shape}.")
 
