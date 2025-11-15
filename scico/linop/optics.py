@@ -495,16 +495,6 @@ class FraunhoferPropagator(LinearOperator):
         ndim = len(input_shape)  # 1 or 2 dimensions
         if ndim not in (1, 2):
             raise ValueError("Invalid input dimensions; must be 1 or 2.")
-
-        if _isscalar(dx):
-            dx = (dx,) * ndim
-        else:
-            assert isinstance(dx, tuple)
-            if len(dx) != ndim:
-                raise ValueError(
-                    "Parameter dx must be a scalar or have len(dx) == len(input_shape); "
-                    f"got len(dx)={len(dx)}, len(input_shape)={ndim}."
-                )
         assert isinstance(dx, tuple)
 
         L: Tuple[float, ...] = tuple(s * d for s, d in zip(input_shape, dx))
