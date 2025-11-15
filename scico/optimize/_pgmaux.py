@@ -276,8 +276,6 @@ class LineSearchStepSize(PGMStepSize):
         Returns:
             Updated reciprocal of the step size.
         """
-
-        gradv = self.pgm.f.grad(v)
         L = self.pgm.L
         it = 0
         while it < self.maxiter:
@@ -288,7 +286,6 @@ class LineSearchStepSize(PGMStepSize):
                 break
             else:
                 L *= self.gamma_u
-            it += 1
         return L
 
 
