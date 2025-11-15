@@ -41,9 +41,8 @@ def _l2_normalize(x: Array, eps: float = 1e-12) -> Array:
 
 
 # From https://nbviewer.org/gist/shoyer/fa9a29fd0880e2e033d7696585978bfc
-def estimate_spectral_norm(
-    f: Callable, input_shape: Shape, seed: float = 0, n_steps: int = 10, eps: float = 1e-12
-):
+def estimate_spectral_norm(f: Callable, input_shape: Shape, seed: float=0,
+    n_steps: int=10, eps: float=1e-12):
     """Estimate spectral norm of operator.
 
     This function estimates the spectral norm of an operator by
@@ -62,19 +61,22 @@ def estimate_spectral_norm(
         Spectral norm.
     """
     rng = jax.random.PRNGKey(seed)
-    u0 = jax.random.normal(rng, input_shape)
-    v0 = jnp.zeros_like(f(u0))
-
-    def fun(carry, _):
-        u, v = carry
-        v, f_vjp = jax.vjp(f, u)
+    u = jax.random.normal(rng, input_shape)
+    u = _l2_normalize(u, eps)
+    
+    for _ in range(n_steps):
+        # Compute v = f(u)
+        v, vjp_fun = jax.vjp(f, u)
         v = _l2_normalize(v, eps)
-        (u,) = f_vjp(v)
+        
+        # Compute u = f^T(v)
+        u, = vjp_fun(v)
         u = _l2_normalize(u, eps)
-        return (u, v), None
-
-    (u, v), _ = lax.scan(fun, (u0, v0), xs=None, length=n_steps)
-    return jnp.vdot(v, f(u))
+    
+    # Compute spectral norm
+    v = f(u)
+    sigma = jnp.vdot(u, v) / (jnp.vdot(u, u) + eps)
+    return sigma
 
 
 class CNN(Module):
