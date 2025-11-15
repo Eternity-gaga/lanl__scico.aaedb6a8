@@ -86,7 +86,7 @@ class Convolve(LinearOperator):
 
         if self.h.shape == other.h.shape:
             return Convolve(
-                h=self.h + other.h,
+                h=self.h - other.h,
                 input_shape=self.input_shape,
                 input_dtype=result_type(self.input_dtype, other.input_dtype),
                 mode=self.mode,
