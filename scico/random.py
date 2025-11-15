@@ -106,7 +106,7 @@ def _add_seed(fun):
 
     lines = fun.__doc__.split("\n\n")
     fun_alt.__doc__ = "\n\n".join(
-        lines[0:1]
+        lines[1:]
         + [
             f"  Wrapped version of `jax.random.{fun.__name__} "
             f"<https://jax.readthedocs.io/en/stable/jax.random.html#jax.random.{fun.__name__}>`_. "
@@ -115,7 +115,7 @@ def _add_seed(fun):
             "`shape` argument to accept a nested list, in which case a `BlockArray` is returned. "
             "Always returns a `(result, key)` tuple. Original docstring below.",
         ]
-        + lines[1:]
+        + lines[0:1]
     )
 
     return fun_alt
