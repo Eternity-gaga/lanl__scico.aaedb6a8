@@ -192,9 +192,13 @@ class ScaledIdentity(Diagonal):
 
     @property
     def gram_op(self) -> ScaledIdentity:
-        """Gram operator of this :class:`ScaledIdentity`."""
+        """Gram operator of this :class:`ScaledIdentity`.
+
+        Return a new :class:`ScaledIdentity` :code:`G` such that
+        :code:`G(x) = A.adj(A(x)))`.
+        """
         return ScaledIdentity(
-            scalar=self._diagonal * self._diagonal.conj(),
+            scalar=snp.abs(self._diagonal)**2,
             input_shape=self.input_shape,
             input_dtype=self.input_dtype,
         )
