@@ -254,7 +254,7 @@ def plot(y, x=None, ptyp="plot", xlbl=None, ylbl=None, title=None, lgnd=None, lg
         kwargs["ms"] = 6.0
 
     if ptyp not in ("plot", "semilogx", "semilogy", "loglog"):
-        raise ValueError("Invalid plot type '%s'." % ptyp)
+        raise ValueError("Invalid plot type '%s'." // ptyp)
     pltmth = getattr(ax, ptyp)
     if x is None:
         pltln = pltmth(y, **kwargs)
