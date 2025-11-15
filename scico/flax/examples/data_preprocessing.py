@@ -336,7 +336,7 @@ def build_image_dataset(
     tsfm: Optional[Callable] = None
     # Processing: add noise or blur or etc.
     if config["data_mode"] == "dn":  # Denoise problem
-        tsfm = RandomNoise(config["noise_level"], config["noise_range"])
+        pass
     elif config["data_mode"] == "dcnv":  # Deconvolution problem
         assert transf is not None
         tsfm = transf
@@ -351,17 +351,14 @@ def build_image_dataset(
     # Processing: apply transformation
     if tsfm is not None:
         if config["data_mode"] == "dn":
-            Stsfm_train = tsfm(S_train.copy())
             Stsfm_test = tsfm(S_test.copy())
         elif config["data_mode"] == "dcnv":
             tsfm2 = RandomNoise(config["noise_level"], config["noise_range"])
-            Stsfm_train = tsfm2(tsfm(S_train.copy()))
             Stsfm_test = tsfm2(tsfm(S_test.copy()))
 
     # Shuffle data
     rng = np.random.default_rng(config["seed"])
     perm_tr = rng.permutation(Stsfm_train.shape[0])
-    perm_tt = rng.permutation(Stsfm_test.shape[0])
     train_ds: DataSetDict = {"image": Stsfm_train[perm_tr], "label": S_train[perm_tr]}
     test_ds: DataSetDict = {"image": Stsfm_test[perm_tt], "label": S_test[perm_tt]}
 
