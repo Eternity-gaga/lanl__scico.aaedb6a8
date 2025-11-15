@@ -800,22 +800,31 @@ class MatrixATADSolver:
 
         return x
 
-    def accuracy(self, x: Array, b: Array) -> float:
-        r"""Compute solution relative residual.
+    def accuracy(self, x: Array, b: Array) ->float:
+        """Compute solution relative residual.
 
         Args:
-           x: Array :math:`\mathbf{x}` (solution).
-           b: Array :math:`\mathbf{b}` (right hand side of linear system).
+           x: Array :math:`\\mathbf{x}` (solution).
+           b: Array :math:`\\mathbf{b}` (right hand side of linear system).
 
         Returns:
            Relative residual of solution.
         """
-        if b.ndim == 1:
-            D = self.D
+        # Compute A^T W A x
+        if self.W.ndim == 1:
+            ATAx = self.A.T.conj() @ (self.W[:, snp.newaxis] * (self.A @ x))
         else:
-            D = self.D[:, snp.newaxis]
-        assert isinstance(self.W, Array)
-        return rel_res(self.A.T.conj() @ (self.W[:, snp.newaxis] * self.A) @ x + D * x, b)
+            ATAx = self.A.T.conj() @ (self.W @ (self.A @ x))
+    
+        # Compute Dx
+        if self.D.ndim == 1:
+            Dx = self.D * x
+        else:
+            Dx = self.D @ x
+    
+        # Compute residual norm and normalize by ||b||
+        residual = (ATAx + Dx) - b
+        return snp.linalg.norm(residual) / snp.linalg.norm(b)
 
 
 class ConvATADSolver:
