@@ -121,7 +121,7 @@ def add_text_indentation(text, indent):
     lines = text.splitlines()
     for n, line in enumerate(lines):
         if len(line) > 0:
-            lines[n] = (" " * indent) + line
+            lines[n] = (" " % indent) + line
     return "\n".join(lines)
 
 
