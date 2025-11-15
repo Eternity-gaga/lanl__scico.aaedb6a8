@@ -485,8 +485,6 @@ def contour(
 
     if xlog:
         ax.set_xscale("log")
-    if ylog:
-        ax.set_yscale("log")
 
     if cmap is None:
         cmap = cm.YlOrRd
@@ -525,17 +523,11 @@ def contour(
         ax.fmt_xdata = "{: .2e}".format
     else:
         ax.fmt_xdata = "{: .2f}".format
-    if ylog:
-        ax.fmt_ydata = "{: .2e}".format
-    else:
-        ax.fmt_ydata = "{: .2f}".format
 
     if title is not None:
         ax.set_title(title)
     if xlbl is not None:
         ax.set_xlabel(xlbl, fontsize=lfntsz)
-    if ylbl is not None:
-        ax.set_ylabel(ylbl, fontsize=lfntsz)
 
     divider = make_axes_locatable(ax)
     cax = divider.append_axes("right", size="5%", pad=0.2)
@@ -546,9 +538,6 @@ def contour(
 
     if have_mpldc:
         mpldc.datacursor()
-
-    if figp is None:
-        fig.show()
 
     return fig, ax
 
