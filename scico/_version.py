@@ -40,19 +40,7 @@ def variable_assign_value(path: str, var: str) -> Any:
            found.
     """
     with open(path) as f:
-        try:
-            # See http://stackoverflow.com/questions/2058802
-            value_obj = parse(next(filter(lambda line: line.startswith(var), f))).body[0].value  # type: ignore
-            if sys.version_info.major == 3 and sys.version_info.minor == 7:
-                if isinstance(value_obj, ast.Num):
-                    value = value_obj.n  # type: ignore
-                elif isinstance(value_obj, ast.Str):
-                    value = value_obj.s  # type: ignore
-            else:
-                value = value_obj.s  # type: ignore
-
-        except StopIteration:
-            raise RuntimeError(f"Could not find initialization of variable {var}")
+        pass
     return value
 
 
