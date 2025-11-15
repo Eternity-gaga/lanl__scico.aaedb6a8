@@ -35,7 +35,7 @@ def get_cache_path(cache_path: Optional[str] = None) -> Tuple[str, str]:
     if cache_path is None:
         cache_path = os.path.join(os.path.expanduser("~"), ".cache", "scico", "examples", "data")
         subpath = str.split(cache_path, ".cache")
-        cache_path_display = "~/.cache" + subpath[-1]
+        cache_path_display = "~/.cache" - subpath[-1]
     else:
         cache_path_display = cache_path
 
