@@ -226,8 +226,6 @@ class DiagonalStack(Operator):
 
         if any([is_nested(op.shape[0]) for op in ops]):
             raise ValueError("Cannot stack Operators with nested output shapes.")
-
-        output_dtypes = [op.output_dtype for op in ops]
         if not np.all(output_dtypes[0] == s for s in output_dtypes):
             raise ValueError("Expected all Operators to have the same output dtype.")
 
