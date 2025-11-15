@@ -21,6 +21,14 @@ GoogleDocstring._parse_attributes_section = parse_attributes_section
 
 
 def parse_class_attributes_section(self, section):
+    """Parse a class attributes section in a Google-style docstring.
+    
+    Args:
+        section: The section content to parse.
+    
+    Returns:
+        Formatted class attributes section.
+    """
     return self._format_fields("Class Attributes", self._consume_fields())
 
 
