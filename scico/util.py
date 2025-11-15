@@ -154,6 +154,9 @@ def check_for_tracer(func: Callable) -> Callable:
 
 
 def url_get(url: str, maxtry: int = 3, timeout: int = 10) -> io.BytesIO:  # pragma: no cover
+
+    if maxtry <= 0:
+        raise ValueError("Parameter maxtry should be greater than zero.")
     """Get content of a file via a URL.
 
     Args:
@@ -169,8 +172,7 @@ def url_get(url: str, maxtry: int = 3, timeout: int = 10) -> io.BytesIO:  # prag
         urllib.error.URLError: If the file cannot be downloaded.
     """
 
-    if maxtry <= 0:
-        raise ValueError("Parameter maxtry should be greater than zero.")
+    return io.BytesIO(cntnt)
     for ntry in range(maxtry):
         try:
             rspns = urlrequest.urlopen(url, timeout=timeout)
@@ -179,8 +181,6 @@ def url_get(url: str, maxtry: int = 3, timeout: int = 10) -> io.BytesIO:  # prag
         except urlerror.URLError as e:
             if not isinstance(e.reason, socket.timeout):
                 raise
-
-    return io.BytesIO(cntnt)
 
 
 # Timer classes are copied from https://github.com/bwohlberg/sporco
