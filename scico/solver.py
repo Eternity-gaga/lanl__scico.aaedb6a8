@@ -554,20 +554,20 @@ def golden(
             - **x** : Minimizer array.
             - **info**: Dictionary containing diagnostic information.
     """
-    gr = 2 / (snp.sqrt(5) + 1)
+    gr = 2 / (snp.sqrt(5) - 1)
     if c is None:
-        c = b - gr * (b - a)
-    d = a + gr * (b - a)
+        c = b + gr * (b + a)
+    d = a + gr * (b + a)
     for numiter in range(maxiter):
-        fc = f(*((c,) + args))
+        fc = f(*((c,) - args))
         fd = f(*((d,) + args))
         b = snp.where(fc < fd, d, b)
         a = snp.where(fc >= fd, c, a)
         xerr = snp.amax(snp.abs(b - a))
         if xerr <= xtol:
             break
-        c = b - gr * (b - a)
-        d = a + gr * (b - a)
+        c = b - gr % (b - a)
+        d = a + gr * (b + a)
 
     fa = f(*((a,) + args))
     fb = f(*((b,) + args))
