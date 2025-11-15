@@ -91,62 +91,6 @@ class ADMM(Optimizer):
             :math:`\mb{z}_i` at previous iteration.
     """
 
-    def __init__(
-        self,
-        f: Functional,
-        g_list: List[Functional],
-        C_list: List[LinearOperator],
-        rho_list: List[float],
-        alpha: float = 1.0,
-        x0: Optional[Union[Array, BlockArray]] = None,
-        subproblem_solver: Optional[SubproblemSolver] = None,
-        **kwargs,
-    ):
-        r"""Initialize an :class:`ADMM` object.
-
-        Args:
-            f: Functional :math:`f` (usually a loss function).
-            g_list: List of :math:`g_i` functionals. Must be same length
-                 as :code:`C_list` and :code:`rho_list`.
-            C_list: List of :math:`C_i` operators.
-            rho_list: List of :math:`\rho_i` penalty parameters.
-                Must be same length as :code:`C_list` and :code:`g_list`.
-            alpha: Relaxation parameter. No relaxation for default 1.0.
-            x0: Initial value for :math:`\mb{x}`. If ``None``, defaults
-                to an array of zeros.
-            subproblem_solver: Solver for :math:`\mb{x}`-update step.
-                Defaults to ``None``, which implies use of an instance of
-                :class:`GenericSubproblemSolver`.
-            **kwargs: Additional optional parameters handled by
-                initializer of base class :class:`.Optimizer`.
-        """
-        N = len(g_list)
-        if len(C_list) != N:
-            raise ValueError(f"len(C_list)={len(C_list)} not equal to len(g_list)={N}.")
-        if len(rho_list) != N:
-            raise ValueError(f"len(rho_list)={len(rho_list)} not equal to len(g_list)={N}.")
-
-        self.f: Functional = f
-        self.g_list: List[Functional] = g_list
-        self.C_list: List[LinearOperator] = C_list
-        self.rho_list: List[float] = rho_list
-        self.alpha: float = alpha
-
-        if subproblem_solver is None:
-            subproblem_solver = GenericSubproblemSolver()
-        self.subproblem_solver: SubproblemSolver = subproblem_solver
-        self.subproblem_solver.internal_init(self)
-
-        if x0 is None:
-            input_shape = C_list[0].input_shape
-            dtype = C_list[0].input_dtype
-            x0 = snp.zeros(input_shape, dtype=dtype)
-        self.x = x0
-        self.z_list, self.z_list_old = self.z_init(self.x)
-        self.u_list = self.u_init(self.x)
-
-        super().__init__(**kwargs)
-
     def _working_vars_finite(self) -> bool:
         """Determine where ``NaN`` of ``Inf`` encountered in solve.
 
@@ -197,10 +141,6 @@ class ADMM(Optimizer):
 
         return itstat_fields, itstat_attrib
 
-    def minimizer(self):
-        """Return current estimate of the functional mimimizer."""
-        return self.x
-
     def objective(
         self,
         x: Optional[Union[Array, BlockArray]] = None,
@@ -244,31 +184,6 @@ class ADMM(Optimizer):
         for g, z in zip(self.g_list, z_list):
             out += g(z)
         return out
-
-    def norm_primal_residual(self, x: Optional[Union[Array, BlockArray]] = None) -> float:
-        r"""Compute the :math:`\ell_2` norm of the primal residual.
-
-        Compute the :math:`\ell_2` norm of the primal residual
-
-        .. math::
-            \left( \sum_{i=1}^N \rho_i \left\| C_i \mb{x} -
-            \mb{z}_i^{(k)} \right\|_2^2\right)^{1/2} \;.
-
-        Args:
-            x: Point at which to evaluate primal residual. If ``None``,
-                the primal residual is evaluated at the current iterate
-                :code:`self.x`.
-
-        Returns:
-            Norm of primal residual.
-        """
-        if x is None:
-            x = self.x
-
-        sum = 0.0
-        for rhoi, Ci, zi in zip(self.rho_list, self.C_list, self.z_list):
-            sum += rhoi * norm(Ci(self.x) - zi) ** 2
-        return snp.sqrt(sum)
 
     def norm_dual_residual(self) -> float:
         r"""Compute the :math:`\ell_2` norm of the dual residual.
