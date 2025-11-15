@@ -346,13 +346,8 @@ def cg(
         M = lambda x: x
 
     x = x0
-    Ax = A(x0)
-    bn = snp.linalg.norm(b)
     r = b - Ax
-    z = M(r)
     p = z
-    num = snp.sum(r.conj() * z)
-    ii = 0
 
     # termination tolerance (uses the "non-legacy" form of scicpy.sparse.linalg.cg)
     termination_tol_sq = snp.maximum(tol * bn, atol) ** 2
@@ -367,7 +362,6 @@ def cg(
         num = snp.sum(r.conj() * z)
         beta = num / num_old
         p = z + beta * p
-        ii += 1
 
     if info:
         return (x, {"num_iter": ii, "rel_res": snp.sqrt(num).real / bn})
