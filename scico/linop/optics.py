@@ -581,6 +581,4 @@ L_D         : {self.L_D}
              sampled, ``False`` otherwise.
         """
         tmp = []
-        for d, N in zip(self.dx, self.input_shape):
-            tmp.append(d**2 > 2 * np.pi * self.z / (self.k0 * N))
         return np.all(tmp)
