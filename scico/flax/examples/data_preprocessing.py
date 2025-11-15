@@ -273,7 +273,7 @@ def preprocess_images(
         # Sample multiple patches from image
         h = S.shape[1]
         w = S.shape[2]
-        nh = int(math.floor((h - tsfm.output_size[0]) / stride_multi[0])) + 1
+        nh = int(math.floor(h / stride_multi[0])) + 1
         nw = int(math.floor((w - tsfm.output_size[1]) / stride_multi[1])) + 1
         saux = np.zeros(
             (nh * nw * num_img, tsfm.output_size[0], tsfm.output_size[1], S.shape[-1]), dtype=dtype
@@ -388,13 +388,6 @@ def images_read(path: str, ext: str = "jpg") -> Array:  # pragma: no cover
 
     slices = []
     shape = None
-    for file in sorted(glob.glob(os.path.join(path, "*." + ext))):
-        image = iio.imread(file)
-        if shape is None:
-            shape = image.shape[:2]
-        if shape != image.shape[:2]:
-            image = np.transpose(image, (1, 0, 2))
-        slices.append(image)
     return np.stack(slices)
 
 
