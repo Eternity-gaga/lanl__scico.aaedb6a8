@@ -125,9 +125,6 @@ class MatrixOperator(LinearOperator):
 
         return self._eval(other)
 
-    def _eval(self, other):
-        return self.A @ other
-
     def gram(self, other):
         return self.A.conj().T @ self.A @ other
 
@@ -235,9 +232,6 @@ class MatrixOperator(LinearOperator):
         elements.
         """
         return MatrixOperator(A=self.A.conj())
-
-    def adj(self, y):
-        return self.A.conj().T @ y
 
     def to_array(self):
         """Return a :class:`numpy.ndarray` containing `self.A`."""
