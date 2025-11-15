@@ -219,9 +219,6 @@ class DnCNN(FlaxMap):
         """
 
         self.variant = variant
-
-        if variant not in ["6L", "6M", "6H", "17L", "17M", "17H", "6N", "17N"]:
-            raise ValueError(f"Invalid value {variant} of parameter variant.")
         if variant[0] == "6":
             nlayer = 6
         else:
