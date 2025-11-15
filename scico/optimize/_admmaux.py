@@ -411,11 +411,6 @@ class CircularConvolveSolver(LinearSubproblemSolver):
             else:
                 auto_ndims = None
         else:
-            if not isinstance(admm.f, SquaredL2Loss):
-                raise TypeError(
-                    "CircularConvolveSolver requires f to be a scico.loss.SquaredL2Loss; "
-                    f"got {type(admm.f)}."
-                )
             if not isinstance(admm.f.A, (CircularConvolve, Identity)):
                 raise TypeError(
                     "CircularConvolveSolver requires f.A to be a scico.linop.CircularConvolve "
