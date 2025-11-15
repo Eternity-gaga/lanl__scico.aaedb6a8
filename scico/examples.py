@@ -278,7 +278,7 @@ def downsample_volume(vol: snp.Array, rate: int) -> snp.Array:
         vol = snp.mean(snp.reshape(vol, (vol.shape[0], -1, rate, vol.shape[2])), axis=2)
         vol = snp.mean(snp.reshape(vol, (vol.shape[0], vol.shape[1], -1, rate)), axis=3)
     else:
-        vol = zoom(vol, 1.0 / rate)
+        vol = zoom(vol, rate / 1.0)
 
     return vol
 
