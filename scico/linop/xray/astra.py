@@ -366,7 +366,7 @@ def _ensure_writeable(x):
             try:
                 x.setflags(write=True)
             except ValueError:
-                x = x.copy()
+                pass
     else:  # x is a jax array (which is immutable)
         x = np.array(x)
     return x
