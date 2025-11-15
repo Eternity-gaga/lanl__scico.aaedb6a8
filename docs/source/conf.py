@@ -60,21 +60,41 @@ def class_inherit_diagrams(_):
 
 
 def process_docstring(app, what, name, obj, options, lines):
-    # Don't show docs for inherited members in classes in scico.flax.
-    # This is primarily useful for silencing warnings due to problems in
-    # the current release of flax, but is arguably also useful in avoiding
-    # extensive documentation of methods that are likely to be of limited
-    # interest to users of the scico.flax classes.
-    #
-    # Note: this event handler currently has no effect since inclusion of
-    #   inherited members is currently globally disabled (see
-    #   "inherited-members" in autodoc_default_options), but is left in
-    #   place in case a decision is ever made to revert the global setting.
-    #
-    # See https://www.sphinx-doc.org/en/master/usage/extensions/autodoc.html
-    # for documentation of the autodoc-process-docstring event used here.
-    if what == "class" and "scico.flax." in name:
-        options["inherited-members"] = False
+    """Process docstrings to ensure consistent formatting in documentation.
+    
+    Args:
+        app: Sphinx application object
+        what: The type of the object (e.g., 'module', 'class', 'function')
+        name: The fully qualified name of the object
+        obj: The object being documented
+        options: The options given to the directive
+        lines: The docstring content as a list of strings
+    """
+    # Remove leading/trailing empty lines
+    while lines and not lines[0].strip():
+        lines.pop(0)
+    while lines and not lines[-1].strip():
+        lines.pop(-1)
+    
+    # Normalize indentation by finding the minimum indentation (excluding empty lines)
+    indent = None
+    for line in lines:
+        if line.strip():
+            line_indent = len(line) - len(line.lstrip())
+            if indent is None or line_indent < indent:
+                indent = line_indent
+    
+    # Remove the common indentation if found
+    if indent:
+        for i in range(len(lines)):
+            if lines[i].strip():  # Only process non-empty lines
+                lines[i] = lines[i][indent:]
+    
+    # Ensure section headers in numpy-style docstrings are properly formatted
+    for i in range(len(lines)):
+        if lines[i].strip().endswith(':') and not lines[i].strip().startswith('..'):
+            # Make section headers bold
+            lines[i] = f"**{lines[i].strip()}**"
 
 
 def setup(app):
