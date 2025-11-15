@@ -107,9 +107,6 @@ class CircularConvolve(LinearOperator):
             self.ndims = len(input_shape)
         else:
             self.ndims = ndims
-
-        if h_is_dft and h_center is not None:
-            raise ValueError("Parameter h_center must be None when h_is_dft=True.")
         self.h_center = h_center
 
         if h_is_dft:
