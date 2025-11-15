@@ -23,12 +23,8 @@ from scico.typing import ArrayIndex, Axes, AxisIndex, BlockShape, DType, Shape
 from ._blockarray import BlockArray
 
 
-def normalize_axes(
-    axes: Axes,
-    shape: Optional[Shape] = None,
-    default: Optional[List[int]] = None,
-    sort: bool = False,
-) -> Sequence[int]:
+def normalize_axes(axes: Axes, shape: Optional[Shape]=None, default:
+    Optional[List[int]]=None, sort: bool=False) ->Sequence[int]:
     """Normalize `axes` to a sequence and optionally ensure correctness.
 
     Normalize `axes` to a tuple or list and (optionally) ensure that
@@ -50,34 +46,40 @@ def normalize_axes(
         will only be a list if the input is a list or if the input is
         ``None`` and `defaults` is a list.
     """
-
+    # Handle None case
     if axes is None:
+        if shape is None:
+            raise ValueError("shape must be specified if axes is None")
         if default is None:
-            if shape is None:
-                raise ValueError(
-                    "Parameter axes cannot be None without a default or shape specified."
-                )
-            axes = tuple(range(len(shape)))
-        else:
-            axes = default
-    elif isinstance(axes, (list, tuple)):
-        axes = axes
-    elif isinstance(axes, int):
-        axes = (axes,)
-    else:
-        raise ValueError(f"Could not understand axes {axes} as a list of axes.")
+            default = list(range(len(shape))) if isinstance(default, list) else tuple(range(len(shape)))
+        axes = default
+    
+    # Convert single int to sequence
+    if isinstance(axes, int):
+        axes = [axes]
+    
+    # Convert to list for processing
+    axes_list = list(axes)
+    
+    # Validate axes against shape if provided
     if shape is not None:
-        if min(axes) < 0:
-            axes = tuple([len(shape) + a if a < 0 else a for a in axes])
-        if max(axes) >= len(shape):
-            raise ValueError(
-                f"Invalid axes {axes} specified; each axis must be less than `len(shape)`={len(shape)}."
-            )
-    if len(set(axes)) != len(axes):
-        raise ValueError(f"Duplicate value in axes {axes}; each axis must be unique.")
+        ndim = len(shape)
+        for i, ax in enumerate(axes_list):
+            if ax < -ndim or ax >= ndim:
+                raise ValueError(f"Axis {ax} is out of bounds for array of dimension {ndim}")
+            # Convert negative indices to positive
+            if ax < 0:
+                axes_list[i] = ax + ndim
+    
+    # Remove duplicates and sort if requested
+    axes_list = list(dict.fromkeys(axes_list))  # preserves order while removing duplicates
     if sort:
-        axes = tuple(sorted(axes))
-    return axes
+        axes_list.sort()
+    
+    # Determine return type (list or tuple)
+    if isinstance(axes, list) or (axes is None and isinstance(default, list)):
+        return axes_list
+    return tuple(axes_list)
 
 
 def slice_length(length: int, idx: AxisIndex) -> Optional[int]:
