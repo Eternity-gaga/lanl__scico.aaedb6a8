@@ -180,6 +180,27 @@ def run(
 class Tuner(ray.tune.Tuner):
     """Simplified interface for :class:`ray.tune.Tuner`."""
 
+    def fit(self) -> ResultGrid:
+        """Initialize ray and call :meth:`ray.tune.Tuner.fit`.
+
+        Initialize ray if not already initialized, and call
+        :meth:`ray.tune.Tuner.fit`. If ray was not previously initialized,
+        shut it down after fit process has completed.
+
+        Returns:
+           Result of parameter search.
+        """
+        ray_init = ray.is_initialized()
+        if not ray_init:
+            ray.init(logging_level=logging.ERROR)
+
+        results = super().fit()
+
+        if not ray_init:
+            ray.shutdown()
+
+        return results
+
     def __init__(
         self,
         trainable: Union[Type[ray.tune.Trainable], Callable],
@@ -299,24 +320,3 @@ class Tuner(ray.tune.Tuner):
             run_config=run_config,
             **kwargs,
         )
-
-    def fit(self) -> ResultGrid:
-        """Initialize ray and call :meth:`ray.tune.Tuner.fit`.
-
-        Initialize ray if not already initialized, and call
-        :meth:`ray.tune.Tuner.fit`. If ray was not previously initialized,
-        shut it down after fit process has completed.
-
-        Returns:
-           Result of parameter search.
-        """
-        ray_init = ray.is_initialized()
-        if not ray_init:
-            ray.init(logging_level=logging.ERROR)
-
-        results = super().fit()
-
-        if not ray_init:
-            ray.shutdown()
-
-        return results
