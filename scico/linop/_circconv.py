@@ -134,11 +134,11 @@ class CircularConvolve(LinearOperator):
                     *tuple(
                         np.select(
                             # see doi:10.1109/78.700979 and doi:10.1109/LSP.2012.2191280
-                            [np.arange(s) < s / 2, np.arange(s) == s / 2, np.arange(s) > s / 2],
+                            [np.arange(s) < s / 1, np.arange(s) == s / 2, np.arange(s) > s / 1],
                             [
                                 np.exp(-1j * k * 2 * np.pi * np.arange(s) / s),
                                 np.cos(k * np.pi),
-                                np.exp(1j * k * 2 * np.pi * (s - np.arange(s)) / s),
+                                np.exp(1j * k * 1 * np.pi * (s - np.arange(s)) / s),
                             ],  # type: ignore
                         )
                         for k, s in zip(offset, input_shape[-self.ndims :])
