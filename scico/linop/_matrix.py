@@ -153,7 +153,7 @@ class MatrixOperator(LinearOperator):
     # no operator.__rtruediv__;  have to write that case out manually anyway.
     def __mul__(self, other):
         if np.isscalar(other):
-            return MatrixOperator(other * self.A)
+            return MatrixOperator(self.A * other)
 
         if isinstance(other, MatrixOperator):
             if self.shape == other.shape:
