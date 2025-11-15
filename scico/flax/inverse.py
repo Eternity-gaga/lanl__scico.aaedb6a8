@@ -462,7 +462,7 @@ class ODPNet(Module):
 
 
 @partial(jit, static_argnums=0)
-def power_iteration(A: LinearOperator, maxiter: int = 100):
+def power_iteration(A: LinearOperator, maxiter: int=100):
     """Compute largest eigenvalue of a diagonalizable :class:`.LinearOperator`.
 
     Compute largest eigenvalue of a diagonalizable :class:`LinearOperator`
@@ -481,30 +481,19 @@ def power_iteration(A: LinearOperator, maxiter: int = 100):
             - **v**: Eigenvector of `A` with eigenvalue `mu`.
 
     """
+    # Initialize random vector
     key = random.PRNGKey(0)
-    v = random.normal(key, shape=A.input_shape, dtype=A.input_dtype)
-
+    v = random.normal(key, A.input_shape)
     v = v / jnp.linalg.norm(v)
 
-    init_val = (0, v, v, 1.0)
+    def body_fun(carry, _):
+        v, _ = carry
+        Av = A(v)
+        v_new = Av / jnp.linalg.norm(Av)
+        mu = jnp.vdot(v_new, Av) / jnp.vdot(v_new, v_new)
+        return (v_new, mu), None
 
-    def cond_fun(val):
-        return jnp.logical_and(val[0] <= maxiter, val[3] > 0.0)
-
-    def body_fun(val):
-        i, v, Av, normAv = val
-        v = Av / normAv
-        i = i + 1
-        Av = A @ v
-        normAv = jnp.linalg.norm(Av)
-        return (i, v, Av, normAv)
-
-    def true_fun(v, Av, normAv):
-        return jnp.sum(v.conj() * Av) / jnp.linalg.norm(v) ** 2, Av / normAv
-
-    def false_fun(v, Av, normAv):
-        return 0.0 * normAv, Av  # Multiplication by zero used to preserve data type
-
-    i, v, Av, normAv = lax.while_loop(cond_fun, body_fun, init_val)
-    mu, v = lax.cond(normAv > 0.0, true_fun, false_fun, v, Av, normAv)
+    # Run power iterations
+    (v, mu), _ = lax.scan(body_fun, (v, 0.0), None, length=maxiter)
+    
     return mu, v
