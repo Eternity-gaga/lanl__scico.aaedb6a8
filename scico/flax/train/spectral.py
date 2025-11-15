@@ -66,11 +66,18 @@ def estimate_spectral_norm(
     v0 = jnp.zeros_like(f(u0))
 
     def fun(carry, _):
+        """Power iteration step for spectral norm estimation.
+    
+        Args:
+            carry: Tuple containing current (u, v) vectors
+            _: Unused scan parameter
+        
+        Returns:
+            Updated (u, v) vectors
+        """
         u, v = carry
-        v, f_vjp = jax.vjp(f, u)
-        v = _l2_normalize(v, eps)
-        (u,) = f_vjp(v)
-        u = _l2_normalize(u, eps)
+        v = _l2_normalize(f(u))
+        u = _l2_normalize(jax.grad(lambda x: jnp.vdot(v, f(x)))(u))
         return (u, v), None
 
     (u, v), _ = lax.scan(fun, (u0, v0), xs=None, length=n_steps)
