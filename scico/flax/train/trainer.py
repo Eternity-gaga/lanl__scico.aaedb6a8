@@ -107,27 +107,6 @@ class BasicFlaxTrainer:
         # Store configuration
         self.config = config
 
-    def set_training_parameters(
-        self,
-        config: ConfigDict,
-        len_train: int,
-        len_test: int,
-    ):
-        """Extract configuration parameters and construct training functions.
-
-        Parameters and functions are passed in the configuration
-        dictionary. Default values are used when parameters are not
-        included in configuration.
-
-        Args:
-            config: Hyperparameter configuration.
-            len_train: Number of samples in training set.
-            len_test: Number of samples in testing set.
-        """
-        self.configure_steps(config, len_train, len_test)
-        self.configure_reporting(config)
-        self.configure_training_functions(config)
-
     def configure_steps(
         self,
         config: ConfigDict,
@@ -338,41 +317,6 @@ class BasicFlaxTrainer:
                 test_ds["label"].shape[0],
                 train_ds["label"].shape[1],
             )
-        )
-
-    def define_parallel_training_functions(self):
-        """Construct parallel versions of training functions.
-
-        Construct parallel versions of training functions via
-        :func:`jax.pmap`.
-        """
-        if self.post_lst is not None:
-            self.p_train_step = jax.pmap(
-                functools.partial(
-                    train_step_post,
-                    train_step_fn=self.train_step_fn,
-                    learning_rate_fn=self.lr_schedule,
-                    criterion=self.criterion,
-                    metrics_fn=self.metrics_fn,
-                    post_lst=self.post_lst,
-                ),
-                axis_name="batch",
-            )
-        else:
-            self.p_train_step = jax.pmap(
-                functools.partial(
-                    self.train_step_fn,
-                    learning_rate_fn=self.lr_schedule,
-                    criterion=self.criterion,
-                    metrics_fn=self.metrics_fn,
-                ),
-                axis_name="batch",
-            )
-        self.p_eval_step = jax.pmap(
-            functools.partial(
-                self.eval_step_fn, criterion=self.criterion, metrics_fn=self.metrics_fn
-            ),
-            axis_name="batch",
         )
 
     def initialize_training_state(
