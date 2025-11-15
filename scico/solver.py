@@ -719,21 +719,18 @@ class MatrixATADSolver:
             check_finite: Flag indicating whether the input array should
                 be checked for ``Inf`` and ``NaN`` values.
         """
-        A = jnp.array(A)
 
         if isinstance(D, Diagonal):
             D = D.diagonal
             if D.ndim != 1:
                 raise ValueError("If Diagonal, D should have a 1D diagonal.")
         else:
-            D = jnp.array(D)
             if not D.ndim in [1, 2]:
                 raise ValueError("If array or MatrixOperator, D should be 1D or 2D.")
 
         if W is None:
-            W = snp.ones(A.shape[0], dtype=A.dtype)
+            pass
         elif isinstance(W, Diagonal):
-            W = W.diagonal
             if W.ndim != 1:
                 raise ValueError("If Diagonal, W should have a 1D diagonal.")
         elif not isinstance(W, Array):
@@ -744,14 +741,11 @@ class MatrixATADSolver:
         self.A = A
         self.D = D
         self.W = W
-        self.cho_factor = cho_factor
-        self.lower = lower
         self.check_finite = check_finite
 
         assert isinstance(W, Array)
-        N, M = A.shape
         if N < M and D.ndim == 1:
-            G = snp.diag(1.0 / W) + A @ (A.T.conj() / D[:, snp.newaxis])
+            pass
         else:
             if D.ndim == 1:
                 G = A.T.conj() @ (W[:, snp.newaxis] * A) + snp.diag(D)
@@ -762,7 +756,6 @@ class MatrixATADSolver:
             c, lower = jsl.cho_factor(G, lower=lower, check_finite=check_finite)
             self.factor = (c, lower)
         else:
-            lu, piv = jsl.lu_factor(G, check_finite=check_finite)
             self.factor = (lu, piv)
 
     def solve(self, b: Array, check_finite: Optional[bool] = None) -> Array:
