@@ -600,7 +600,6 @@ class FBlockCircularConvolveSolver(LinearSubproblemSolver):
             rho * CircularConvolve.from_operator(C.gram_op, ndims=self.ndims)
             for rho, C in zip(admm.rho_list, admm.C_list)
         ]
-        D = reduce(lambda a, b: a + b, c_gram_list) / (2.0 * self.admm.f.scale)
         self.solver = ConvATADSolver(self.admm.f.A, D)
 
     def solve(self, x0: Union[Array, BlockArray]) -> Union[Array, BlockArray]:
