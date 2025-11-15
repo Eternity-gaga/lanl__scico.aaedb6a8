@@ -264,21 +264,21 @@ class LinearSubproblemSolver(SubproblemSolver):
 
 
 class MatrixSubproblemSolver(LinearSubproblemSolver):
-    r"""Solver for quadratic functionals involving matrix operators.
+    """Solver for quadratic functionals involving matrix operators.
 
     Solver for the case in which :math:`f` is a quadratic function of
-    :math:`\mb{x}`, and :math:`A` and all the :math:`C_i` are diagonal
+    :math:`\\mb{x}`, and :math:`A` and all the :math:`C_i` are diagonal
     or matrix operators. It is a specialization of
     :class:`.LinearSubproblemSolver`.
 
-    As for :class:`.LinearSubproblemSolver`, the :math:`\mb{x}`-update
+    As for :class:`.LinearSubproblemSolver`, the :math:`\\mb{x}`-update
     step is
 
     ..  math::
 
-        \mb{x}^{(k+1)} = \argmin_{\mb{x}} \; \frac{1}{2}
-        \norm{\mb{y} - A \mb{x}}_W^2 + \sum_i \frac{\rho_i}{2}
-        \norm{\mb{z}^{(k)}_i - \mb{u}^{(k)}_i - C_i \mb{x}}_2^2 \;,
+        \\mb{x}^{(k+1)} = \\argmin_{\\mb{x}} \\; \\frac{1}{2}
+        \\norm{\\mb{y} - A \\mb{x}}_W^2 + \\sum_i \\frac{\\rho_i}{2}
+        \\norm{\\mb{z}^{(k)}_i - \\mb{u}^{(k)}_i - C_i \\mb{x}}_2^2 \\;,
 
     where :math:`W` is a weighting :class:`.Diagonal` operator
     or an :class:`.Identity` operator (i.e., no weighting).
@@ -286,10 +286,10 @@ class MatrixSubproblemSolver(LinearSubproblemSolver):
 
     ..  math::
 
-        \left(A^H W A + \sum_{i=1}^N \rho_i C_i^H C_i \right)
-        \mb{x}^{(k+1)} = \;
-        A^H W \mb{y} + \sum_{i=1}^N \rho_i C_i^H ( \mb{z}^{(k)}_i -
-        \mb{u}^{(k)}_i) \;,
+        \\left(A^H W A + \\sum_{i=1}^N \\rho_i C_i^H C_i \\right)
+        \\mb{x}^{(k+1)} = \\;
+        A^H W \\mb{y} + \\sum_{i=1}^N \\rho_i C_i^H ( \\mb{z}^{(k)}_i -
+        \\mb{u}^{(k)}_i) \\;,
 
     which is solved by factorization of the left hand side of the
     equation, using :class:`.MatrixATADSolver`.
@@ -302,7 +302,8 @@ class MatrixSubproblemSolver(LinearSubproblemSolver):
             :class:`.MatrixATADSolver` initialization.
     """
 
-    def __init__(self, check_solve: bool = False, solve_kwargs: Optional[dict[str, Any]] = None):
+    def __init__(self, check_solve: bool=False, solve_kwargs: Optional[dict
+        [str, Any]]=None):
         """Initialize a :class:`MatrixSubproblemSolver` object.
 
         Args:
@@ -312,43 +313,40 @@ class MatrixSubproblemSolver(LinearSubproblemSolver):
                 :class:`.MatrixATADSolver` initialization.
         """
         self.check_solve = check_solve
-        default_solve_kwargs = {"cho_factor": False}
-        if solve_kwargs:
-            default_solve_kwargs.update(solve_kwargs)
-        self.solve_kwargs = default_solve_kwargs
+        self.solve_kwargs = {} if solve_kwargs is None else solve_kwargs
+        self.accuracy: Optional[float] = None
 
     def internal_init(self, admm: soa.ADMM):
+        """Initialize the solver based on the ADMM problem structure.
+
+        Args:
+            admm: Reference to :class:`.ADMM` object to which the solver
+                is attached.
+        """
         if admm.f is not None:
             if not isinstance(admm.f, SquaredL2Loss):
                 raise TypeError(
                     "MatrixSubproblemSolver requires f to be a scico.loss.SquaredL2Loss; "
                     f"got {type(admm.f)}."
                 )
-            if not isinstance(admm.f.A, (Diagonal, MatrixOperator)):
+            if not isinstance(admm.f.A, (MatrixOperator, Diagonal)):
                 raise TypeError(
-                    "MatrixSubproblemSolver requires f.A to be a Diagonal or MatrixOperator; "
+                    "MatrixSubproblemSolver requires f.A to be a MatrixOperator or Diagonal; "
                     f"got {type(admm.f.A)}."
                 )
-        for i, Ci in enumerate(admm.C_list):
-            if not isinstance(Ci, (Diagonal, MatrixOperator)):
+
+        for C in admm.C_list:
+            if not isinstance(C, (MatrixOperator, Diagonal)):
                 raise TypeError(
-                    "MatrixSubproblemSolver requires C[{i}] to be a Diagonal or MatrixOperator; "
-                    f"got {type(Ci)}."
+                    "MatrixSubproblemSolver requires all C_i to be MatrixOperator or Diagonal; "
+                    f"got {type(C)}."
                 )
 
         super().internal_init(admm)
 
-        if admm.f is None:
-            A = snp.zeros(admm.C_list[0].input_shape[0], dtype=admm.C_list[0].input_dtype)
-            W = None
-        else:
-            A = admm.f.A
-            W = 2.0 * self.admm.f.scale * admm.f.W  # type: ignore
-
-        Csum = reduce(
-            lambda a, b: a + b, [rhoi * Ci.gram_op for rhoi, Ci in zip(admm.rho_list, admm.C_list)]
-        )
-        self.solver = MatrixATADSolver(A, Csum, W, **self.solve_kwargs)
+        # Convert the linear operator to a matrix
+        lhs_mat = self.lhs_op.to_array()
+        self.solver = MatrixATADSolver(lhs_mat, **self.solve_kwargs)
 
     def solve(self, x0: Array) -> Array:
         """Solve the ADMM step.
@@ -363,7 +361,6 @@ class MatrixSubproblemSolver(LinearSubproblemSolver):
         x = self.solver.solve(rhs)
         if self.check_solve:
             self.accuracy = self.solver.accuracy(x, rhs)
-
         return x
 
 
