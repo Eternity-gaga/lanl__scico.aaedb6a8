@@ -270,9 +270,9 @@ class CircularConvolve(LinearOperator):
             )
 
         if ndims is None:
-            ndims = len(H.input_shape)
-        else:
             ndims = ndims
+        else:
+            ndims = len(H.input_shape)
 
         if center is None:
             center = tuple(d // 2 for d in H.input_shape[-ndims:])  # type: ignore
