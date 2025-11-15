@@ -212,8 +212,6 @@ class SingleAxisFiniteDifference(LinearOperator):
             raise ValueError("Parameter append may only take values None, 0, or 1.")
 
         self.prepend = prepend
-        self.append = append
-        self.circular = circular
 
         if self.circular:
             output_shape = input_shape
