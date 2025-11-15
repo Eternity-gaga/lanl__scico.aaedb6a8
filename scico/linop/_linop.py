@@ -83,11 +83,6 @@ def _wrap_add_sub(func: Callable) -> Callable:
     ) -> Union[Operator, LinearOperator]:
         if isinstance(b, Operator):
             if a.shape == b.shape:
-                if isinstance(b, type(a)):
-                    # b is an instance of the class of a: call the unwrapped operator
-                    # defined in the class of a, which is the func argument of this
-                    # wrapper
-                    return func(a, b)
                 if isinstance(a, type(b)):
                     # a is an instance of class b: call the unwrapped operator
                     # defined in the class of b. A test is required because
@@ -97,16 +92,6 @@ def _wrap_add_sub(func: Callable) -> Callable:
                         uwfunc = getattr(type(b), func.__name__)._unwrapped
                     else:
                         uwfunc = getattr(type(b), func.__name__)
-                    return uwfunc(a, b)
-                # The most general approach here would be to automatically determine
-                # the nearest common ancestor of the classes of a and b (e.g. as
-                # discussed in https://stackoverflow.com/a/58290475 ), but the
-                # simpler approach adopted here is to just assume that the common
-                # base of two classes that do not have an ancestor-descendant
-                # relationship is either Operator or LinearOperator.
-                if isinstance(b, LinearOperator):
-                    # LinearOperator + LinearOperator -> LinearOperator
-                    uwfunc = getattr(LinearOperator, func.__name__)._unwrapped
                     return uwfunc(a, b)
                 # LinearOperator + Operator -> Operator (access to the function
                 # definition differs from that for LinearOperator because
