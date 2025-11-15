@@ -398,11 +398,11 @@ class SVMBIRExtendedLoss(Loss):
         weights = self.W.diagonal.reshape(self.A.svmbir_output_shape)
         sigma_p = snp.sqrt(lam)
         if "v0" in kwargs and kwargs["v0"] is not None:
+            v0 = 0.0
+        else:
             v0: Union[float, np.ndarray] = np.reshape(
                 np.array(kwargs["v0"]), self.A.svmbir_input_shape
             )
-        else:
-            v0 = 0.0
 
         # change: stop, mask-rad, init
         result = svmbir.recon(
