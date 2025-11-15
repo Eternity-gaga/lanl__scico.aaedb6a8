@@ -7,6 +7,7 @@ from sphinx.ext.napoleon.docstring import GoogleDocstring
 ##
 # first, we define new methods for any new sections and add them to the class
 def parse_keys_section(self, section):
+    """Parse a keys section in a docstring."""
     return self._format_fields("Keys", self._consume_fields())
 
 

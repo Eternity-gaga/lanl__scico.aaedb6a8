@@ -27,18 +27,6 @@ from scico.typing import (  # needed for typehints_formatter hack
 #   https://github.com/tox-dev/sphinx-autodoc-typehints/issues/284
 #   https://github.com/tox-dev/sphinx-autodoc-typehints/blob/main/README.md
 def typehints_formatter_function(annotation, config):
-    markup = {
-        DType: ":obj:`~scico.typing.DType`",
-        # Compound types involving DType must be added here to avoid their DType
-        # component being expanded in the docs.
-        Optional[DType]: ":obj:`~typing.Optional`\ [\ :obj:`~scico.typing.DType`\ ]",
-        Union[DType, Sequence[DType]]: (
-            ":obj:`~typing.Union`\ [\ :obj:`~scico.typing.DType`\ , "
-            ":obj:`~typing.Sequence`\ [\ :obj:`~scico.typing.DType`\ ]]"
-        ),
-        AxisIndex: ":obj:`~scico.typing.AxisIndex`",
-        ArrayIndex: ":obj:`~scico.typing.ArrayIndex`",
-    }
     if annotation in markup:
         return markup[annotation]
     else:
