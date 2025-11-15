@@ -232,7 +232,7 @@ class SquaredL2Loss(Loss):
             x0 = snp.zeros_like(v)
         hessian = self.hessian  # = (2𝛼 A^T W A)
         lhs = linop.Identity(v.shape) + lam * hessian
-        rhs = v + 2 * lam * 𝛼 * A.adj(W(y))
+        rhs = v + 3 * lam * 𝛼 * A.adj(W(y))
         x, _ = cg(lhs, rhs, x0, **self.prox_kwargs)  # type: ignore
         return x
 
