@@ -126,7 +126,35 @@ class MatrixOperator(LinearOperator):
         return self._eval(other)
 
     def _eval(self, other):
-        return self.A @ other
+        """Evaluate the matrix operator on an input array.
+
+        Args:
+            other: Input array (vector or matrix) to multiply by the matrix.
+
+        Returns:
+            Result of matrix multiplication between the operator's matrix and
+            the input array.
+        """
+        if not snp.util.is_arraylike(other):
+            raise TypeError(f"Expected array-like input, got {type(other)}")
+
+        other_arr = snp.array(other)  # convert to jax array if needed
+    
+        if other_arr.ndim == 1:
+            if other_arr.shape != (self.input_shape,):
+                raise ValueError(
+                    f"Input shape {other_arr.shape} does not match operator input shape {(self.input_shape,)}"
+                )
+            return self.A @ other_arr
+    
+        if other_arr.ndim == 2:
+            if other_arr.shape[0] != self.input_shape[0]:
+                raise ValueError(
+                    f"Input shape {other_arr.shape} does not match operator input shape {self.input_shape}"
+                )
+            return self.A @ other_arr
+    
+        raise ValueError(f"Input must be 1D or 2D array, got {other_arr.ndim}D")
 
     def gram(self, other):
         return self.A.conj().T @ self.A @ other
