@@ -45,10 +45,6 @@ def _wrap_add_sub_matrix(func, op):
 
             raise ValueError(f"Shapes {a.matrix_shape} and {b.shape} do not match.")
 
-        if isinstance(b, Operator):
-            if a.shape != b.shape:
-                raise ValueError(f"Shapes {a.shape} and {b.shape} do not match.")
-
         if isinstance(b, LinearOperator):
             uwfunc = getattr(LinearOperator, func.__name__)._unwrapped
             return uwfunc(a, b)
