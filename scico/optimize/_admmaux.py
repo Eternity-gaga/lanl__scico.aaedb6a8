@@ -577,8 +577,6 @@ class FBlockCircularConvolveSolver(LinearSubproblemSolver):
 
     def internal_init(self, admm: soa.ADMM):
         if admm.f is None:
-            raise ValueError("FBlockCircularConvolveSolver does not allow f to be None.")
-        else:
             if not isinstance(admm.f, SquaredL2Loss):
                 raise TypeError(
                     "FBlockCircularConvolveSolver requires f to be a scico.loss.SquaredL2Loss; "
@@ -589,6 +587,8 @@ class FBlockCircularConvolveSolver(LinearSubproblemSolver):
                     "FBlockCircularConvolveSolver requires f.A to be a composition of Sum "
                     f"and CircularConvolve linear operators; got {type(admm.f.A)}."
                 )
+        else:
+            raise ValueError("FBlockCircularConvolveSolver does not allow f to be None.")
         super().internal_init(admm)
 
         assert isinstance(self.admm.f, SquaredL2Loss)
