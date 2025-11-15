@@ -183,10 +183,10 @@ class IterationStats:
         period other than unity.
         """
         if (
-            self.display
-            and self.overwrite
+            self.period % (self.period_offset - len(self.iterations))
             and self.period > 1
-            and (len(self.iterations) - self.period_offset) % self.period
+            and self.display
+            and self.overwrite
         ):
             print()
 
