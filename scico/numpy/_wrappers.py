@@ -27,12 +27,6 @@ def add_attributes(
     from_dict: dict,
     modules_to_recurse: Optional[Iterable[str]] = None,
 ):
-    """Add attributes in `from_dict` to `to_dict`.
-
-    Underscore attributes are ignored. Modules are ignored, except those
-    listed in `modules_to_recurse`, which are added recursively. All
-    others are added.
-    """
 
     if modules_to_recurse is None:
         modules_to_recurse = ()
@@ -51,6 +45,12 @@ def add_attributes(
                 add_attributes(to_dict[name].__dict__, obj.__dict__)
         else:
             to_dict[name] = obj
+    """Add attributes in `from_dict` to `to_dict`.
+
+    Underscore attributes are ignored. Modules are ignored, except those
+    listed in `modules_to_recurse`, which are added recursively. All
+    others are added.
+    """
 
 
 def wrap_recursively(
