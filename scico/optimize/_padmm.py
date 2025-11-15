@@ -504,17 +504,14 @@ class NonLinearPADMM(ProximalADMMBase):
             **kwargs,
         )
 
-    def norm_primal_residual(
-        self,
-        x: Optional[Union[Array, BlockArray]] = None,
-        z: Optional[Union[Array, BlockArray]] = None,
-    ) -> float:
-        r"""Compute the :math:`\ell_2` norm of the primal residual.
+    def norm_primal_residual(self, x: Optional[Union[Array, BlockArray]]=None,
+        z: Optional[Union[Array, BlockArray]]=None) ->float:
+        """Compute the :math:`\\ell_2` norm of the primal residual.
 
-        Compute the :math:`\ell_2` norm of the primal residual
+        Compute the :math:`\\ell_2` norm of the primal residual
 
         .. math::
-            \norm{H(\mb{x}, \mb{z})}_2 \;.
+            \\norm{H(\\mb{x}, \\mb{z})}_2 \\;.
 
         Args:
             x: Point at which to evaluate primal residual. If ``None``,
@@ -532,7 +529,6 @@ class NonLinearPADMM(ProximalADMMBase):
         if x is None:
             x = self.x
             z = self.z
-
         return norm(self.H(x, z))
 
     def norm_dual_residual(self) -> float:
