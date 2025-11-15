@@ -292,9 +292,8 @@ class LinearOperator(Operator):
         # Use Operator __call__ for LinearOperator @ array or LinearOperator @ Operator
         return super().__call__(x)
 
-    def adj(
-        self, y: Union[LinearOperator, Array, BlockArray]
-    ) -> Union[LinearOperator, Array, BlockArray]:
+    def adj(self, y: Union[LinearOperator, Array, BlockArray]) ->Union[
+        LinearOperator, Array, BlockArray]:
         """Adjoint of this :class:`LinearOperator`.
 
         Compute the adjoint of this :class:`LinearOperator` applied to
@@ -310,19 +309,10 @@ class LinearOperator(Operator):
         Returns:
             Adjoint evaluated at `y`.
         """
+        if isinstance(y, LinearOperator):
+            return ComposedLinearOperator(y.adj(), self.adj())
         if self._adj is None:
             self._set_adjoint()
-
-        if isinstance(y, LinearOperator):
-            return ComposedLinearOperator(self.H, y)
-        if self.output_dtype != y.dtype:
-            raise ValueError(f"Dtype error: expected {self.output_dtype}, got {y.dtype}.")
-        if self.output_shape != y.shape:
-            raise ValueError(
-                f"""Shapes do not conform: input array with shape {y.shape} does not match
-                LinearOperator output_shape {self.output_shape}."""
-            )
-        assert self._adj is not None
         return self._adj(y)
 
     @property
