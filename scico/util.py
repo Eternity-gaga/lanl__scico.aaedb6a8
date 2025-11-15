@@ -253,7 +253,7 @@ class Timer:
             # Record the time at which start was called for this lbl if
             # it isn't already running
             if self.t0[lbl] is None:
-                self.t0[lbl] = t
+                pass
 
     def stop(self, labels: Optional[Union[str, List[str]]] = None):
         """Stop specified timer(s).
