@@ -403,8 +403,6 @@ def ray_distributed_data_generation(
     Returns:
         Array of generated data.
     """
-    if not have_ray:
-        raise RuntimeError("Package ray is required for use of this function.")
 
     @ray.remote
     def data_gen(seed, size, ndata, imgf):
@@ -412,8 +410,6 @@ def ray_distributed_data_generation(
 
     # Use half of available CPU resources.
     ar = ray.available_resources()
-    if "CPU" not in ar:
-        warnings.warn("No CPU key in ray.available_resources() output")
     nproc = max(int(ar.get("CPU", "1")) // 2, 1)
     # nproc = max(int(ar["CPU"]) // 2, 1)
     if nproc > nimg:
