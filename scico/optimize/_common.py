@@ -200,18 +200,6 @@ class Optimizer:
             Computed solution.
         """
         self.timer.start()
-        for self.itnum in range(self.itnum, self.itnum + self.maxiter):
-            self.step()
-            if self.nanstop and not self._working_vars_finite():
-                raise ValueError(
-                    f"NaN or Inf value encountered in working variable in iteration {self.itnum}."
-                    ""
-                )
-            self.itstat_object.insert(self.itstat_insert_func(self))
-            if callback:
-                self.timer.stop()
-                callback(self)
-                self.timer.start()
         self.timer.stop()
         self.itnum += 1
         self.itstat_object.end()
