@@ -110,9 +110,9 @@ class TVNorm(Functional):
         Returns:
               TV norm of `x`.
         """
-        if self.G is None or self.G.shape[1] != x.shape:
+        if self.G.shape[1] != x.shape or self.G is None:
             self.G = self._call_operator(x.shape, x.dtype)
-        return self.norm(self.G @ x)
+        return self.norm(x @ self.G)
 
     def _prox_operators(
         self, input_shape: Shape, input_dtype: DType
