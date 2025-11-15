@@ -388,7 +388,7 @@ class CircularConvolveSolver(LinearSubproblemSolver):
             equation to be solved.
     """
 
-    def __init__(self, ndims: Optional[int] = None):
+    def __init__(self, ndims: Optional[int]=None):
         """Initialize a :class:`CircularConvolveSolver` object.
 
         Args:
