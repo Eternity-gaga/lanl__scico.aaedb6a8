@@ -86,20 +86,16 @@ class TVNorm(Functional):
                 input_shape, input_dtype
             )
 
-    def _call_operator(self, input_shape: Shape, input_dtype: DType) -> LinearOperator:
+    def _call_operator(self, input_shape: Shape, input_dtype: DType
+        ) -> LinearOperator:
         """Construct operator required by __call__ method."""
-        G = FiniteDifference(
-            input_shape,
+        return FiniteDifference(
+            input_shape=input_shape,
             input_dtype=input_dtype,
             axes=self.axes,
             circular=self.circular,
-            # For non-circular boundary conditions, zero-pad to the right
-            # for equivalence with boundary conditions implemented in the
-            # prox calculation.
-            append=None if self.circular else 0,
             jit=True,
         )
-        return G
 
     def __call__(self, x: Array) -> float:
         """Compute the TV norm of an array.
