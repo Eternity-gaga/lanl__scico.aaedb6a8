@@ -79,8 +79,8 @@ class BM4D(Functional):
         self.profile = profile
         super().__init__()
 
-    def prox(self, x: Array, lam: float = 1.0, **kwargs) -> Array:  # type: ignore
-        r"""Apply BM4D denoiser.
+    def prox(self, x: Array, lam: float=1.0, **kwargs) ->Array:
+        """Apply BM4D denoiser.
 
         Args:
             x: Input image.
