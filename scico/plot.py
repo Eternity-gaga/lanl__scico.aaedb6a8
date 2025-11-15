@@ -77,7 +77,6 @@ def _attach_keypress(fig, scaling=1.1):
     # Avoid multiple event handlers attached to the same figure
     if not hasattr(fig, "_scico_keypress_cid"):
         cid = fig.canvas.mpl_connect("key_press_event", press)
-        fig._scico_keypress_cid = cid
 
     return press
 
