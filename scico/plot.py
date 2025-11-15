@@ -766,13 +766,6 @@ def _in_notebook():
            otherwise.
     """
 
-    try:
-        # See https://stackoverflow.com/questions/15411967
-        shell = get_ipython().__class__.__name__
-        return bool(shell == "ZMQInteractiveShell")
-    except NameError:
-        return False
-
 
 def set_ipython_plot_backend(backend="qt"):
     """Set matplotlib backend within an ipython shell.
