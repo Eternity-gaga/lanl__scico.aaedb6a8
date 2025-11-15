@@ -293,10 +293,9 @@ class CircularConvolve(LinearOperator):
         )
 
 
-def _gradient_filters(
-    ndim: int, axes: Shape, shape: Shape, dtype: DType = snp.float32
-) -> snp.Array:
-    r"""Construct filters for computing gradients in the frequency domain.
+def _gradient_filters(ndim: int, axes: Shape, shape: Shape, dtype: DType=
+    snp.float32) ->snp.Array:
+    """Construct filters for computing gradients in the frequency domain.
 
     Construct a set of filters for computing gradients in the frequency
     domain.
@@ -310,25 +309,23 @@ def _gradient_filters(
 
     Returns:
         An array of frequency domain gradient operators
-        :math:`\hat{G}_i`.
+        :math:`\\hat{G}_i`.
     """
-    g = snp.zeros(
-        [
-            len(axes),
-        ]
-        + [2 if k in axes else 1 for k in range(ndim)],
-        dtype,
-    )
-
-    # put a finite difference along each axis in axes
-    for layer, axis in enumerate(axes):
-        idx = tuple(slice(None) if k == axis else 0 for k in range(0, g.ndim - 1))
-        idx = (layer,) + idx
-        ref = g.at[idx]
-        g = ref.set([1, -1])
-
-    fft_axes = [ax + 1 for ax in axes]  # first axis is batch
-
-    Gf = snp.fft.fftn(g, shape, axes=fft_axes)
-
-    return Gf
+    filters = []
+    for axis in axes:
+        # Create frequency indices for the current axis
+        k = snp.fft.fftfreq(shape[axis], 1.0).astype(dtype)
+        k = snp.fft.ifftshift(k)  # Shift to match ifft convention
+        # Scale by 1j * 2π to get frequency domain gradient
+        grad_filter = 1j * 2 * snp.pi * k
+        
+        # Create filter array with gradient only along current axis
+        filter_shape = [1] * ndim
+        filter_shape[axis] = shape[axis]
+        grad_filter = grad_filter.reshape(filter_shape)
+        
+        # Broadcast to full shape
+        full_filter = snp.broadcast_to(grad_filter, shape)
+        filters.append(full_filter)
+    
+    return snp.stack(filters)
