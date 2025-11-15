@@ -92,114 +92,11 @@ class PDHG(Optimizer):
           iteration.
     """
 
-    def __init__(
-        self,
-        f: Functional,
-        g: Functional,
-        C: Operator,
-        tau: float,
-        sigma: float,
-        alpha: float = 1.0,
-        x0: Optional[Union[Array, BlockArray]] = None,
-        z0: Optional[Union[Array, BlockArray]] = None,
-        **kwargs,
-    ):
-        r"""Initialize a :class:`PDHG` object.
-
-        Args:
-            f: Functional :math:`f` (usually a loss function).
-            g: Functional :math:`g`.
-            C: Operator :math:`C`.
-            tau: First algorithm parameter.
-            sigma: Second algorithm parameter.
-            alpha: Relaxation parameter.
-            x0: Starting point for :math:`\mb{x}`. If ``None``, defaults
-               to an array of zeros.
-            z0: Starting point for :math:`\mb{z}`. If ``None``, defaults
-               to an array of zeros.
-            **kwargs: Additional optional parameters handled by
-                initializer of base class :class:`.Optimizer`.
-        """
-        self.f: Functional = f
-        self.g: Functional = g
-        self.C: Operator = C
-        self.tau: float = tau
-        self.sigma: float = sigma
-        self.alpha: float = alpha
-
-        if x0 is None:
-            input_shape = C.input_shape
-            dtype = C.input_dtype
-            x0 = snp.zeros(input_shape, dtype=dtype)
-        self.x = x0
-        self.x_old = self.x
-        if z0 is None:
-            input_shape = C.output_shape
-            dtype = C.output_dtype
-            z0 = snp.zeros(input_shape, dtype=dtype)
-        self.z = z0
-        self.z_old = self.z
-
-        super().__init__(**kwargs)
-
-    def _working_vars_finite(self) -> bool:
-        """Determine where ``NaN`` of ``Inf`` encountered in solve.
-
-        Return ``False`` if a ``NaN`` or ``Inf`` value is encountered in
-        a solver working variable.
-        """
-        return snp.all(snp.isfinite(self.x)) and snp.all(snp.isfinite(self.z))
-
-    def _objective_evaluatable(self):
-        """Determine whether the objective function can be evaluated."""
-        return self.f.has_eval and self.g.has_eval
-
     def _itstat_extra_fields(self):
         """Define linearized ADMM-specific iteration statistics fields."""
         itstat_fields = {"Prml Rsdl": "%9.3e", "Dual Rsdl": "%9.3e"}
         itstat_attrib = ["norm_primal_residual()", "norm_dual_residual()"]
         return itstat_fields, itstat_attrib
-
-    def minimizer(self):
-        """Return current estimate of the functional mimimizer."""
-        return self.x
-
-    def objective(
-        self,
-        x: Optional[Union[Array, BlockArray]] = None,
-    ) -> float:
-        r"""Evaluate the objective function.
-
-        Evaluate the objective function
-
-        .. math::
-            f(\mb{x}) + g(C \mb{x}) \;.
-
-        Args:
-            x: Point at which to evaluate objective function. If ``None``,
-                the objective is evaluated at the current iterate
-                :code:`self.x`
-
-        Returns:
-            scalar: Value of the objective function.
-        """
-        if x is None:
-            x = self.x
-        return self.f(x) + self.g(self.C(x))
-
-    def norm_primal_residual(self) -> float:
-        r"""Compute the :math:`\ell_2` norm of the primal residual.
-
-        Compute the :math:`\ell_2` norm of the primal residual
-
-        .. math::
-            \tau^{-1} \norm{\mb{x}^{(k)} - \mb{x}^{(k-1)}}_2 \;.
-
-        Returns:
-            Current norm of primal residual.
-        """
-
-        return norm(self.x - self.x_old) / self.tau  # type: ignore
 
     def norm_dual_residual(self) -> float:
         r"""Compute the :math:`\ell_2` norm of the dual residual.
@@ -215,19 +112,17 @@ class PDHG(Optimizer):
         """
         return norm(self.z - self.z_old) / self.sigma
 
-    def step(self):
-        """Perform a single iteration."""
-        self.x_old = self.x
-        self.z_old = self.z
-        if isinstance(self.C, LinearOperator):
-            proxarg = self.x - self.tau * self.C.conj().T(self.z)
-        else:
-            proxarg = self.x - self.tau * self.C.vjp(self.x, conjugate=True)[1](self.z)
-        self.x = self.f.prox(proxarg, self.tau, v0=self.x)
-        proxarg = self.z + self.sigma * self.C(
-            (1.0 + self.alpha) * self.x - self.alpha * self.x_old
-        )
-        self.z = self.g.conj_prox(proxarg, self.sigma, v0=self.z)
+    def minimizer(self):
+        """Return current estimate of the functional mimimizer."""
+        return self.x
+
+    def _working_vars_finite(self) -> bool:
+        """Determine where ``NaN`` of ``Inf`` encountered in solve.
+
+        Return ``False`` if a ``NaN`` or ``Inf`` value is encountered in
+        a solver working variable.
+        """
+        return snp.all(snp.isfinite(self.x)) and snp.all(snp.isfinite(self.z))
 
     @staticmethod
     def estimate_parameters(
@@ -283,3 +178,108 @@ class PDHG(Optimizer):
         tau = snp.sqrt(factor / ratio) / Cnrm
         sigma = ratio * tau
         return (tau, sigma)
+
+    def step(self):
+        """Perform a single iteration."""
+        self.x_old = self.x
+        self.z_old = self.z
+        if isinstance(self.C, LinearOperator):
+            proxarg = self.x - self.tau * self.C.conj().T(self.z)
+        else:
+            proxarg = self.x - self.tau * self.C.vjp(self.x, conjugate=True)[1](self.z)
+        self.x = self.f.prox(proxarg, self.tau, v0=self.x)
+        proxarg = self.z + self.sigma * self.C(
+            (1.0 + self.alpha) * self.x - self.alpha * self.x_old
+        )
+        self.z = self.g.conj_prox(proxarg, self.sigma, v0=self.z)
+
+    def norm_primal_residual(self) -> float:
+        r"""Compute the :math:`\ell_2` norm of the primal residual.
+
+        Compute the :math:`\ell_2` norm of the primal residual
+
+        .. math::
+            \tau^{-1} \norm{\mb{x}^{(k)} - \mb{x}^{(k-1)}}_2 \;.
+
+        Returns:
+            Current norm of primal residual.
+        """
+
+        return norm(self.x - self.x_old) / self.tau  # type: ignore
+
+    def objective(
+        self,
+        x: Optional[Union[Array, BlockArray]] = None,
+    ) -> float:
+        r"""Evaluate the objective function.
+
+        Evaluate the objective function
+
+        .. math::
+            f(\mb{x}) + g(C \mb{x}) \;.
+
+        Args:
+            x: Point at which to evaluate objective function. If ``None``,
+                the objective is evaluated at the current iterate
+                :code:`self.x`
+
+        Returns:
+            scalar: Value of the objective function.
+        """
+        if x is None:
+            x = self.x
+        return self.f(x) + self.g(self.C(x))
+
+    def _objective_evaluatable(self):
+        """Determine whether the objective function can be evaluated."""
+        return self.f.has_eval and self.g.has_eval
+
+    def __init__(
+        self,
+        f: Functional,
+        g: Functional,
+        C: Operator,
+        tau: float,
+        sigma: float,
+        alpha: float = 1.0,
+        x0: Optional[Union[Array, BlockArray]] = None,
+        z0: Optional[Union[Array, BlockArray]] = None,
+        **kwargs,
+    ):
+        r"""Initialize a :class:`PDHG` object.
+
+        Args:
+            f: Functional :math:`f` (usually a loss function).
+            g: Functional :math:`g`.
+            C: Operator :math:`C`.
+            tau: First algorithm parameter.
+            sigma: Second algorithm parameter.
+            alpha: Relaxation parameter.
+            x0: Starting point for :math:`\mb{x}`. If ``None``, defaults
+               to an array of zeros.
+            z0: Starting point for :math:`\mb{z}`. If ``None``, defaults
+               to an array of zeros.
+            **kwargs: Additional optional parameters handled by
+                initializer of base class :class:`.Optimizer`.
+        """
+        self.f: Functional = f
+        self.g: Functional = g
+        self.C: Operator = C
+        self.tau: float = tau
+        self.sigma: float = sigma
+        self.alpha: float = alpha
+
+        if x0 is None:
+            input_shape = C.input_shape
+            dtype = C.input_dtype
+            x0 = snp.zeros(input_shape, dtype=dtype)
+        self.x = x0
+        self.x_old = self.x
+        if z0 is None:
+            input_shape = C.output_shape
+            dtype = C.output_dtype
+            z0 = snp.zeros(input_shape, dtype=dtype)
+        self.z = z0
+        self.z_old = self.z
+
+        super().__init__(**kwargs)
