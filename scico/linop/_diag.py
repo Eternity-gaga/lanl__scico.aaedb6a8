@@ -27,63 +27,13 @@ __all__ = ["Diagonal", "Identity", "ScaledIdentity"]
 class Diagonal(LinearOperator):
     """Diagonal linear operator."""
 
-    def __init__(
-        self,
-        diagonal: Union[Array, BlockArray],
-        input_shape: Optional[Union[Shape, BlockShape]] = None,
-        input_dtype: Optional[DType] = None,
-        **kwargs,
-    ):
-        r"""
-        Args:
-            diagonal: Diagonal elements of this :class:`LinearOperator`.
-            input_shape: Shape of input array. By default, equal to
-               `diagonal.shape`, but may also be set to a shape that is
-               broadcast-compatible with `diagonal.shape`.
-            input_dtype: `dtype` of input argument. The default,
-               ``None``, means `diagonal.dtype`.
-        """
-        self._diagonal = diagonal
-
-        if input_shape is None:
-            input_shape = self._diagonal.shape
-
-        if input_dtype is None:
-            input_dtype = self._diagonal.dtype
-
-        if isinstance(diagonal, BlockArray) and is_nested(input_shape):
-            output_shape = broadcast_nested_shapes(input_shape, self._diagonal.shape)
-        elif not isinstance(diagonal, BlockArray) and not is_nested(input_shape):
-            output_shape = snp.broadcast_shapes(input_shape, self._diagonal.shape)
-        elif isinstance(diagonal, BlockArray):
-            raise ValueError("Parameter diagonal was a BlockArray but input_shape was not nested.")
-        else:
-            raise ValueError("Parameter diagonal was not a BlockArray but input_shape was nested.")
-
-        super().__init__(
-            input_shape=input_shape,
-            input_dtype=input_dtype,
-            output_shape=output_shape,
-            output_dtype=input_dtype,
-            **kwargs,
-        )
-
     def _eval(self, x: Union[Array, BlockArray]) -> Union[Array, BlockArray]:
         return self._diagonal * x
-
-    @property
-    def diagonal(self) -> Union[Array, BlockArray]:
-        """Return an array representing the diagonal component."""
-        return self._diagonal
 
     @property
     def T(self) -> Diagonal:
         """Transpose of this :class:`Diagonal`."""
         return self
-
-    def conj(self) -> Diagonal:
-        """Complex conjugate of this :class:`Diagonal`."""
-        return Diagonal(diagonal=self.diagonal.conj())
 
     @property
     def H(self) -> Diagonal:
