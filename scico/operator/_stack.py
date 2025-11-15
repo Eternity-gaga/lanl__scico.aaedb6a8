@@ -25,24 +25,16 @@ from scico.typing import BlockShape, Shape
 from ._operator import Operator
 
 
-def collapse_shapes(
-    shapes: Sequence[Union[Shape, BlockShape]], allow_collapse=True
-) -> Tuple[Union[Shape, BlockShape], bool]:
+def collapse_shapes(shapes: Sequence[Union[Shape, BlockShape]],
+    allow_collapse=True) ->Tuple[Union[Shape, BlockShape], bool]:
     """Compute the collapsed representation of a sequence of shapes.
 
     Decide whether to collapse a sequence of shapes, returning either
     the sequence of shapes or a collapsed shape, and a boolean indicating
     whether the shape was collapsed."""
-
-    if is_collapsible(shapes) and allow_collapse:
-        return (len(shapes), *shapes[0]), True
-
-    if is_blockable(shapes):
-        return shapes, False
-
-    raise ValueError(
-        "Combining these shapes would result in a twice-nested BlockArray, which is not supported."
-    )
+    if allow_collapse and is_collapsible(shapes):
+        return (len(shapes),) + shapes[0], True
+    return tuple(shapes), False
 
 
 def is_collapsible(shapes: Sequence[Union[Shape, BlockShape]]) -> bool:
