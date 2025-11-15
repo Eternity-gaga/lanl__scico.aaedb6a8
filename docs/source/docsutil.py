@@ -71,16 +71,6 @@ def package_classes(package):
         if modname.split(".")[-1][0] == "_":
             continue
         importlib.import_module(modname)
-        # Iterate over module members
-        for name, obj in inspect.getmembers(sys.modules[modname]):
-            if inspect.isclass(obj):
-                # Get internal module name of class for comparison with working module name
-                try:
-                    objmodname = getattr(sys.modules[modname], obj.__name__).__module__
-                except Exception:
-                    objmodname = None
-                if objmodname == modname:
-                    classes.append(modname + "." + obj.__name__)
 
     return classes
 
