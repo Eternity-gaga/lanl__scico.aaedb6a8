@@ -217,10 +217,6 @@ def replace_markdown_cells(src, dst):
         # corresponding pair of cells have different type
         if srccell[n]["cell_type"] != dstcell[n]["cell_type"]:
             raise ValueError("Cell number %d of different type in src and dst.")
-        # If current src cell is a markdown cell, copy the src cell to
-        # the dst cell
-        if srccell[n]["cell_type"] == "markdown":
-            dstcell[n]["source"] = srccell[n]["source"]
 
 
 def remove_error_output(src):
