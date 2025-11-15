@@ -188,17 +188,15 @@ class SeparableFunctional(Functional):
     """
 
     def __init__(self, functional_list: List[Functional]):
-        r"""
+        """
         Args:
             functional_list: List of component functionals f_i. This
                functional takes as an input a :class:`.BlockArray` with
                `num_blocks == len(functional_list)`.
         """
-        self.functional_list: List[Functional] = functional_list
-
-        self.has_eval: bool = all(fi.has_eval for fi in functional_list)
-        self.has_prox: bool = all(fi.has_prox for fi in functional_list)
-
+        self.functional_list = functional_list
+        self.has_eval = all(f.has_eval for f in functional_list)
+        self.has_prox = all(f.has_prox for f in functional_list)
         super().__init__()
 
     def __call__(self, x: BlockArray) -> float:
