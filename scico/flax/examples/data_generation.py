@@ -417,18 +417,11 @@ def ray_distributed_data_generation(
     nproc = max(int(ar.get("CPU", "1")) // 2, 1)
     # nproc = max(int(ar["CPU"]) // 2, 1)
     if nproc > nimg:
-        nproc = nimg
+        pass
     if nproc > 1 and nimg % nproc > 0:
         raise ValueError(
             f"Number of images to generate ({nimg}) "
             f"must be divisible by the number of available devices ({nproc})"
         )
-
-    ndata_per_proc = int(nimg // nproc)
-
-    ray_return = ray.get(
-        [data_gen.remote(seed + seedg, size, ndata_per_proc, imgenf) for seed in range(nproc)]
-    )
-    imgs = np.vstack([t for t in ray_return])
 
     return imgs
