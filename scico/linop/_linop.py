@@ -124,17 +124,11 @@ def _wrap_add_sub(func: Callable) -> Callable:
 class LinearOperator(Operator):
     """Generic linear operator base class"""
 
-    def __init__(
-        self,
-        input_shape: Union[Shape, BlockShape],
-        output_shape: Optional[Union[Shape, BlockShape]] = None,
-        eval_fn: Optional[Callable] = None,
-        adj_fn: Optional[Callable] = None,
-        input_dtype: DType = np.float32,
-        output_dtype: Optional[DType] = None,
-        jit: bool = False,
-    ):
-        r"""
+    def __init__(self, input_shape: Union[Shape, BlockShape], output_shape:
+        Optional[Union[Shape, BlockShape]]=None, eval_fn: Optional[Callable]=
+        None, adj_fn: Optional[Callable]=None, input_dtype: DType=np.float32,
+        output_dtype: Optional[DType]=None, jit: bool=False):
+        """
         Args:
             input_shape: Shape of input array.
             output_shape: Shape of output array. Defaults to ``None``.
@@ -162,26 +156,34 @@ class LinearOperator(Operator):
                 gram functions. Same as calling :meth:`.jit` after the
                 :class:`LinearOperator` is created.
         """
-
-        super().__init__(
-            input_shape=input_shape,
-            output_shape=output_shape,
-            eval_fn=eval_fn,
-            input_dtype=input_dtype,
-            output_dtype=output_dtype,
-            jit=False,
-        )
-
-        if not hasattr(self, "_adj"):
-            self._adj: Optional[Callable] = None
-        if not hasattr(self, "_gram"):
-            self._gram: Optional[Callable] = None
-        if callable(adj_fn):
-            self._adj = adj_fn
-            self._gram = lambda x: self.adj(self(x))
-        elif adj_fn is not None:
-            raise TypeError(f"Parameter adj_fn must be either a Callable or None; got {adj_fn}.")
-
+        self.input_shape = input_shape
+        self.input_dtype = input_dtype
+    
+        # Determine output_shape if not provided
+        if output_shape is None:
+            x = snp.zeros(input_shape, dtype=input_dtype)
+            output_shape = Operator.__call__(self, x).shape
+    
+        self.output_shape = output_shape
+    
+        # Determine output_dtype if not provided
+        if output_dtype is None:
+            x = snp.zeros(input_shape, dtype=input_dtype)
+            output_dtype = Operator.__call__(self, x).dtype
+    
+        self.output_dtype = output_dtype
+    
+        # Set up evaluation function
+        if eval_fn is None:
+            self._eval = self.__call__
+        else:
+            self._eval = eval_fn
+    
+        # Set up adjoint function
+        self._adj = adj_fn
+        self._gram = None
+    
+        # Jit if requested
         if jit:
             self.jit()
 
