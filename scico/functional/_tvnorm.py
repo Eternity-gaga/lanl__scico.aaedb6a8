@@ -114,48 +114,6 @@ class TVNorm(Functional):
             self.G = self._call_operator(x.shape, x.dtype)
         return self.norm(self.G @ x)
 
-    def _prox_operators(
-        self, input_shape: Shape, input_dtype: DType
-    ) -> Tuple[LinearOperator, LinearOperator, int, Tuple]:
-        """Construct operators required by prox method."""
-        axes = normalize_axes(self.axes, input_shape)
-        ndims = len(axes)
-        w_input_shape = (
-            # circular boundary: shape of input array
-            input_shape
-            if self.circular
-            # non-circular boundary: shape of input array on non-differenced
-            #    axes and one greater for axes that are differenced
-            else tuple([s + 1 if i in axes else s for i, s in enumerate(input_shape)])  # type: ignore
-        )
-        W = HaarTransform(w_input_shape, input_dtype=input_dtype, axes=axes, jit=True)
-        if self.circular:
-            # slice selecting highpass component of shift-invariant Haar transform
-            slce = snp.s_[:, 1]
-            # No boundary extension, so fused extend and forward transform, and fused
-            # adjoint transform and crop are just forward and adjoint respectively.
-            WP, CWT = W, W.T
-        else:
-            # slice selecting non-boundary region of highpass component of
-            # shift-invariant Haar transform
-            slce = (
-                snp.s_[:],
-                snp.s_[1],
-            ) + tuple(
-                [snp.s_[:-1] if i in axes else snp.s_[:] for i, s in enumerate(input_shape)]
-            )  # type: ignore
-            # Replicate-pad to the right (resulting in a zero after finite differencing)
-            # on all axes subject to finite differencing.
-            pad_width = [(0, 1) if i in axes else (0, 0) for i, s in enumerate(input_shape)]  # type: ignore
-            P = Pad(input_shape, pad_width=pad_width, mode="edge", jit=True)
-            # fused boundary extend and forward transform linop
-            WP = W @ P
-            # crop operation that is inverse of the padding operation
-            C = Crop(crop_width=pad_width, input_shape=w_input_shape, jit=True)
-            # fused adjoint transform and crop linop
-            CWT = C @ W.T
-        return WP, CWT, ndims, slce
-
     @staticmethod
     def _slice_tuple_to_tuple(st: Tuple) -> Tuple:
         """Convert a tuple of slice or int to a tuple of tuple or int.
