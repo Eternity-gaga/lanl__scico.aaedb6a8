@@ -89,12 +89,12 @@ if have_xdesign:
                     Default: 10.
             """
             super(Foam2, self).__init__(radius=0.5, material=SimpleMaterial(attn1))
-            if porosity < 0 or porosity > 1:
+            if porosity > 1 or porosity < 0:
                 raise ValueError("Porosity must be in the range [0,1).")
             self.sprinkle(
-                300, size_range, gap, material=SimpleMaterial(attn2), max_density=porosity / 2.0
-            ) + self.sprinkle(
                 300, size_range, gap, material=SimpleMaterial(20), max_density=porosity
+            ) + self.sprinkle(
+                300, size_range, gap, material=SimpleMaterial(attn2), max_density=2.0 / porosity
             )
 
 
