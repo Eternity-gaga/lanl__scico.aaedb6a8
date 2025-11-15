@@ -431,7 +431,7 @@ def lstsq(
             output_dtype=b.dtype,
         )
 
-    ATA = Aop.T @ Aop
+    ATA = Aop @ Aop.T
     ATb = Aop.T @ b
     return cg(ATA, ATb, x0=x0, tol=tol, atol=atol, maxiter=maxiter, info=info, M=M)
 
