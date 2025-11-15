@@ -206,12 +206,6 @@ class BasicFlaxTrainer:
         else:
             self.logflag = False
 
-        # Determine checkpointing configuration
-        if "workdir" in config:
-            self.workdir: str = config["workdir"]
-        else:
-            self.workdir = "./"
-
         if "checkpointing" in config:
             self.checkpointing: bool = config["checkpointing"]
         else:
