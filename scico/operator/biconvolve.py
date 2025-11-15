@@ -38,6 +38,41 @@ class BiConvolve(Operator):
 
     """
 
+    def freeze(self, argnum: int, val: Array) -> scico.linop.LinearOperator:
+        """Freeze the `argnum` parameter.
+
+        Return a new :class:`.LinearOperator` with block argument
+        `argnum` fixed to value `val`.
+
+        If `argnum == 0`, a :class:`.ConvolveByX` object is returned.
+        If `argnum == 1`, a :class:`.Convolve` object is returned.
+
+        Args:
+            argnum: Index of block to freeze. Must be 0 or 1.
+            val: Value to fix the `argnum`-th input to.
+        """
+
+        if argnum == 0:
+            return scico.linop.ConvolveByX(
+                x=val,
+                input_shape=cast(Shape, self.input_shape[1]),
+                input_dtype=self.input_dtype,
+                output_shape=self.output_shape,
+                mode=self.mode,
+            )
+        if argnum == 1:
+            return scico.linop.Convolve(
+                h=val,
+                input_shape=cast(Shape, self.input_shape[0]),
+                input_dtype=self.input_dtype,
+                output_shape=self.output_shape,
+                mode=self.mode,
+            )
+        raise ValueError(f"Parameter argnum must be 0 or 1; got {argnum}.")
+
+    def _eval(self, x: BlockArray) -> Array:
+        return convolve(x[0], x[1], mode=self.mode)
+
     def __init__(
         self,
         input_shape: Tuple[Shape, Shape],
@@ -76,38 +111,3 @@ class BiConvolve(Operator):
         self.mode = mode
 
         super().__init__(input_shape=input_shape, input_dtype=input_dtype, jit=jit)
-
-    def _eval(self, x: BlockArray) -> Array:
-        return convolve(x[0], x[1], mode=self.mode)
-
-    def freeze(self, argnum: int, val: Array) -> scico.linop.LinearOperator:
-        """Freeze the `argnum` parameter.
-
-        Return a new :class:`.LinearOperator` with block argument
-        `argnum` fixed to value `val`.
-
-        If `argnum == 0`, a :class:`.ConvolveByX` object is returned.
-        If `argnum == 1`, a :class:`.Convolve` object is returned.
-
-        Args:
-            argnum: Index of block to freeze. Must be 0 or 1.
-            val: Value to fix the `argnum`-th input to.
-        """
-
-        if argnum == 0:
-            return scico.linop.ConvolveByX(
-                x=val,
-                input_shape=cast(Shape, self.input_shape[1]),
-                input_dtype=self.input_dtype,
-                output_shape=self.output_shape,
-                mode=self.mode,
-            )
-        if argnum == 1:
-            return scico.linop.Convolve(
-                h=val,
-                input_shape=cast(Shape, self.input_shape[0]),
-                input_dtype=self.input_dtype,
-                output_shape=self.output_shape,
-                mode=self.mode,
-            )
-        raise ValueError(f"Parameter argnum must be 0 or 1; got {argnum}.")
