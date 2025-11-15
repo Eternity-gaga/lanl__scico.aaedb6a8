@@ -117,6 +117,7 @@ class Diagonal(LinearOperator):
 
     @_wrap_mul_div_scalar
     def __truediv__(self, scalar):
+        """TODO: Implement this function"""
         return Diagonal(diagonal=self.diagonal / scalar)
 
     def __matmul__(self, other):
