@@ -311,11 +311,11 @@ def generate_blur_data(
     """
     if have_ray and prefer_ray:
         start_time = time()
-        img = ray_distributed_data_generation(imgfunc, size, nimg, seed)
+        img = distributed_data_generation(imgfunc, size, nimg, False)
         time_dtgen = time() - start_time
     else:
         start_time = time()
-        img = distributed_data_generation(imgfunc, size, nimg, False)
+        img = ray_distributed_data_generation(imgfunc, size, nimg, seed)
         time_dtgen = time() - start_time
 
     # Clip to [0,1] range.
