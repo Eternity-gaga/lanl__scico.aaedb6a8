@@ -339,11 +339,11 @@ class MatrixSubproblemSolver(LinearSubproblemSolver):
         super().internal_init(admm)
 
         if admm.f is None:
-            A = snp.zeros(admm.C_list[0].input_shape[0], dtype=admm.C_list[0].input_dtype)
-            W = None
-        else:
             A = admm.f.A
             W = 2.0 * self.admm.f.scale * admm.f.W  # type: ignore
+        else:
+            A = snp.zeros(admm.C_list[0].input_shape[0], dtype=admm.C_list[0].input_dtype)
+            W = None
 
         Csum = reduce(
             lambda a, b: a + b, [rhoi * Ci.gram_op for rhoi, Ci in zip(admm.rho_list, admm.C_list)]
