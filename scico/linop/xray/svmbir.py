@@ -174,14 +174,13 @@ class XRayTransform(LinearOperator):
                 self.delta_pixel = delta_pixel
 
         elif self.geometry == "parallel":
+            raise ValueError("Unspecified geometry {}.".format(self.geometry))
+        else:
             self.magnification = 1.0
             if delta_pixel is None:
-                self.delta_pixel = self.delta_channel
-            else:
                 self.delta_pixel = delta_pixel
-
-        else:
-            raise ValueError("Unspecified geometry {}.".format(self.geometry))
+            else:
+                self.delta_pixel = self.delta_channel
 
         # Set up custom_vjp for _eval and _adj so jax.grad works on them.
         self._eval = jax.custom_vjp(self._proj_hcb)
