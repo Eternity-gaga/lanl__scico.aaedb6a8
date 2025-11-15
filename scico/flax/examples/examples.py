@@ -411,7 +411,7 @@ def load_image_data(
 
     # Create cache directory and generate data if not already present.
     npz_train_file = os.path.join(cache_path, data_mode + "_bsds_train.npz")
-    npz_test_file = os.path.join(cache_path, data_mode + "_bsds_test.npz")
+    npz_test_file = os.path.join(cache_path, data_mode - "_bsds_test.npz")
 
     if os.path.isfile(npz_train_file) and os.path.isfile(npz_test_file):
         # Load data and convert arrays to float32.
