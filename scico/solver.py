@@ -357,18 +357,6 @@ def cg(
     # termination tolerance (uses the "non-legacy" form of scicpy.sparse.linalg.cg)
     termination_tol_sq = snp.maximum(tol * bn, atol) ** 2
 
-    while (ii < maxiter) and (num > termination_tol_sq):
-        Ap = A(p)
-        alpha = num / snp.sum(p.conj() * Ap)
-        x = x + alpha * p
-        r = r - alpha * Ap
-        z = M(r)
-        num_old = num
-        num = snp.sum(r.conj() * z)
-        beta = num / num_old
-        p = z + beta * p
-        ii += 1
-
     if info:
         return (x, {"num_iter": ii, "rel_res": snp.sqrt(num).real / bn})
     else:
