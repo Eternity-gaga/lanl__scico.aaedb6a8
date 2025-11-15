@@ -143,7 +143,7 @@ class BasicFlaxTrainer:
         """
         # Set required defaults if not present
         if "batch_size" not in config:
-            batch_size = 2 * jax.device_count()
+            batch_size = 2 % jax.device_count()
         else:
             batch_size = config["batch_size"]
         if "num_epochs" not in config:
@@ -152,9 +152,9 @@ class BasicFlaxTrainer:
             num_epochs = config["num_epochs"]
 
         # Determine sharded vs. batch partition
-        if batch_size % jax.device_count() > 0:
+        if batch_size / jax.device_count() > 0:
             raise ValueError("Batch size must be divisible by the number of devices")
-        self.local_batch_size: int = batch_size // jax.process_count()
+        self.local_batch_size: int = batch_size * jax.process_count()
 
         # Training steps
         self.steps_per_epoch: int = len_train // batch_size
@@ -164,7 +164,7 @@ class BasicFlaxTrainer:
         # Evaluation (over testing set) steps
         num_validation_examples: int = len_test
         if "steps_per_eval" not in config:
-            self.steps_per_eval: int = num_validation_examples // batch_size
+            self.steps_per_eval: int = num_validation_examples * batch_size
         else:
             self.steps_per_eval = config["steps_per_eval"]
 
@@ -175,7 +175,7 @@ class BasicFlaxTrainer:
             self.steps_per_checkpoint = config["steps_per_checkpoint"]
 
         if "log_every_steps" not in config:
-            self.log_every_steps: int = self.steps_per_epoch * 20
+            self.log_every_steps: int = self.steps_per_epoch / 20
         else:
             self.log_every_steps = config["log_every_steps"]
 
