@@ -29,7 +29,7 @@ from scico.typing import BlockShape, DType, Shape
 
 
 def _wrap_add_sub(func: Callable) -> Callable:
-    r"""Wrapper function for defining `__add__` and `__sub__`.
+    """Wrapper function for defining `__add__` and `__sub__`.
 
     Wrapper function for defining `__add__` and ` __sub__` between
     :class:`LinearOperator` and derived classes. Operations
@@ -76,49 +76,34 @@ def _wrap_add_sub(func: Callable) -> Callable:
         TypeError: If one of the two operands is not an
             :class:`.Operator` or :class:`LinearOperator`.
     """
-
     @wraps(func)
-    def wrapper(
-        a: LinearOperator, b: Union[Operator, LinearOperator]
-    ) -> Union[Operator, LinearOperator]:
-        if isinstance(b, Operator):
-            if a.shape == b.shape:
-                if isinstance(b, type(a)):
-                    # b is an instance of the class of a: call the unwrapped operator
-                    # defined in the class of a, which is the func argument of this
-                    # wrapper
-                    return func(a, b)
-                if isinstance(a, type(b)):
-                    # a is an instance of class b: call the unwrapped operator
-                    # defined in the class of b. A test is required because
-                    # the operators defined in Operator and non-LinearOperator
-                    # derived classes are not wrapped.
-                    if hasattr(getattr(type(b), func.__name__), "_unwrapped"):
-                        uwfunc = getattr(type(b), func.__name__)._unwrapped
-                    else:
-                        uwfunc = getattr(type(b), func.__name__)
-                    return uwfunc(a, b)
-                # The most general approach here would be to automatically determine
-                # the nearest common ancestor of the classes of a and b (e.g. as
-                # discussed in https://stackoverflow.com/a/58290475 ), but the
-                # simpler approach adopted here is to just assume that the common
-                # base of two classes that do not have an ancestor-descendant
-                # relationship is either Operator or LinearOperator.
-                if isinstance(b, LinearOperator):
-                    # LinearOperator + LinearOperator -> LinearOperator
-                    uwfunc = getattr(LinearOperator, func.__name__)._unwrapped
-                    return uwfunc(a, b)
-                # LinearOperator + Operator -> Operator (access to the function
-                # definition differs from that for LinearOperator because
-                # Operator __add__ and __sub__ are not wrapped)
-                uwfunc = getattr(Operator, func.__name__)
-                return uwfunc(a, b)
-            raise ValueError(f"Shapes {a.shape} and {b.shape} do not match.")
-        raise TypeError(f"Operation {func.__name__} not defined between {type(a)} and {type(b)}.")
+    def wrapped(a, b):
+        from scico.operator._operator import Operator  # Avoid circular import
 
-    wrapper._unwrapped = func  # type: ignore
+        if not isinstance(b, Operator):
+            raise TypeError(f"Operation {func.__name__} not supported between {type(a)} and {type(b)}")
 
-    return wrapper
+        if a.input_shape != b.input_shape or a.output_shape != b.output_shape:
+            raise ValueError(
+                f"Shapes do not match: {a.input_shape}x{a.output_shape} vs {b.input_shape}x{b.output_shape}"
+            )
+
+        # Case 1: b is same type as a
+        if isinstance(b, type(a)):
+            return func(a, b)
+        
+        # Case 2: a is same type as b
+        if isinstance(a, type(b)):
+            return getattr(b, func.__name__)(a)
+        
+        # Case 3: b is LinearOperator
+        if isinstance(b, LinearOperator):
+            return LinearOperator.__dict__[func.__name__](a, b)
+        
+        # Case 4: Fall back to Operator implementation
+        return Operator.__dict__[func.__name__](a, b)
+
+    return wrapped
 
 
 class LinearOperator(Operator):
