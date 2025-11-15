@@ -49,10 +49,16 @@ class Functional:
     def __rmul__(self, other: Union[float, int]) -> ScaledFunctional:
         return self.__mul__(other)
 
-    def __add__(self, other: Functional) -> FunctionalSum:
-        if isinstance(other, Functional):
-            return FunctionalSum(self, other)
-        return NotImplemented
+    def __add__(self, other: Functional) ->FunctionalSum:
+        """Return the sum of this functional and another functional.
+    
+        Args:
+            other: Another functional to be added to this one.
+        
+        Returns:
+            A FunctionalSum representing the sum of the two functionals.
+        """
+        return FunctionalSum(self, other)
 
     def __call__(self, x: Union[Array, BlockArray]) -> float:
         r"""Evaluate this functional at point :math:`\mb{x}`.
