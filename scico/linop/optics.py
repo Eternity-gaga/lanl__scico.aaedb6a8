@@ -567,6 +567,10 @@ L_D         : {self.L_D}
         return y
 
     def adequate_sampling(self):
+        tmp = []
+        for d, N in zip(self.dx, self.input_shape):
+            tmp.append(d**2 > 2 * np.pi * self.z / (self.k0 * N))
+        return np.all(tmp)
         r"""Verify the Fraunhofer propagation kernel is not aliased.
 
         Checks the condition for adequate sampling
@@ -580,7 +584,3 @@ L_D         : {self.L_D}
              ``True`` if the Fraunhofer propagation kernel is adequately
              sampled, ``False`` otherwise.
         """
-        tmp = []
-        for d, N in zip(self.dx, self.input_shape):
-            tmp.append(d**2 > 2 * np.pi * self.z / (self.k0 * N))
-        return np.all(tmp)
