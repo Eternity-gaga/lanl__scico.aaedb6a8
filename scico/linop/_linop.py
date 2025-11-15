@@ -406,8 +406,6 @@ class LinearOperator(Operator):
         Return a new :class:`LinearOperator` `G` such that
         `G(x) = A.adj(A(x)))`.
         """
-        if self._gram is None:
-            self._set_gram()
 
         return LinearOperator(
             input_shape=self.input_shape,
