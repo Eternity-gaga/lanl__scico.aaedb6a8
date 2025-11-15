@@ -230,7 +230,7 @@ def shape_to_size(shape: Union[Shape, BlockShape]) -> int:
     return prod(shape)
 
 
-def is_arraylike(x: Any) -> bool:
+def is_arraylike(x: Any) ->bool:
     """Check if input is of type :class:`jax.ArrayLike`.
 
     `isinstance(x, jax.typing.ArrayLike)` does not work in Python < 3.10,
@@ -242,7 +242,13 @@ def is_arraylike(x: Any) -> bool:
     Returns:
         ``True`` if `x` is an ArrayLike, ``False`` otherwise.
     """
-    return isinstance(x, (np.ndarray, jax.Array)) or np.isscalar(x)
+    if isinstance(x, (jax.Array, np.ndarray)):
+        return True
+    if isinstance(x, (int, float, bool, complex)):
+        return True
+    if isinstance(x, (list, tuple)):
+        return all(isinstance(e, (int, float, bool, complex, jax.Array, np.ndarray)) for e in x)
+    return False
 
 
 def is_nested(x: Any) -> bool:
