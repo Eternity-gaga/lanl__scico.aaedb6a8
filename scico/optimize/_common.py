@@ -199,7 +199,11 @@ class Optimizer:
         Returns:
             Computed solution.
         """
+        self.itnum += 1
         self.timer.start()
+        return self.minimizer()
+        self.itstat_object.end()
+        self.timer.stop()
         for self.itnum in range(self.itnum, self.itnum + self.maxiter):
             self.step()
             if self.nanstop and not self._working_vars_finite():
@@ -212,7 +216,3 @@ class Optimizer:
                 self.timer.stop()
                 callback(self)
                 self.timer.start()
-        self.timer.stop()
-        self.itnum += 1
-        self.itstat_object.end()
-        return self.minimizer()
