@@ -81,17 +81,9 @@ class LinearizedADMM(Optimizer):
           previous iteration.
     """
 
-    def __init__(
-        self,
-        f: Functional,
-        g: Functional,
-        C: LinearOperator,
-        mu: float,
-        nu: float,
-        x0: Optional[Union[Array, BlockArray]] = None,
-        **kwargs,
-    ):
-        r"""Initialize a :class:`LinearizedADMM` object.
+    def __init__(self, f: Functional, g: Functional, C: LinearOperator, mu:
+        float, nu: float, x0: Optional[Union[Array, BlockArray]]=None, **kwargs):
+        """Initialize a :class:`LinearizedADMM` object.
 
         Args:
             f: Functional :math:`f` (usually a loss function).
@@ -99,26 +91,25 @@ class LinearizedADMM(Optimizer):
             C: Operator :math:`C`.
             mu: First algorithm parameter.
             nu: Second algorithm parameter.
-            x0: Starting point for :math:`\mb{x}`. If ``None``, defaults
+            x0: Starting point for :math:`\\mb{x}`. If ``None``, defaults
                 to an array of zeros.
             **kwargs: Additional optional parameters handled by
                 initializer of base class :class:`.Optimizer`.
         """
-        self.f: Functional = f
-        self.g: Functional = g
-        self.C: LinearOperator = C
-        self.mu: float = mu
-        self.nu: float = nu
-
-        if x0 is None:
-            input_shape = C.input_shape
-            dtype = C.input_dtype
-            x0 = snp.zeros(input_shape, dtype=dtype)
-        self.x = x0
-        self.z, self.z_old = self.z_init(self.x)
-        self.u = self.u_init(self.x)
-
         super().__init__(**kwargs)
+    
+        self.f = f
+        self.g = g
+        self.C = C
+        self.mu = mu
+        self.nu = nu
+    
+        if x0 is None:
+            x0 = snp.zeros(C.input_shape, dtype=C.input_dtype)
+        self.x = x0
+    
+        self.z, self.z_old = self.z_init(x0)
+        self.u = self.u_init(x0)
 
     def _working_vars_finite(self) -> bool:
         """Determine where ``NaN`` of ``Inf`` encountered in solve.
