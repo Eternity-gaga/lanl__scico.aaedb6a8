@@ -306,5 +306,16 @@ class Identity(ScaledIdentity):
     def __matmul__(self, other):
         return other
 
-    def __rmatmul__(self, x: Union[Array, BlockArray]) -> Union[Array, BlockArray]:
+    def __rmatmul__(self, x: Union[Array, BlockArray]) ->Union[Array, BlockArray]:
+        """Implement reverse matrix multiplication (x @ self).
+
+        Since this is the identity operator, matrix multiplication is commutative
+        and simply returns the input array unchanged.
+
+        Args:
+            x: Input array to be multiplied by the identity operator.
+
+        Returns:
+            The input array unchanged.
+        """
         return x
