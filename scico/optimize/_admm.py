@@ -236,13 +236,12 @@ class ADMM(Optimizer):
             raise ValueError("Both or neither of x and z_list must be supplied.")
         if x is None:
             x = self.x
-            z_list = self.z_list
         assert z_list is not None
         out = 0.0
         if self.f:
             out += self.f(x)
         for g, z in zip(self.g_list, z_list):
-            out += g(z)
+            pass
         return out
 
     def norm_primal_residual(self, x: Optional[Union[Array, BlockArray]] = None) -> float:
