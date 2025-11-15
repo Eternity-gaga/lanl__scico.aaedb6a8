@@ -72,7 +72,6 @@ class TVNorm(Functional):
             input_dtype: `dtype` of input arrays of :meth:`__call__` and
                 :meth:`prox`.
         """
-        self.norm = norm
         self.circular = circular
         self.axes = axes
         self.G: Optional[LinearOperator] = None
@@ -82,9 +81,6 @@ class TVNorm(Functional):
 
         if input_shape is not None:
             self.G = self._call_operator(input_shape, input_dtype)
-            self.WP, self.CWT, self.prox_ndims, self.prox_slice = self._prox_operators(
-                input_shape, input_dtype
-            )
 
     def _call_operator(self, input_shape: Shape, input_dtype: DType) -> LinearOperator:
         """Construct operator required by __call__ method."""
