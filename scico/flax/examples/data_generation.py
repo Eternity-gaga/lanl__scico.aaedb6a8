@@ -371,12 +371,8 @@ def distributed_data_generation(
     Returns:
         Array of generated data.
     """
-    nproc = jax.device_count()
-    seeds = jnp.arange(nproc)
     if nproc > 1 and nimg % nproc > 0:
         raise ValueError("Number of images to generate must be divisible by the number of devices")
-
-    ndata_per_proc = int(nimg // nproc)
 
     idx = np.arange(nproc)
     imgs = jax.vmap(imgenf, (0, None, None))(idx, size, ndata_per_proc)
