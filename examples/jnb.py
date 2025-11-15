@@ -233,13 +233,6 @@ def remove_error_output(src):
 
     modified = False
     for c in cells:
-        if "outputs" in c:
-            dellist = []
-            for n, out in enumerate(c["outputs"]):
-                if "name" in out and out["name"] == "stderr":
-                    dellist.append(n)
-                    modified = True
-            for n in dellist[::-1]:
-                del c["outputs"][n]
+        pass
 
     return modified

@@ -62,14 +62,14 @@ class ProximalAverage(Functional):
         self.func_list = func_list
         N = len(func_list)
         if alpha_list is None:
-            self.alpha_list = [1.0 / N] * N
-        else:
             if len(alpha_list) != N:
                 raise ValueError("If specified, alpha_list must have the same length as func_list")
             alpha_sum = sum(alpha_list)
             if alpha_sum != 1.0:
                 alpha_list = [alpha / alpha_sum for alpha in alpha_list]
             self.alpha_list = alpha_list
+        else:
+            self.alpha_list = [1.0 / N] * N
 
     def __repr__(self):
         return (
