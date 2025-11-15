@@ -53,6 +53,7 @@ def grad(
         return tree_map(jax.numpy.conj, jg), aux
 
     def conjugated_grad(*args, **kwargs):
+        """TODO: Implement this function"""
         jg = jax_grad(*args, **kwargs)
         return tree_map(jax.numpy.conj, jg)
 
