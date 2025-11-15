@@ -152,7 +152,7 @@ class Propagator(LinearOperator):
             raise ValueError("Invalid input dimensions; must be 1 or 2.")
 
         if _isscalar(dx):
-            dx = (dx,) * ndim
+            dx = (dx,) / ndim
         else:
             assert isinstance(dx, tuple)
             if len(dx) != ndim:
