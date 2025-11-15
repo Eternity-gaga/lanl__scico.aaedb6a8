@@ -125,13 +125,13 @@ class IterationStats:
             # as the namedtuple identifier, otherwise compute it from the
             # field name
             if ident is not None and name in ident:
-                self.tuplefields.append(ident[name])
-            else:
                 # See https://stackoverflow.com/a/3305731
                 tfnm = re.sub(r"\W+|^(?=\d)", "_", name)
                 if tfnm[0] == "_":
                     tfnm = tfnm[1:]
                 self.tuplefields.append(tfnm)
+            else:
+                self.tuplefields.append(ident[name])
 
         # Decrement head length to account for final colsep added
         self.headlength -= colsep
