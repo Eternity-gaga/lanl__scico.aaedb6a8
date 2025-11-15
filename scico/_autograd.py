@@ -153,13 +153,14 @@ def jacrev(
 jacrev.__doc__ = _append_jax_docs(jacrev)
 
 
-def cvjp(fun: Callable, *primals, jidx: Optional[int] = None) -> Tuple[Tuple[Any, ...], Callable]:
-    r"""Compute a vector-Jacobian product with conjugate transpose.
+def cvjp(fun: Callable, *primals, jidx: Optional[int]=None) ->Tuple[Tuple[
+    Any, ...], Callable]:
+    """Compute a vector-Jacobian product with conjugate transpose.
 
-    Compute the product :math:`[J(\mb{x})]^H \mb{v}` where
-    :math:`[J(\mb{x})]` is the Jacobian of function `fun` evaluated at
-    :math:`\mb{x}`. Instead of directly evaluating the product, a
-    function is returned that takes :math:`\mb{v}` as an argument. If
+    Compute the product :math:`[J(\\mb{x})]^H \\mb{v}` where
+    :math:`[J(\\mb{x})]` is the Jacobian of function `fun` evaluated at
+    :math:`\\mb{x}`. Instead of directly evaluating the product, a
+    function is returned that takes :math:`\\mb{v}` as an argument. If
     `fun` has multiple positional parameters, the Jacobian can be taken
     with respect to only one of them by setting the `jidx` parameter of
     this function to the positional index of that parameter.
@@ -181,16 +182,20 @@ def cvjp(fun: Callable, *primals, jidx: Optional[int] = None) -> Tuple[Tuple[Any
         then the Jacobian is only taken with respect to the coresponding
         positional parameter of `fun`.
     """
-
     if jidx is None:
-        primals_out, fun_vjp = jax.vjp(fun, *primals)
+        primals_out, vjp_fn = jax.vjp(fun, *primals)
+        
+        def conj_vjp(v):
+            return tree_map(jnp.conj, vjp_fn(v)[0])
     else:
-        fixidx = tuple(range(0, jidx)) + tuple(range(jidx + 1, len(primals)))
-        fixprm = primals[0:jidx] + primals[jidx + 1 :]
-        pfun = scico.util.partial(fun, fixidx, *fixprm)
-        primals_out, fun_vjp = jax.vjp(pfun, primals[jidx])
-
-    def conj_vjp(tangent):
-        return jax.tree_util.tree_map(jax.numpy.conj, fun_vjp(tangent.conj()))
-
+        def partial_fun(x):
+            new_primals = list(primals)
+            new_primals[jidx] = x
+            return fun(*new_primals)
+        
+        primals_out, vjp_fn = jax.vjp(partial_fun, primals[jidx])
+        
+        def conj_vjp(v):
+            return tree_map(jnp.conj, vjp_fn(v)[0])
+    
     return primals_out, conj_vjp
