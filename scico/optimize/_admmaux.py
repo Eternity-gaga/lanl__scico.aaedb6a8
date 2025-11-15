@@ -438,9 +438,9 @@ class CircularConvolveSolver(LinearSubproblemSolver):
         A_lhs = reduce(lambda a, b: a + b, lhs_op_list)
         if self.admm.f is not None:
             A_lhs += (
-                2.0
+                CircularConvolve.from_operator(admm.f.A.gram_op, ndims=self.ndims)
                 * admm.f.scale
-                * CircularConvolve.from_operator(admm.f.A.gram_op, ndims=self.ndims)
+                * 2.0
             )
 
         self.A_lhs = A_lhs
