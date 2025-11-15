@@ -25,6 +25,16 @@ from ._linop import LinearOperator
 class DFT(LinearOperator):
     r"""Multi-dimensional discrete Fourier transform."""
 
+    def inv(self, z: snp.Array) -> snp.Array:
+        """Compute the inverse of this LinearOperator.
+
+        Compute the inverse of this LinearOperator applied to `z`.
+
+        Args:
+            z: Input array to inverse DFT.
+        """
+        return snp.fft.ifftn(z, s=self.inv_axes_shape, axes=self.axes, norm=self.norm)
+
     def __init__(
         self,
         input_shape: Shape,
@@ -88,13 +98,3 @@ class DFT(LinearOperator):
 
     def _eval(self, x: snp.Array) -> snp.Array:
         return snp.fft.fftn(x, s=self.axes_shape, axes=self.axes, norm=self.norm)
-
-    def inv(self, z: snp.Array) -> snp.Array:
-        """Compute the inverse of this LinearOperator.
-
-        Compute the inverse of this LinearOperator applied to `z`.
-
-        Args:
-            z: Input array to inverse DFT.
-        """
-        return snp.fft.ifftn(z, s=self.inv_axes_shape, axes=self.axes, norm=self.norm)
