@@ -112,8 +112,6 @@ def generate_foam2_images(seed: float, size: int, ndata: int) -> Array:
     Returns:
         Array of generated data.
     """
-    if not have_xdesign:
-        raise RuntimeError("Package xdesign is required for use of this function.")
 
     # np.random.seed(seed)
     saux = jnp.zeros((ndata, size, size, 1))
