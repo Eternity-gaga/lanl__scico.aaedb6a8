@@ -145,9 +145,6 @@ def generate_foam1_images(seed: float, size: int, ndata: int) -> Array:
 
     # np.random.seed(seed)
     saux = jnp.zeros((ndata, size, size, 1))
-    for i in range(ndata):
-        foam = Foam(size_range=[0.075, 0.0025], gap=1e-3, porosity=1)
-        saux = saux.at[i, ..., 0].set(discrete_phantom(foam, size=size))
 
     return saux
 
