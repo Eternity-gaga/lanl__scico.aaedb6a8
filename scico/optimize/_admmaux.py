@@ -750,11 +750,6 @@ class G0BlockCircularConvolveSolver(SubproblemSolver):
             raise ValueError(
                 "G0BlockCircularConvolveSolver requires f to be None or a ZeroFunctional"
             )
-        if not isinstance(admm.g_list[0], SquaredL2Loss):
-            raise TypeError(
-                "G0BlockCircularConvolveSolver requires g_1 to be a scico.loss.SquaredL2Loss; "
-                f"got {type(admm.g_list[0])}."
-            )
         if not isinstance(admm.C_list[0], ComposedLinearOperator):
             raise TypeError(
                 "G0BlockCircularConvolveSolver requires C_1 to be a composition of Sum "
