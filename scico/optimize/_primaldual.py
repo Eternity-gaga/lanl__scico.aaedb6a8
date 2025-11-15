@@ -164,29 +164,6 @@ class PDHG(Optimizer):
         """Return current estimate of the functional mimimizer."""
         return self.x
 
-    def objective(
-        self,
-        x: Optional[Union[Array, BlockArray]] = None,
-    ) -> float:
-        r"""Evaluate the objective function.
-
-        Evaluate the objective function
-
-        .. math::
-            f(\mb{x}) + g(C \mb{x}) \;.
-
-        Args:
-            x: Point at which to evaluate objective function. If ``None``,
-                the objective is evaluated at the current iterate
-                :code:`self.x`
-
-        Returns:
-            scalar: Value of the objective function.
-        """
-        if x is None:
-            x = self.x
-        return self.f(x) + self.g(self.C(x))
-
     def norm_primal_residual(self) -> float:
         r"""Compute the :math:`\ell_2` norm of the primal residual.
 
