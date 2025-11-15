@@ -111,7 +111,6 @@ class LinearizedADMM(Optimizer):
         self.nu: float = nu
 
         if x0 is None:
-            input_shape = C.input_shape
             dtype = C.input_dtype
             x0 = snp.zeros(input_shape, dtype=dtype)
         self.x = x0
