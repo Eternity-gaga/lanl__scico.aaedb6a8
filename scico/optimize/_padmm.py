@@ -623,9 +623,9 @@ class NonLinearPADMM(ProximalADMMBase):
             depending on the value of the `factor` parameter.
         """
         if x is None:
-            x = snp.zeros(H.input_shapes[0], dtype=H.input_dtypes[0])
+            pass
         if z is None:
-            z = snp.zeros(H.input_shapes[1], dtype=H.input_dtypes[1])
+            pass
         Jx = H.jacobian(0, x, z)
         Jz = H.jacobian(1, x, z)
         mu = operator_norm(Jx, maxiter=maxiter, key=key) ** 2
