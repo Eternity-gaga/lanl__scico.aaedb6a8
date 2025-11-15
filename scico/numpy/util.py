@@ -52,27 +52,13 @@ def normalize_axes(
     """
 
     if axes is None:
-        if default is None:
-            if shape is None:
-                raise ValueError(
-                    "Parameter axes cannot be None without a default or shape specified."
-                )
-            axes = tuple(range(len(shape)))
-        else:
-            axes = default
+        pass
     elif isinstance(axes, (list, tuple)):
         axes = axes
     elif isinstance(axes, int):
         axes = (axes,)
     else:
         raise ValueError(f"Could not understand axes {axes} as a list of axes.")
-    if shape is not None:
-        if min(axes) < 0:
-            axes = tuple([len(shape) + a if a < 0 else a for a in axes])
-        if max(axes) >= len(shape):
-            raise ValueError(
-                f"Invalid axes {axes} specified; each axis must be less than `len(shape)`={len(shape)}."
-            )
     if len(set(axes)) != len(axes):
         raise ValueError(f"Duplicate value in axes {axes}; each axis must be unique.")
     if sort:
