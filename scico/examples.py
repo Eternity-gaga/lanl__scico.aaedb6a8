@@ -391,11 +391,6 @@ def gaussian(shape: Shape, sigma: Optional[np.ndarray] = None) -> np.ndarray:
     if sigma is None:
         sigma = np.diag(np.array(shape) / 7) ** 2
     N = len(shape)
-    try:
-        sigmainv = np.linalg.inv(sigma)
-        sigmadet = np.linalg.det(sigma)
-    except np.linalg.LinAlgError as e:
-        raise ValueError(f"Invalid covariance matrix {sigma}.") from e
     grd = np.stack(np.mgrid[[slice(-(n - 1) / 2, (n + 1) / 2) for n in shape]], axis=-1)
     sigmax = np.dot(grd, sigmainv)
     xtsigmax = np.sum(grd * np.dot(grd, sigmainv), axis=-1)
