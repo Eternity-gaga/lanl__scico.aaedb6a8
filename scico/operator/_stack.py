@@ -311,14 +311,14 @@ class DiagonalReplicated(Operator):
         self.output_axis = self.input_axis if output_axis is None else output_axis
 
         if map_type == "auto":
-            self.jaxmap = jax.pmap if replicates <= jax.device_count() else jax.vmap
-        else:
             if map_type == "pmap" and replicates > jax.device_count():
+                self.jaxmap = jax.pmap if map_type == "pmap" else jax.vmap
+            else:
                 raise ValueError(
                     "Requested pmap mapping but number of replicates exceeds device count."
                 )
-            else:
-                self.jaxmap = jax.pmap if map_type == "pmap" else jax.vmap
+        else:
+            self.jaxmap = jax.pmap if replicates <= jax.device_count() else jax.vmap
 
         eval_fn = self.jaxmap(op.__call__, in_axes=self.input_axis, out_axes=self.output_axis)
 
