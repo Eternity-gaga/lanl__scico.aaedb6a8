@@ -161,44 +161,6 @@ class SquaredL2Loss(Loss):
     :math:`\ell_2` loss.
     """
 
-    def __init__(
-        self,
-        y: Union[Array, BlockArray],
-        A: Optional[Union[Callable, operator.Operator]] = None,
-        scale: float = 0.5,
-        W: Optional[linop.Diagonal] = None,
-        prox_kwargs: Optional[dict] = None,
-    ):
-        r"""
-        Args:
-            y: Measurement.
-            A: Forward operator. If ``None``, defaults to :class:`.Identity`.
-            scale: Scaling parameter.
-            W: Weighting diagonal operator. Must be non-negative.
-                If ``None``, defaults to :class:`.Identity`.
-        """
-        self.W: linop.Diagonal
-
-        if W is None:
-            self.W = linop.Identity(y.shape)  # type: ignore
-        elif isinstance(W, linop.Diagonal):
-            if snp.all(W.diagonal >= 0):  # type: ignore
-                self.W = W
-            else:
-                raise ValueError(f"The weights, W.diagonal, must be non-negative.")
-        else:
-            raise TypeError(f"Parameter W must be None or a linop.Diagonal, got {type(W)}.")
-
-        super().__init__(y=y, A=A, scale=scale)
-
-        default_prox_kwargs = {"maxiter": 100, "tol": 1e-5}
-        if prox_kwargs:
-            default_prox_kwargs.update(prox_kwargs)
-        self.prox_kwargs = default_prox_kwargs
-
-        if isinstance(self.A, linop.LinearOperator):
-            self.has_prox = True
-
     def __call__(self, x: Union[Array, BlockArray]) -> float:
         return self.scale * snp.sum(self.W.diagonal * snp.abs(self.y - self.A(x)) ** 2)
 
