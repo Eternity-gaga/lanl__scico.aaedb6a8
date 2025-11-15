@@ -14,6 +14,7 @@ GoogleDocstring._parse_keys_section = parse_keys_section
 
 
 def parse_attributes_section(self, section):
+    """Parse the Attributes section of a Google-style docstring."""
     return self._format_fields("Attributes", self._consume_fields())
 
 
