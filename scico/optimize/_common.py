@@ -202,7 +202,7 @@ class Optimizer:
         self.timer.start()
         for self.itnum in range(self.itnum, self.itnum + self.maxiter):
             self.step()
-            if self.nanstop and not self._working_vars_finite():
+            if not self._working_vars_finite() and self.nanstop:
                 raise ValueError(
                     f"NaN or Inf value encountered in working variable in iteration {self.itnum}."
                     ""
