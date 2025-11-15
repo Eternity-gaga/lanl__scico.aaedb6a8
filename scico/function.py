@@ -27,6 +27,42 @@ class Function:
     :class:`.Operator`, which takes a single argument.
     """
 
+    def slice(self, index: int, *fix_args: Union[Array, BlockArray]) -> Operator:
+        """Fix all but one parameter, returning a :class:`.Operator`.
+
+        Args:
+           index: Index of parameter that remains free.
+           *fix_args: Fixed values for remaining parameters.
+
+        Returns:
+           An :class:`.Operator` taking the free parameter of the
+           :class:`Function` as its input.
+        """
+
+        def pfunc(var_arg):
+            args = fix_args[0:index] + (var_arg,) + fix_args[index:]
+            return self._eval(*args)
+
+        return Operator(
+            self.input_shapes[index],
+            output_shape=self.output_shape,
+            eval_fn=pfunc,
+            input_dtype=self.input_dtypes[index],
+            output_dtype=self.output_dtype,
+            jit=self.jit,
+        )
+
+    def __call__(self, *args: Union[Array, BlockArray]) -> Union[Array, BlockArray]:
+        """Evaluate this function with the specified parameters.
+
+        Args:
+           *args: Parameters at which to evaluate the function.
+
+        Returns:
+           Value of function with specified parameters.
+        """
+        return self._eval(*args)
+
     def __init__(
         self,
         input_shapes: Sequence[Union[Shape, BlockShape]],
@@ -85,6 +121,33 @@ class Function:
         else:
             self.output_dtype = output_dtype
 
+    def jvp(
+        self, index: int, v: Union[Array, BlockArray], *args: Union[Array, BlockArray]
+    ) -> Tuple[Union[Array, BlockArray], Union[Array, BlockArray]]:
+        """Jacobian-vector product with respect to a single parameter.
+
+        Compute a Jacobian-vector product with respect to a single
+        parameter of a :class:`Function`. Note that the order of the
+        parameters specifying where to evaluate the Jacobian and the
+        vector in the product is reverse with respect to :func:`jax.jvp`.
+
+        Args:
+           index: Index of parameter with respect to which the Jacobian
+              is to be computed.
+           v: Vector against which the Jacobian-vector product is to be
+              computed.
+           *args: Values of function parameters at which Jacobian is to
+              be computed.
+
+        Returns:
+           A pair consisting of the operator evaluated at the parameters
+           specified by `*args` and the Jacobian-vector product.
+        """
+        var_arg = args[index]
+        fix_args = args[0:index] + args[(index + 1) :]
+        F = self.slice(index, *fix_args)
+        return F.jvp(var_arg, v)
+
     def __repr__(self):
         return f"""{type(self)}
 input_shapes   : {self.input_shapes}
@@ -92,42 +155,6 @@ input_dtypes   : {self.input_dtypes}
 output_shape   : {self.output_shape}
 output_dtype   : {self.output_dtype}
         """
-
-    def __call__(self, *args: Union[Array, BlockArray]) -> Union[Array, BlockArray]:
-        """Evaluate this function with the specified parameters.
-
-        Args:
-           *args: Parameters at which to evaluate the function.
-
-        Returns:
-           Value of function with specified parameters.
-        """
-        return self._eval(*args)
-
-    def slice(self, index: int, *fix_args: Union[Array, BlockArray]) -> Operator:
-        """Fix all but one parameter, returning a :class:`.Operator`.
-
-        Args:
-           index: Index of parameter that remains free.
-           *fix_args: Fixed values for remaining parameters.
-
-        Returns:
-           An :class:`.Operator` taking the free parameter of the
-           :class:`Function` as its input.
-        """
-
-        def pfunc(var_arg):
-            args = fix_args[0:index] + (var_arg,) + fix_args[index:]
-            return self._eval(*args)
-
-        return Operator(
-            self.input_shapes[index],
-            output_shape=self.output_shape,
-            eval_fn=pfunc,
-            input_dtype=self.input_dtypes[index],
-            output_dtype=self.output_dtype,
-            jit=self.jit,
-        )
 
     def join(self) -> Operator:
         """Combine inputs into a :class:`.BlockArray`.
@@ -159,59 +186,6 @@ output_dtype   : {self.output_dtype}
             jit=self.jit,
         )
 
-    def jvp(
-        self, index: int, v: Union[Array, BlockArray], *args: Union[Array, BlockArray]
-    ) -> Tuple[Union[Array, BlockArray], Union[Array, BlockArray]]:
-        """Jacobian-vector product with respect to a single parameter.
-
-        Compute a Jacobian-vector product with respect to a single
-        parameter of a :class:`Function`. Note that the order of the
-        parameters specifying where to evaluate the Jacobian and the
-        vector in the product is reverse with respect to :func:`jax.jvp`.
-
-        Args:
-           index: Index of parameter with respect to which the Jacobian
-              is to be computed.
-           v: Vector against which the Jacobian-vector product is to be
-              computed.
-           *args: Values of function parameters at which Jacobian is to
-              be computed.
-
-        Returns:
-           A pair consisting of the operator evaluated at the parameters
-           specified by `*args` and the Jacobian-vector product.
-        """
-        var_arg = args[index]
-        fix_args = args[0:index] + args[(index + 1) :]
-        F = self.slice(index, *fix_args)
-        return F.jvp(var_arg, v)
-
-    def vjp(
-        self, index: int, *args: Union[Array, BlockArray], conjugate: Optional[bool] = True
-    ) -> Tuple[Tuple[Any, ...], Callable]:
-        """Vector-Jacobian product with respect to a single parameter.
-
-        Compute a vector-Jacobian product with respect to a single
-        parameter of a :class:`Function`.
-
-        Args:
-           index: Index of parameter with respect to which the Jacobian
-              is to be computed.
-           *args: Values of function parameters at which Jacobian is to
-              be computed.
-           conjugate: If ``True``, compute the product using the
-               conjugate (Hermitian) transpose.
-
-        Returns:
-           A pair consisting of the operator evaluated at the parameters
-           specified by `*args` and a function that computes the
-           vector-Jacobian product.
-        """
-        var_arg = args[index]
-        fix_args = args[0:index] + args[(index + 1) :]
-        F = self.slice(index, *fix_args)
-        return F.vjp(var_arg, conjugate=conjugate)
-
     def jacobian(
         self, index: int, *args: Union[Array, BlockArray], include_eval: Optional[bool] = False
     ) -> LinearOperator:
@@ -240,3 +214,29 @@ output_dtype   : {self.output_dtype}
         fix_args = args[0:index] + args[(index + 1) :]
         F = self.slice(index, *fix_args)
         return jacobian(F, var_arg, include_eval=include_eval)
+
+    def vjp(
+        self, index: int, *args: Union[Array, BlockArray], conjugate: Optional[bool] = True
+    ) -> Tuple[Tuple[Any, ...], Callable]:
+        """Vector-Jacobian product with respect to a single parameter.
+
+        Compute a vector-Jacobian product with respect to a single
+        parameter of a :class:`Function`.
+
+        Args:
+           index: Index of parameter with respect to which the Jacobian
+              is to be computed.
+           *args: Values of function parameters at which Jacobian is to
+              be computed.
+           conjugate: If ``True``, compute the product using the
+               conjugate (Hermitian) transpose.
+
+        Returns:
+           A pair consisting of the operator evaluated at the parameters
+           specified by `*args` and a function that computes the
+           vector-Jacobian product.
+        """
+        var_arg = args[index]
+        fix_args = args[0:index] + args[(index + 1) :]
+        F = self.slice(index, *fix_args)
+        return F.vjp(var_arg, conjugate=conjugate)
