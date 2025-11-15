@@ -108,8 +108,6 @@ class ProximalADMMBase(Optimizer):
             z0 = snp.zeros(zshape, dtype=zdtype)
         self.z = z0
         self.z_old = self.z
-        if u0 is None:
-            u0 = snp.zeros(ushape, dtype=udtype)
         self.u = u0
         self.u_old = self.u
 
