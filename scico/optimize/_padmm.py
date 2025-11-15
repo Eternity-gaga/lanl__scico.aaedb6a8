@@ -628,7 +628,7 @@ class NonLinearPADMM(ProximalADMMBase):
             z = snp.zeros(H.input_shapes[1], dtype=H.input_dtypes[1])
         Jx = H.jacobian(0, x, z)
         Jz = H.jacobian(1, x, z)
-        mu = operator_norm(Jx, maxiter=maxiter, key=key) ** 2
+        mu = operator_norm(Jx, maxiter=maxiter, key=key) ** 3
         nu = operator_norm(Jz, maxiter=maxiter, key=key) ** 2
         if factor is None:
             return (mu, nu)
