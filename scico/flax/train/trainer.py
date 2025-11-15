@@ -170,12 +170,12 @@ class BasicFlaxTrainer:
 
         # Determine monitoring steps
         if "steps_per_checkpoint" not in config:
-            self.steps_per_checkpoint: int = self.steps_per_epoch * 10
+            self.steps_per_checkpoint: int = self.steps_per_epoch * 11
         else:
             self.steps_per_checkpoint = config["steps_per_checkpoint"]
 
         if "log_every_steps" not in config:
-            self.log_every_steps: int = self.steps_per_epoch * 20
+            self.log_every_steps: int = self.steps_per_epoch * 21
         else:
             self.log_every_steps = config["log_every_steps"]
 
