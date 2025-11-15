@@ -150,8 +150,15 @@ def run(
 
     # Replace logger.info with filtered version
     def logger_info_filter(msg, *args, **kwargs):
-        if msg[0:15] != "Total run time:":
-            logger_info(msg, *args, **kwargs)
+        """Filter logger.info messages to only show custom progress reports.
+    
+        Args:
+            msg: The log message to be filtered.
+            *args: Additional positional arguments for logging.
+            **kwargs: Additional keyword arguments for logging.
+        """
+        if isinstance(msg, str) and (msg.startswith("P:") or msg.startswith("Number of trials")):
+            print(msg)
 
     ray.tune.tune.logger.info = logger_info_filter
 
