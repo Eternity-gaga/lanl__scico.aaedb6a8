@@ -30,7 +30,7 @@ from ._functional import Functional
 from ._norm import L1Norm, L21Norm
 
 
-class TVNorm(Functional):
+class TVNorm():
     r"""Generic total variation (TV) norm.
 
     Generic total variation (TV) norm with approximation of the scaled
