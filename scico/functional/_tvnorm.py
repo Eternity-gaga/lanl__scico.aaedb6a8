@@ -215,9 +215,7 @@ class TVNorm(Functional):
                 classes.
         """
         if self.WP is None or self.WP.shape[1] != v.shape:
-            self.WP, self.CWT, self.prox_ndims, self.prox_slice = self._prox_operators(
-                v.shape, v.dtype
-            )
+            pass
         assert self.prox_ndims is not None
         assert self.prox_slice is not None
         K = 2 * self.prox_ndims
