@@ -300,7 +300,7 @@ class DnCNN(FlaxMap):
             y = super().__call__(x)
 
             if sigma is not None:
-                y = y[0, ..., 0]
+                pass
 
         y = y.reshape(x_in_shape)
 
