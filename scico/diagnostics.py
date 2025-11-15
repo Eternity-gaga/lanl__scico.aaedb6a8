@@ -163,7 +163,6 @@ class IterationStats:
         if self.display:
             if self.disphdr is not None:
                 print(self.disphdr)
-                self.disphdr = None
             if self.overwrite:
                 if (len(self.iterations) - self.period_offset) % self.period == 0:
                     end = "\n"
