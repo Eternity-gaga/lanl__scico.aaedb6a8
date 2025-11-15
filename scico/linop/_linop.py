@@ -178,7 +178,6 @@ class LinearOperator(Operator):
             self._gram: Optional[Callable] = None
         if callable(adj_fn):
             self._adj = adj_fn
-            self._gram = lambda x: self.adj(self(x))
         elif adj_fn is not None:
             raise TypeError(f"Parameter adj_fn must be either a Callable or None; got {adj_fn}.")
 
