@@ -446,8 +446,8 @@ class ComposedLinearOperator(LinearOperator):
     :class:`LinearOperator` objects.
     """
 
-    def __init__(self, A: LinearOperator, B: LinearOperator, jit: bool = False):
-        r"""
+    def __init__(self, A: LinearOperator, B: LinearOperator, jit: bool=False):
+        """
         A :class:`ComposedLinearOperator` `AB` implements
         `AB @ x == A @ B @ x`. :class:`LinearOperator` `A` and `B` are
         stored as attributes of the :class:`ComposedLinearOperator`.
@@ -465,32 +465,27 @@ class ComposedLinearOperator(LinearOperator):
                 :meth:`~.LinearOperator.jit` after the
                 :class:`LinearOperator` is created.
         """
-        if not isinstance(A, LinearOperator):
-            raise TypeError(
-                "The first argument to ComposedLinearOperator must be a LinearOperator; "
-                f"got {type(A)}."
-            )
-        if not isinstance(B, LinearOperator):
-            raise TypeError(
-                "The second argument to ComposedLinearOperator must be a LinearOperator; "
-                f"got {type(B)}."
-            )
         if A.input_shape != B.output_shape:
-            raise ValueError(f"Incompatable LinearOperator shapes {A.shape}, {B.shape}.")
+            raise ValueError(
+                f"Shapes {A.input_shape} and {B.output_shape} do not match for composition."
+            )
         if A.input_dtype != B.output_dtype:
             raise ValueError(
-                f"Incompatable LinearOperator dtypes {A.input_dtype}, {B.output_dtype}."
+                f"Dtypes {A.input_dtype} and {B.output_dtype} do not match for composition."
             )
 
         self.A = A
         self.B = B
 
         super().__init__(
-            input_shape=self.B.input_shape,
-            output_shape=self.A.output_shape,
-            input_dtype=self.B.input_dtype,
-            output_dtype=self.A.output_dtype,
-            eval_fn=lambda x: self.A(self.B(x)),
-            adj_fn=lambda z: self.B.adj(self.A.adj(z)),
-            jit=jit,
+            input_shape=B.input_shape,
+            output_shape=A.output_shape,
+            eval_fn=lambda x: A(B(x)),
+            adj_fn=lambda x: B.adj(A.adj(x)),
+            input_dtype=B.input_dtype,
+            output_dtype=A.output_dtype,
+            jit=False,
         )
+
+        if jit:
+            self.jit()
