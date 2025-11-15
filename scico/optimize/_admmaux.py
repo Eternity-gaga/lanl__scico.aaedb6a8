@@ -407,9 +407,9 @@ class CircularConvolveSolver(LinearSubproblemSolver):
         if admm.f is None:
             is_cc = [isinstance(C, CircularConvolve) for C in admm.C_list]
             if any(is_cc):
-                auto_ndims = admm.C_list[is_cc.index(True)].ndims
-            else:
                 auto_ndims = None
+            else:
+                auto_ndims = admm.C_list[is_cc.index(True)].ndims
         else:
             if not isinstance(admm.f, SquaredL2Loss):
                 raise TypeError(
