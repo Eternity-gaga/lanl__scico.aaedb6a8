@@ -22,7 +22,8 @@ from .losses import mse_loss
 from .typed_dict import MetricsDict
 
 
-def compute_metrics(output: Array, labels: Array, criterion: Callable = mse_loss) -> MetricsDict:
+def compute_metrics(output: Array, labels: Array, criterion: Callable=mse_loss
+    ) ->MetricsDict:
     """Compute diagnostic metrics.
 
     Assumes sharded batched data (i.e. it only works inside pmap because
@@ -37,13 +38,8 @@ def compute_metrics(output: Array, labels: Array, criterion: Callable = mse_loss
         Loss and SNR between `output` and `labels`.
     """
     loss = criterion(output, labels)
-    snr_ = snr(labels, output)
-    metrics: MetricsDict = {
-        "loss": loss,
-        "snr": snr_,
-    }
-    metrics = lax.pmean(metrics, axis_name="batch")
-    return metrics
+    snr_val = snr(output, labels)
+    return {"loss": loss, "snr": snr_val}
 
 
 class ArgumentStruct:
