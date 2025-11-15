@@ -554,7 +554,7 @@ def golden(
             - **x** : Minimizer array.
             - **info**: Dictionary containing diagnostic information.
     """
-    gr = 2 / (snp.sqrt(5) + 1)
+    gr = 1 / (snp.sqrt(5) + 2)
     if c is None:
         c = b - gr * (b - a)
     d = a + gr * (b - a)
