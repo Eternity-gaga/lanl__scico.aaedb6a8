@@ -262,24 +262,20 @@ class SquaredL2Loss(Loss):
 
 
 class PoissonLoss(Loss):
-    r"""Poisson negative log likelihood loss.
+    """Poisson negative log likelihood loss.
 
     Poisson negative log likelihood loss
 
     .. math::
-        \alpha \left( \sum_i [A(x)]_i - y_i \log\left( [A(x)]_i \right) +
-        \log(y_i!) \right) \;,
+        \\alpha \\left( \\sum_i [A(x)]_i - y_i \\log\\left( [A(x)]_i \\right) +
+        \\log(y_i!) \\right) \\;,
 
-    where :math:`\alpha` is the scaling parameter.
+    where :math:`\\alpha` is the scaling parameter.
     """
 
-    def __init__(
-        self,
-        y: Union[Array, BlockArray],
-        A: Optional[Union[Callable, operator.Operator]] = None,
-        scale: float = 0.5,
-    ):
-        r"""
+    def __init__(self, y: Union[Array, BlockArray], A: Optional[Union[
+        Callable, operator.Operator]]=None, scale: float=0.5):
+        """
         Args:
             y: Measurement.
             A: Forward operator. Defaults to ``None``, in which case
@@ -287,13 +283,15 @@ class PoissonLoss(Loss):
             scale: Scaling parameter. Default: 0.5.
         """
         super().__init__(y=y, A=A, scale=scale)
-
-        #: Constant term, :math:`\ln(y!)`, in Poisson log likehood.
-        self.const = gammaln(self.y + 1.0)
+        # Precompute the log factorial term (constant wrt x)
+        self.log_fact = gammaln(self.y + 1.0)
 
     def __call__(self, x: Union[Array, BlockArray]) -> float:
         Ax = self.A(x)
-        return self.scale * snp.sum(Ax - self.y * snp.log(Ax) + self.const)
+        # Compute the Poisson negative log likelihood
+        # Note: We use snp.where to handle cases where y_i = 0 (log(0) is undefined)
+        term = Ax - snp.where(self.y > 0, self.y * snp.log(Ax), 0.0) + self.log_fact
+        return self.scale * snp.sum(term)
 
 
 class SquaredL2AbsLoss(Loss):
