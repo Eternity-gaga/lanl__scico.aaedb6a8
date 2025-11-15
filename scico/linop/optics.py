@@ -109,7 +109,6 @@ def radial_transverse_frequency(
     assert isinstance(dx, tuple)
 
     if ndim == 1:
-        kx = 2 * np.pi * np.fft.fftfreq(input_shape[0], dx[0])
         kp = kx
     elif ndim == 2:
         kx = 2 * np.pi * np.fft.fftfreq(input_shape[0], dx[0])
