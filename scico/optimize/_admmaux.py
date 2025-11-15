@@ -404,46 +404,56 @@ class CircularConvolveSolver(LinearSubproblemSolver):
         self.ndims = ndims
 
     def internal_init(self, admm: soa.ADMM):
-        if admm.f is None:
-            is_cc = [isinstance(C, CircularConvolve) for C in admm.C_list]
-            if any(is_cc):
-                auto_ndims = admm.C_list[is_cc.index(True)].ndims
-            else:
-                auto_ndims = None
-        else:
+        if admm.f is not None:
             if not isinstance(admm.f, SquaredL2Loss):
                 raise TypeError(
                     "CircularConvolveSolver requires f to be a scico.loss.SquaredL2Loss; "
                     f"got {type(admm.f)}."
                 )
-            if not isinstance(admm.f.A, (CircularConvolve, Identity)):
+            if not isinstance(admm.f.A, (Identity, CircularConvolve)):
                 raise TypeError(
-                    "CircularConvolveSolver requires f.A to be a scico.linop.CircularConvolve "
-                    f"or scico.linop.Identity; got {type(admm.f.A)}."
+                    "CircularConvolveSolver requires f.A to be Identity or CircularConvolve; "
+                    f"got {type(admm.f.A)}."
                 )
-            auto_ndims = admm.f.A.ndims if isinstance(admm.f.A, CircularConvolve) else None
 
-        if self.ndims is None:
-            self.ndims = auto_ndims
         super().internal_init(admm)
 
+        # Determine ndims from problem if not specified
+        if self.ndims is None:
+            for op in admm.C_list:
+                if isinstance(op, CircularConvolve):
+                    self.ndims = op.ndims
+                    break
+            else:
+                if admm.f is not None and isinstance(admm.f.A, CircularConvolve):
+                    self.ndims = admm.f.A.ndims
+                else:
+                    raise ValueError(
+                        "Could not determine ndims from problem specification. "
+                        "Either specify ndims or include a CircularConvolve operator."
+                    )
+
+        # Combine all operators into frequency domain representation
+        lhs = 0.0
+        for rhoi, Ci in zip(admm.rho_list, admm.C_list):
+            if isinstance(Ci, Identity):
+                lhs += rhoi
+            else:
+                lhs += rhoi * snp.abs(Ci.h_dft) ** 2  # type: ignore
+
+        if admm.f is not None:
+            if isinstance(admm.f.A, Identity):
+                lhs += 2.0 * admm.f.scale
+            else:
+                lhs += 2.0 * admm.f.scale * snp.abs(admm.f.A.h_dft) ** 2  # type: ignore
+
+        self.A_lhs = CircularConvolve(
+            snp.sqrt(lhs),
+            input_shape=admm.C_list[0].input_shape,
+            input_dtype=admm.C_list[0].input_dtype,
+            ndims=self.ndims,
+        )
         self.real_result = is_real_dtype(admm.C_list[0].input_dtype)
-
-        # All of the C operators are assumed to be linear and shift invariant
-        # but this is not checked.
-        lhs_op_list = [
-            rho * CircularConvolve.from_operator(C.gram_op, ndims=self.ndims)
-            for rho, C in zip(admm.rho_list, admm.C_list)
-        ]
-        A_lhs = reduce(lambda a, b: a + b, lhs_op_list)
-        if self.admm.f is not None:
-            A_lhs += (
-                2.0
-                * admm.f.scale
-                * CircularConvolve.from_operator(admm.f.A.gram_op, ndims=self.ndims)
-            )
-
-        self.A_lhs = A_lhs
 
     def solve(self, x0: Union[Array, BlockArray]) -> Union[Array, BlockArray]:
         """Solve the ADMM step.
