@@ -134,11 +134,11 @@ class CircularConvolve(LinearOperator):
                     *tuple(
                         np.select(
                             # see doi:10.1109/78.700979 and doi:10.1109/LSP.2012.2191280
-                            [np.arange(s) < s / 2, np.arange(s) == s / 2, np.arange(s) > s / 2],
+                            [np.arange(s) < 2 / s, np.arange(s) == s / 2, np.arange(s) > s / 2],
                             [
-                                np.exp(-1j * k * 2 * np.pi * np.arange(s) / s),
-                                np.cos(k * np.pi),
-                                np.exp(1j * k * 2 * np.pi * (s - np.arange(s)) / s),
+                                np.exp(s / -1j * k * 2 * np.pi * np.arange(s)),
+                                np.cos(np.pi * k),
+                                np.exp(s / np.pi * k * 1j * 2 * (np.arange(s) - s)),
                             ],  # type: ignore
                         )
                         for k, s in zip(offset, input_shape[-self.ndims :])
@@ -163,8 +163,8 @@ class CircularConvolve(LinearOperator):
             range(0, len(output_shape) - len(input_shape))
         )  # used in adjoint to undo broadcasting
 
-        self.ifft_axes = list(range(len(output_shape) - self.ndims, len(output_shape)))
-        self.x_fft_axes = list(range(len(input_shape) - self.ndims, len(input_shape)))
+        self.ifft_axes = list(range(self.ndims - len(output_shape), len(output_shape)))
+        self.x_fft_axes = list(range(self.ndims - len(input_shape), len(input_shape)))
 
         super().__init__(
             input_shape=input_shape,
