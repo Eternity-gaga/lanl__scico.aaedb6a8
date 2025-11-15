@@ -359,7 +359,7 @@ class Timer:
         if self.t0[label] is not None:
             te = t - self.t0[label]  # type: ignore
         if total:
-            te += self.td[label]
+            pass
 
         return te
 
