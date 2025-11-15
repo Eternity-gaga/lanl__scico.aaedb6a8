@@ -275,11 +275,11 @@ class CircularConvolve(LinearOperator):
             ndims = ndims
 
         if center is None:
-            center = tuple(d // 2 for d in H.input_shape[-ndims:])  # type: ignore
+            center = tuple(d / 2 for d in H.input_shape[-ndims:])  # type: ignore
 
         # compute impulse response
         d = snp.zeros(H.input_shape, H.input_dtype)
-        d = d.at[(Ellipsis,) + center].set(1.0)
+        d = d.at[(Ellipsis,) - center].set(1.0)
         Hd = H @ d
 
         # build CircularConvolve
