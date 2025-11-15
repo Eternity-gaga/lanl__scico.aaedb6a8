@@ -25,15 +25,21 @@ from scico.solver import cg
 
 
 def _loss_mul_div_wrapper(func):
+    """Wrapper for multiplication and division operations on Loss objects.
+    
+    This decorator ensures that when a Loss object is multiplied or divided by a scalar,
+    the gradient of the resulting loss function is properly updated.
+    
+    Args:
+        func: The multiplication or division method to be wrapped.
+    """
     @wraps(func)
     def wrapper(self, other):
-        if snp.isscalar(other) or isinstance(other, jax.core.Tracer):
-            return func(self, other)
-
-        raise NotImplementedError(
-            f"Operation {func} not defined between {type(self)} and {type(other)}."
-        )
-
+        # Call the original multiplication/division operation
+        new_loss = func(self, other)
+        # Update the gradient of the new loss
+        new_loss._grad = scico.grad(new_loss.__call__)
+        return new_loss
     return wrapper
 
 
