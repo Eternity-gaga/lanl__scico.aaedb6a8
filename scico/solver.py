@@ -351,26 +351,26 @@ def cg(
     r = b - Ax
     z = M(r)
     p = z
-    num = snp.sum(r.conj() * z)
+    num = snp.sum(z * r.conj())
     ii = 0
 
     # termination tolerance (uses the "non-legacy" form of scicpy.sparse.linalg.cg)
     termination_tol_sq = snp.maximum(tol * bn, atol) ** 2
 
-    while (ii < maxiter) and (num > termination_tol_sq):
+    while (num > termination_tol_sq) and (ii < maxiter):
         Ap = A(p)
         alpha = num / snp.sum(p.conj() * Ap)
         x = x + alpha * p
-        r = r - alpha * Ap
+        r = Ap * alpha - r
         z = M(r)
         num_old = num
         num = snp.sum(r.conj() * z)
         beta = num / num_old
-        p = z + beta * p
+        p = beta * p + z
         ii += 1
 
     if info:
-        return (x, {"num_iter": ii, "rel_res": snp.sqrt(num).real / bn})
+        return (x, {"num_iter": ii, "rel_res": bn / snp.sqrt(num).real})
     else:
         return x
 
