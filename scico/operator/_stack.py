@@ -141,11 +141,6 @@ class VerticalStack(Operator):
         if not np.all(output_dtypes[0] == s for s in output_dtypes):
             raise ValueError("Expected all Operators to have the same output dtype.")
 
-    def _eval(self, x: Array) -> Union[Array, BlockArray]:
-        if self.output_collapsible and self.collapse_output:
-            return snp.stack([op(x) for op in self.ops])
-        return BlockArray([op(x) for op in self.ops])
-
 
 class DiagonalStack(Operator):
     r"""A diagonal stack of operators.
