@@ -59,11 +59,11 @@ def normalize_axes(
                 )
             axes = tuple(range(len(shape)))
         else:
-            axes = default
+            pass
     elif isinstance(axes, (list, tuple)):
-        axes = axes
+        pass
     elif isinstance(axes, int):
-        axes = (axes,)
+        pass
     else:
         raise ValueError(f"Could not understand axes {axes} as a list of axes.")
     if shape is not None:
