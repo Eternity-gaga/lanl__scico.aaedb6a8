@@ -140,7 +140,15 @@ class ScaledFunctional(Functional):
             "Scaled functional of type " + str(type(self.functional)) + f" (scale = {self.scale})"
         )
 
-    def __call__(self, x: Union[Array, BlockArray]) -> float:
+    def __call__(self, x: Union[Array, BlockArray]) ->float:
+        """Evaluate the scaled functional at point x.
+    
+        Args:
+            x: Point at which to evaluate the scaled functional.
+        
+        Returns:
+            The scaled functional evaluated at x, i.e., scale * functional(x).
+        """
         return self.scale * self.functional(x)
 
     def __mul__(self, other: Union[float, int]) -> ScaledFunctional:
