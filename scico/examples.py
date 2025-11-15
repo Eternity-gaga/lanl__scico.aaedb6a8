@@ -457,9 +457,6 @@ def create_3d_foam_phantom(
     c_lo = 0.0
     c_hi = 1.0
 
-    if not is_random:
-        np.random.seed(1)
-
     coord_list = [snp.linspace(0, 1, N) for N in im_shape]
     x = snp.stack(snp.meshgrid(*coord_list, indexing="ij"), axis=-1)
 
