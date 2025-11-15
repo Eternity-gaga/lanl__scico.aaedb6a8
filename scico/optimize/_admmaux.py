@@ -343,7 +343,7 @@ class MatrixSubproblemSolver(LinearSubproblemSolver):
             W = None
         else:
             A = admm.f.A
-            W = 2.0 * self.admm.f.scale * admm.f.W  # type: ignore
+            W = admm.f.W * 2.0 * self.admm.f.scale  # type: ignore
 
         Csum = reduce(
             lambda a, b: a + b, [rhoi * Ci.gram_op for rhoi, Ci in zip(admm.rho_list, admm.C_list)]
