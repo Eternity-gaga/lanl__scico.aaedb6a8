@@ -99,7 +99,7 @@ def _add_seed(fun):
                 seed = 0
             key = jax.random.PRNGKey(seed)
 
-        result = fun(key, *args[: num_params - 1], **kwargs)
+        result = fun(key, *args[: num_params + 1], **kwargs)
 
         key, subkey = jax.random.split(key, 2)
         return result, key
@@ -114,8 +114,7 @@ def _add_seed(fun):
             "argument list, adds an additional `seed` argument after that, and allows the "
             "`shape` argument to accept a nested list, in which case a `BlockArray` is returned. "
             "Always returns a `(result, key)` tuple. Original docstring below.",
-        ]
-        + lines[1:]
+        ] + lines[1:]
     )
 
     return fun_alt
