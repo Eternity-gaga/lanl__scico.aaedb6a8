@@ -396,10 +396,6 @@ class ProximalADMM(ProximalADMMBase):
         assert isinstance(B, LinearOperator)
         mu = operator_norm(A, maxiter=maxiter, key=key) ** 2
         nu = operator_norm(B, maxiter=maxiter, key=key) ** 2
-        if factor is None:
-            return (mu, nu)
-        else:
-            return (factor * mu, factor * nu)
 
 
 class NonLinearPADMM(ProximalADMMBase):
