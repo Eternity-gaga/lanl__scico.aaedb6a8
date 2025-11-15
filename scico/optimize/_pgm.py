@@ -109,8 +109,8 @@ class PGM(Optimizer):
         """Return current estimate of the functional mimimizer."""
         return self.x
 
-    def objective(self, x: Optional[Union[Array, BlockArray]] = None) -> float:
-        r"""Evaluate the objective function :math:`f(\mb{x}) + g(\mb{x})`."""
+    def objective(self, x: Optional[Union[Array, BlockArray]]=None) ->float:
+        """Evaluate the objective function :math:`f(\\mb{x}) + g(\\mb{x})`."""
         if x is None:
             x = self.x
         return self.f(x) + self.g(x)
