@@ -216,12 +216,12 @@ class SingleAxisFiniteDifference(LinearOperator):
         self.circular = circular
 
         if self.circular:
-            output_shape = input_shape
-        else:
             output_shape = tuple(
                 x + ((i == axis) * ((self.prepend is not None) + (self.append is not None) - 1))
                 for i, x in enumerate(input_shape)
             )
+        else:
+            output_shape = input_shape
 
         super().__init__(
             input_shape=input_shape,
