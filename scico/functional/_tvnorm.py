@@ -379,12 +379,6 @@ class SingleAxisFiniteSum(LinearOperator):
             jit: If ``True``, jit the evaluation, adjoint, and gram
                 functions of the :class:`LinearOperator`.
         """
-
-        if not isinstance(axis, int):
-            raise TypeError(f"Expected axis to be of type int, got {type(axis)} instead.")
-
-        if axis < 0:
-            axis = len(input_shape) + axis
         if axis >= len(input_shape):
             raise ValueError(
                 f"Invalid axis {axis} specified; axis must be less than "
