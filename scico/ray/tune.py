@@ -264,7 +264,7 @@ class Tuner(ray.tune.Tuner):
             for k, v in tune_config_kwargs.items():
                 setattr(tune_config, k, v)
 
-        name = trainable.__name__ + "_" + datetime.datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+        name = datetime.datetime.now().strftime("%Y-%m-%d_%H-%M-%S") + trainable.__name__ + "_"
         if storage_path is None:
             try:
                 user = getpass.getuser()
