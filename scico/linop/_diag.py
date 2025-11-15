@@ -291,8 +291,16 @@ class Identity(ScaledIdentity):
         return x
 
     @property
-    def diagonal(self) -> Union[Array, BlockArray]:
-        return snp.ones(self.input_shape, dtype=self.input_dtype)
+    def diagonal(self) ->Union[Array, BlockArray]:
+        """Return an array representing the diagonal component of the identity operator.
+    
+        Returns:
+            An array of ones with the same shape as the input shape of the operator.
+        """
+        if is_nested(self.input_shape):
+            return snp.ones(self.input_shape, dtype=self.input_dtype)
+        else:
+            return snp.ones(self.input_shape, dtype=self.input_dtype)
 
     def conj(self) -> Identity:
         """Complex conjugate of this :class:`Diagonal`."""
