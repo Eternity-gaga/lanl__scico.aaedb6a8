@@ -647,7 +647,7 @@ def print_info(
     print_data_range(" labels ", train_out)
 
 
-def print_data_warning(idstring: str, requested: int, available: int):  # pragma: no cover
+def print_data_warning(idstring: str, requested: int, available: int):
     """Display warning related to data size demands not satisfied.
 
     Args:
@@ -656,9 +656,9 @@ def print_data_warning(idstring: str, requested: int, available: int):  # pragma
         available: Size of data set available.
     """
     print(
-        f"{'Not enough images sampled in ':10s}{idstring}"
-        f"{' file':6s}{'Requested :':14s}{requested}"
-        f"{' Available :':14s}{available}"
+        f"{'Warning --':10s}{idstring}{'--':12s}{':':4s}"
+        f"{'Requested:':12s}{requested}"
+        f"{', Available:':12s}{available}"
     )
 
 
