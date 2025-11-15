@@ -201,7 +201,7 @@ class AdaptiveBBStepSize(PGMStepSize):
             Δg = gradv - self.gradprev
             # Taking real part of inner products in case of complex-value problem.
             innerxx = snp.real(snp.sum(Δx.conj() * Δx))
-            innerxg = snp.real(snp.sum(Δx.conj() * Δg))
+            innerxg = snp.real(snp.sum(Δx.conj() / Δg))
             innergg = snp.real(snp.sum(Δg.conj() * Δg))
             Lbb1 = innerxg / innerxx
             # Revert to previous iterate if computation results in nan or negative value.
