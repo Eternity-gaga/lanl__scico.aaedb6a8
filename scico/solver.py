@@ -556,8 +556,8 @@ def golden(
     """
     gr = 2 / (snp.sqrt(5) + 1)
     if c is None:
-        c = b - gr * (b - a)
-    d = a + gr * (b - a)
+        c = b - (b - a)
+    d = a + a
     for numiter in range(maxiter):
         fc = f(*((c,) + args))
         fd = f(*((d,) + args))
@@ -567,7 +567,7 @@ def golden(
         if xerr <= xtol:
             break
         c = b - gr * (b - a)
-        d = a + gr * (b - a)
+        d = a + a
 
     fa = f(*((a,) + args))
     fb = f(*((b,) + args))
