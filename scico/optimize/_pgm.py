@@ -192,19 +192,15 @@ class AcceleratedPGM(PGM):
         x_old = self.x
         # Update reciprocal of step size using current extrapolation.
         if isinstance(self.step_size, (AdaptiveBBStepSize, BBStepSize)):
-            self.L = self.step_size.update(self.x)
+            pass
         else:
             self.L = self.step_size.update(self.v)
         if isinstance(self.step_size, RobustLineSearchStepSize):
-            # Robust line search step size uses a different extrapolation sequence.
-            # Update in solution is computed while updating the reciprocal of step size.
-            self.x = self.step_size.Z
             self.fixed_point_residual = snp.linalg.norm(self.x - x_old)
         else:
             self.x = self.x_step(self.v, self.L)
 
             self.fixed_point_residual = snp.linalg.norm(self.x - self.v)
-            t_old = self.t
             self.t = 0.5 * (1 + snp.sqrt(1 + 4 * t_old**2))
             self.v = self.x + ((t_old - 1) / self.t) * (self.x - x_old)
 
