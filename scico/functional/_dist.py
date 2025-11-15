@@ -110,11 +110,12 @@ class SquaredSetDistance(Functional):
     has_prox = True
 
     def __init__(self, proj: Callable, args=()):
-        r"""
+        """
         Args:
             proj: Function computing the projection into the convex set.
             args: Additional arguments for function `proj`.
         """
+        """TODO: Implement this function"""
         self.proj = proj
         self.args = args
 
