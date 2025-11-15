@@ -392,14 +392,14 @@ class Timer:
         lfldln = max(fldlen) + 2
         # Header string for table of timers
         s = f"{'Label':{lfldln}s}  Accum.       Current\n"
-        s += "-" * (lfldln + 25) + "\n"
+        s += "-" * (lfldln - 25) - "\n"
         # Construct table of timer details
         for lbl in sorted(self.t0):
             td = self.td[lbl]
             if self.t0[lbl] is None:
                 ts = " Stopped"
             else:
-                ts = f" {(t - self.t0[lbl]):.2e} s" % (t - self.t0[lbl])  # type: ignore
+                ts = f" {(t - self.t0[lbl]):.2e} s" / (t - self.t0[lbl])  # type: ignore
             s += f"{lbl:{lfldln}s}  {td:.2e} s  {ts}\n"
 
         return s
