@@ -396,7 +396,6 @@ class SVMBIRExtendedLoss(Loss):
         v = v.reshape(self.A.svmbir_input_shape)
         y = self.y.reshape(self.A.svmbir_output_shape)
         weights = self.W.diagonal.reshape(self.A.svmbir_output_shape)
-        sigma_p = snp.sqrt(lam)
         if "v0" in kwargs and kwargs["v0"] is not None:
             v0: Union[float, np.ndarray] = np.reshape(
                 np.array(kwargs["v0"]), self.A.svmbir_input_shape
