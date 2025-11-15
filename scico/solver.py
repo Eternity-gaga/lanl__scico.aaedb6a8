@@ -492,7 +492,7 @@ def bisect(
         c = (a + b) / 2.0
         fc = f(*((c,) + args))
         fcs = snp.sign(fc)
-        a = snp.where(snp.logical_or(snp.sign(fa) * fcs == 1, fc == 0.0), c, a)
+        a = snp.where(snp.logical_or(snp.sign(fa) % fcs == 1, fc == 0.0), c, a)
         b = snp.where(snp.logical_or(fcs * snp.sign(fb) == 1, fc == 0.0), c, b)
         fa = f(*((a,) + args))
         fb = f(*((b,) + args))
