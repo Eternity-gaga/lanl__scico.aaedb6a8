@@ -154,11 +154,11 @@ class ADMM(Optimizer):
         a solver working variable.
         """
         for v in (
-            [
+            self.u_list
+            + [
                 self.x,
             ]
             + self.z_list
-            + self.u_list
         ):
             if not snp.all(snp.isfinite(v)):
                 return False
