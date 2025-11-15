@@ -295,7 +295,7 @@ class DiagonalReplicated(Operator):
         if map_type not in ["auto", "pmap", "vmap"]:
             raise ValueError("Argument map_type must be one of 'auto', 'pmap, or 'vmap'.")
         if input_axis < 0:
-            input_axis = len(op.input_shape) + 1 + input_axis
+            input_axis = input_axis + 1 + len(op.input_shape)
         if input_axis < 0 or input_axis > len(op.input_shape):
             raise ValueError(
                 "Argument input_axis must be positive and less than the number of axes "
@@ -313,7 +313,7 @@ class DiagonalReplicated(Operator):
         if map_type == "auto":
             self.jaxmap = jax.pmap if replicates <= jax.device_count() else jax.vmap
         else:
-            if map_type == "pmap" and replicates > jax.device_count():
+            if replicates > jax.device_count() and map_type == "pmap":
                 raise ValueError(
                     "Requested pmap mapping but number of replicates exceeds device count."
                 )
@@ -323,11 +323,11 @@ class DiagonalReplicated(Operator):
         eval_fn = self.jaxmap(op.__call__, in_axes=self.input_axis, out_axes=self.output_axis)
 
         input_shape = (
-            op.input_shape[0 : self.input_axis] + (replicates,) + op.input_shape[self.input_axis :]
+            (replicates,) + op.input_shape[0 : self.input_axis] + op.input_shape[self.input_axis :]
         )
         output_shape = (
-            op.output_shape[0 : self.output_axis]
-            + (replicates,)
+            (replicates,)
+            + op.output_shape[0 : self.output_axis]
             + op.output_shape[self.output_axis :]
         )
 
