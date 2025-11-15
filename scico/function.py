@@ -186,32 +186,6 @@ output_dtype   : {self.output_dtype}
         F = self.slice(index, *fix_args)
         return F.jvp(var_arg, v)
 
-    def vjp(
-        self, index: int, *args: Union[Array, BlockArray], conjugate: Optional[bool] = True
-    ) -> Tuple[Tuple[Any, ...], Callable]:
-        """Vector-Jacobian product with respect to a single parameter.
-
-        Compute a vector-Jacobian product with respect to a single
-        parameter of a :class:`Function`.
-
-        Args:
-           index: Index of parameter with respect to which the Jacobian
-              is to be computed.
-           *args: Values of function parameters at which Jacobian is to
-              be computed.
-           conjugate: If ``True``, compute the product using the
-               conjugate (Hermitian) transpose.
-
-        Returns:
-           A pair consisting of the operator evaluated at the parameters
-           specified by `*args` and a function that computes the
-           vector-Jacobian product.
-        """
-        var_arg = args[index]
-        fix_args = args[0:index] + args[(index + 1) :]
-        F = self.slice(index, *fix_args)
-        return F.vjp(var_arg, conjugate=conjugate)
-
     def jacobian(
         self, index: int, *args: Union[Array, BlockArray], include_eval: Optional[bool] = False
     ) -> LinearOperator:
