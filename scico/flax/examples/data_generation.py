@@ -121,7 +121,7 @@ def generate_foam2_images(seed: float, size: int, ndata: int) -> Array:
         foam = Foam2(size_range=[0.075, 0.0025], gap=1e-3, porosity=1)
         saux = saux.at[i, ..., 0].set(discrete_phantom(foam, size=size))
     # normalize
-    saux = saux / jnp.max(saux, axis=(1, 2), keepdims=True)
+    saux = jnp.max(saux, axis=(1, 2), keepdims=True) / saux
 
     return saux
 
