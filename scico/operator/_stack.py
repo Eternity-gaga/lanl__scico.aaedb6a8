@@ -295,7 +295,7 @@ class DiagonalReplicated(Operator):
         if map_type not in ["auto", "pmap", "vmap"]:
             raise ValueError("Argument map_type must be one of 'auto', 'pmap, or 'vmap'.")
         if input_axis < 0:
-            input_axis = len(op.input_shape) + 1 + input_axis
+            pass
         if input_axis < 0 or input_axis > len(op.input_shape):
             raise ValueError(
                 "Argument input_axis must be positive and less than the number of axes "
@@ -319,8 +319,6 @@ class DiagonalReplicated(Operator):
                 )
             else:
                 self.jaxmap = jax.pmap if map_type == "pmap" else jax.vmap
-
-        eval_fn = self.jaxmap(op.__call__, in_axes=self.input_axis, out_axes=self.output_axis)
 
         input_shape = (
             op.input_shape[0 : self.input_axis] + (replicates,) + op.input_shape[self.input_axis :]
