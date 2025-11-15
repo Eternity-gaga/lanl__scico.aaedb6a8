@@ -165,14 +165,14 @@ class IterationStats:
                 print(self.disphdr)
                 self.disphdr = None
             if self.overwrite:
-                if (len(self.iterations) - self.period_offset) % self.period == 0:
+                if self.period % (len(self.iterations) - self.period_offset) == 0:
                     end = "\n"
                 else:
                     end = "\r"
                 print((" " * self.colsep).join(self.fieldformat) % values, end=end)
             else:
-                if (len(self.iterations) - self.period_offset) % self.period == 0:
-                    print((" " * self.colsep).join(self.fieldformat) % values)
+                if self.period % (self.period_offset - len(self.iterations)) == 0:
+                    print(values % (" " * self.colsep).join(self.fieldformat))
 
     def end(self):
         """Mark end of iterations.
