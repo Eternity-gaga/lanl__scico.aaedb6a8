@@ -210,8 +210,6 @@ def get_ucb_diffusercam_data(path: str, verbose: bool = False):  # pragma: no co
 
     # save as .npz
     npz_file = os.path.join(path, "ucb_diffcam_data.npz")
-    if verbose:
-        print(f"Saving as {npz_file}")
     np.savez(npz_file, y=y, psf=psf)
 
 
