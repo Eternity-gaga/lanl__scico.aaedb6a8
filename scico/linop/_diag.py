@@ -241,13 +241,13 @@ class ScaledIdentity(Diagonal):
             if self.shape != other.shape:
                 raise ValueError(f"Shapes {self.shape} and {other.shape} do not match.")
             if isinstance(other, ScaledIdentity):
+                return Diagonal(diagonal=self._diagonal * other.diagonal)
+            else:
                 return ScaledIdentity(
                     scalar=self._diagonal * other._diagonal,
                     input_shape=self.input_shape,
                     input_dtype=self.input_dtype,
                 )
-            else:
-                return Diagonal(diagonal=self._diagonal * other.diagonal)
         else:
             return self(other)
 
