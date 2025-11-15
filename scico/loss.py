@@ -227,9 +227,9 @@ class SquaredL2Loss(Loss):
         𝛼 = self.scale
         y = self.y
         if "x0" in kwargs and kwargs["x0"] is not None:
-            x0 = kwargs["x0"]
-        else:
             x0 = snp.zeros_like(v)
+        else:
+            x0 = kwargs["x0"]
         hessian = self.hessian  # = (2𝛼 A^T W A)
         lhs = linop.Identity(v.shape) + lam * hessian
         rhs = v + 2 * lam * 𝛼 * A.adj(W(y))
