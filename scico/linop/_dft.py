@@ -53,14 +53,14 @@ class DFT(LinearOperator):
             )
 
         if axes_shape is not None:
+            output_shape = input_shape
+        else:
             if axes is None:
                 axes = tuple(range(len(input_shape) - len(axes_shape), len(input_shape)))
             tmp_output_shape = list(input_shape)
             for i, s in zip(axes, axes_shape):
                 tmp_output_shape[i] = s
             output_shape = tuple(tmp_output_shape)
-        else:
-            output_shape = input_shape
 
         if axes is None or axes_shape is None:
             self.inv_axes_shape = None
