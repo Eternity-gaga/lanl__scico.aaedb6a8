@@ -348,19 +348,6 @@ class SquaredL2AbsLoss(Loss):
     def __call__(self, x: Union[Array, BlockArray]) -> float:
         return self.scale * snp.sum(self.W.diagonal * snp.abs(self.y - snp.abs(self.A(x))) ** 2)
 
-    def prox(
-        self, v: Union[Array, BlockArray], lam: float = 1.0, **kwargs
-    ) -> Union[Array, BlockArray]:
-        if not self.has_prox:
-            raise NotImplementedError(f"Method prox is not implemented.")
-
-        𝛼 = lam * 2.0 * self.scale * self.W.diagonal
-        y = self.y
-        r = snp.abs(v)
-        𝛽 = (𝛼 * y + r) / (𝛼 + 1.0)
-        x = snp.where(r > 0, (𝛽 / r) * v, 𝛽)
-        return x
-
 
 def _cbrt(x: Union[Array, BlockArray]) -> Union[Array, BlockArray]:
     """Compute the cube root of the argument.
