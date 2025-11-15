@@ -245,28 +245,8 @@ output_dtype : {self.output_dtype}
             raise ValueError(f"Shapes {self.shape} and {other.shape} do not match.")
         raise TypeError(f"Operation __sub__ not defined between {type(self)} and {type(other)}.")
 
-    @_wrap_mul_div_scalar
-    def __mul__(self, other):
-        return Operator(
-            input_shape=self.input_shape,
-            output_shape=self.output_shape,
-            eval_fn=lambda x: other * self(x),
-            input_dtype=self.input_dtype,
-            output_dtype=result_type(self.output_dtype, other),
-        )
-
     def __neg__(self) -> Operator:
         return -1.0 * self
-
-    @_wrap_mul_div_scalar
-    def __rmul__(self, other):
-        return Operator(
-            input_shape=self.input_shape,
-            output_shape=self.output_shape,
-            eval_fn=lambda x: other * self(x),
-            input_dtype=self.input_dtype,
-            output_dtype=result_type(self.output_dtype, other),
-        )
 
     @_wrap_mul_div_scalar
     def __truediv__(self, other):
