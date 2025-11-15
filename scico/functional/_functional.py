@@ -129,6 +129,12 @@ class ScaledFunctional(Functional):
     r"""A functional multiplied by a scalar."""
 
     def __init__(self, functional: Functional, scale: float):
+        """Initialize a scaled functional.
+
+        Args:
+            functional: Functional to be scaled.
+            scale: Scaling factor.
+        """
         self.functional = functional
         self.scale = scale
         self.has_eval = functional.has_eval
