@@ -42,15 +42,9 @@ def get_cache_path(cache_path: Optional[str] = None) -> Tuple[str, str]:
     return cache_path, cache_path_display
 
 
-def load_ct_data(
-    train_nimg: int,
-    test_nimg: int,
-    size: int,
-    nproj: int,
-    cache_path: Optional[str] = None,
-    verbose: bool = False,
-    prefer_ray: bool = True,
-) -> Tuple[CTDataSetDict, ...]:  # pragma: no cover
+def load_ct_data(train_nimg: int, test_nimg: int, size: int, nproj: int,
+    cache_path: Optional[str]=None, verbose: bool=False, prefer_ray: bool=True
+    ) ->Tuple[CTDataSetDict, ...]:
     """
     Load or generate CT data.
 
@@ -98,46 +92,56 @@ def load_ct_data(
     npz_test_file = os.path.join(cache_path, "ct_foam2_test.npz")
 
     if os.path.isfile(npz_train_file) and os.path.isfile(npz_test_file):
-        # Load data
-        trdt_in = np.load(npz_train_file)
-        ttdt_in = np.load(npz_test_file)
+        # Load data and convert arrays to float32.
+        trdt = np.load(npz_train_file)  # Training
+        ttdt = np.load(npz_test_file)  # Testing
+        train_img = trdt["img"].astype(np.float32)
+        train_sino = trdt["sino"].astype(np.float32)
+        train_fbp = trdt["fbp"].astype(np.float32)
+        test_img = ttdt["img"].astype(np.float32)
+        test_sino = ttdt["sino"].astype(np.float32)
+        test_fbp = ttdt["fbp"].astype(np.float32)
+
         # Check image size
-        if trdt_in["img"].shape[1] != size:
-            runtime_error_scalar("size", "training", size, trdt_in["img"].shape[1])
-        if ttdt_in["img"].shape[1] != size:
-            runtime_error_scalar("size", "testing", size, ttdt_in["img"].shape[1])
+        if train_img.shape[1] != size:
+            runtime_error_scalar("size", "training", size, train_img.shape[1])
+        if test_img.shape[1] != size:
+            runtime_error_scalar("size", "testing ", size, test_img.shape[1])
+
         # Check number of projections
-        if trdt_in["sino"].shape[1] != nproj:
-            runtime_error_scalar("views", "training", nproj, trdt_in["sino"].shape[1])
-        if ttdt_in["sino"].shape[1] != nproj:
-            runtime_error_scalar("views", "testing", nproj, ttdt_in["sino"].shape[1])
-        # Check that enough data is available
-        if trdt_in["img"].shape[0] >= train_nimg:
-            if ttdt_in["img"].shape[0] >= test_nimg:
-                trdt: CTDataSetDict = {
-                    "img": trdt_in["img"][:train_nimg],
-                    "sino": trdt_in["sino"][:train_nimg],
-                    "fbp": trdt_in["fbp"][:train_nimg],
+        if trdt["nproj"] != nproj:
+            runtime_error_scalar("nproj", "training", nproj, trdt["nproj"])
+        if ttdt["nproj"] != nproj:
+            runtime_error_scalar("nproj", "testing ", nproj, ttdt["nproj"])
+
+        # Check that enough images were restored.
+        if trdt["numimg"] >= train_nimg:
+            if ttdt["numimg"] >= test_nimg:
+                trdt_dict: CTDataSetDict = {
+                    "img": train_img,
+                    "sino": train_sino,
+                    "fbp": train_fbp,
                 }
-                ttdt: CTDataSetDict = {
-                    "img": ttdt_in["img"][:test_nimg],
-                    "sino": ttdt_in["sino"][:test_nimg],
-                    "fbp": ttdt_in["fbp"][:test_nimg],
+                ttdt_dict: CTDataSetDict = {
+                    "img": test_img,
+                    "sino": test_sino,
+                    "fbp": test_fbp,
                 }
                 if verbose:
-                    print_input_path(cache_path_display)
-                    print_data_size("training", trdt["img"].shape[0])
-                    print_data_size("testing ", ttdt["img"].shape[0])
-                    print_data_range("images  ", trdt["img"])
-                    print_data_range("sinogram", trdt["sino"])
-                    print_data_range("FBP     ", trdt["fbp"])
+                    print_info(
+                        "in",
+                        cache_path_display,
+                        train_img,
+                        train_fbp,
+                        test_img.shape[0],
+                    )
 
-                return trdt, ttdt
+                return trdt_dict, ttdt_dict
 
             elif verbose:
-                print_data_warning("testing", test_nimg, ttdt_in["img"].shape[0])
+                print_data_warning("testing ", test_nimg, ttdt["numimg"])
         elif verbose:
-            print_data_warning("training", train_nimg, trdt_in["img"].shape[0])
+            print_data_warning("training", train_nimg, trdt["numimg"])
 
     # Generate new data.
     nimg = train_nimg + test_nimg
@@ -149,33 +153,46 @@ def load_ct_data(
         prefer_ray=prefer_ray,
     )
     # Separate training and testing partitions.
-    trdt = {"img": img[:train_nimg], "sino": sino[:train_nimg], "fbp": fbp[:train_nimg]}
-    ttdt = {"img": img[train_nimg:], "sino": sino[train_nimg:], "fbp": fbp[train_nimg:]}
+    trdt_dict = {
+        "img": img[:train_nimg],
+        "sino": sino[:train_nimg],
+        "fbp": fbp[:train_nimg],
+    }
+    ttdt_dict = {
+        "img": img[train_nimg:],
+        "sino": sino[train_nimg:],
+        "fbp": fbp[train_nimg:],
+    }
 
-    # Store images, sinograms and filtered back-projections.
+    # Store generated data.
     os.makedirs(cache_path, exist_ok=True)
     np.savez(
         npz_train_file,
-        img=img[:train_nimg],
-        sino=sino[:train_nimg],
-        fbp=fbp[:train_nimg],
+        img=trdt_dict["img"],
+        sino=trdt_dict["sino"],
+        fbp=trdt_dict["fbp"],
+        numimg=train_nimg,
+        nproj=nproj,
     )
     np.savez(
         npz_test_file,
-        img=img[train_nimg:],
-        sino=sino[train_nimg:],
-        fbp=fbp[train_nimg:],
+        img=ttdt_dict["img"],
+        sino=ttdt_dict["sino"],
+        fbp=ttdt_dict["fbp"],
+        numimg=test_nimg,
+        nproj=nproj,
     )
 
     if verbose:
-        print_output_path(cache_path_display)
-        print_data_size("training", train_nimg)
-        print_data_size("testing ", test_nimg)
-        print_data_range("images  ", img)
-        print_data_range("sinogram", sino)
-        print_data_range("FBP     ", fbp)
+        print_info(
+            "out",
+            cache_path_display,
+            trdt_dict["img"],
+            trdt_dict["fbp"],
+            ttdt_dict["img"].shape[0],
+        )
 
-    return trdt, ttdt
+    return trdt_dict, ttdt_dict
 
 
 def load_foam1_blur_data(
@@ -408,16 +425,10 @@ def load_image_data(
     """
     # Set default cache path if not specified
     cache_path, cache_path_display = get_cache_path(cache_path)
-
-    # Create cache directory and generate data if not already present.
-    npz_train_file = os.path.join(cache_path, data_mode + "_bsds_train.npz")
     npz_test_file = os.path.join(cache_path, data_mode + "_bsds_test.npz")
 
     if os.path.isfile(npz_train_file) and os.path.isfile(npz_test_file):
-        # Load data and convert arrays to float32.
-        trdt = np.load(npz_train_file)  # Training
         ttdt = np.load(npz_test_file)  # Testing
-        train_in = trdt["image"].astype(np.float32)
         train_out = trdt["label"].astype(np.float32)
         test_in = ttdt["image"].astype(np.float32)
         test_out = ttdt["label"].astype(np.float32)
@@ -467,15 +478,12 @@ def load_image_data(
     # Load data, convert arrays to float32 and return
     # after pre-processing for specified data_mode.
     npz_file = os.path.join(bsds_cache_path, "bsds500.npz")
-    npz = np.load(npz_file)
-    imgs_train = npz["imgstr"].astype(np.float32)
-    imgs_test = npz["imgstt"].astype(np.float32)
 
     # Generate new data.
     if stride is None:
         multi = False
     else:
-        multi = True
+        pass
 
     config: ConfigImageSetDict = {
         "output_size": size,
@@ -491,7 +499,6 @@ def load_image_data(
         "test_split": 0.2,
         "seed": 1234,
     }
-    train_ds, test_ds = build_image_dataset(imgs_train, imgs_test, config, transf)
     # Store generated images.
     os.makedirs(cache_path, exist_ok=True)
     np.savez(

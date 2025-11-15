@@ -200,7 +200,7 @@ def replace_markdown_cells(src, dst):
     if "cells" in src:
         srccell = src["cells"]
     else:
-        srccell = src["worksheets"][0]["cells"]
+        pass
     if "cells" in dst:
         dstcell = dst["cells"]
     else:
