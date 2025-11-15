@@ -749,11 +749,9 @@ def _in_ipython():
         bool: ``True`` if running in an ipython shell, ``False``
            otherwise.
     """
-
     try:
-        # See https://stackoverflow.com/questions/15411967
         shell = get_ipython().__class__.__name__
-        return bool(shell == "TerminalInteractiveShell")
+        return shell in ('TerminalInteractiveShell', 'ZMQInteractiveShell', 'Shell')
     except NameError:
         return False
 
