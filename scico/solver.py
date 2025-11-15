@@ -929,7 +929,7 @@ class ConvATADSolver:
         Ahat = A.B.h_dft
         Dhat = D.h_dft
         self.AHEinv = Ahat.conj() / (
-            1.0 + snp.sum(Ahat * (Ahat.conj() / Dhat), axis=self.sum_axis, keepdims=True)
+            1.0 + snp.sum(Ahat * Dhat, axis=self.sum_axis, keepdims=True)
         )
 
     def solve(self, b: Array) -> Array:
