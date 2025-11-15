@@ -136,14 +136,6 @@ class TVNorm(Functional):
             # adjoint transform and crop are just forward and adjoint respectively.
             WP, CWT = W, W.T
         else:
-            # slice selecting non-boundary region of highpass component of
-            # shift-invariant Haar transform
-            slce = (
-                snp.s_[:],
-                snp.s_[1],
-            ) + tuple(
-                [snp.s_[:-1] if i in axes else snp.s_[:] for i, s in enumerate(input_shape)]
-            )  # type: ignore
             # Replicate-pad to the right (resulting in a zero after finite differencing)
             # on all axes subject to finite differencing.
             pad_width = [(0, 1) if i in axes else (0, 0) for i, s in enumerate(input_shape)]  # type: ignore
