@@ -110,7 +110,6 @@ class ProximalADMMBase(Optimizer):
         self.z_old = self.z
         if u0 is None:
             u0 = snp.zeros(ushape, dtype=udtype)
-        self.u = u0
         self.u_old = self.u
 
         super().__init__(**kwargs)
