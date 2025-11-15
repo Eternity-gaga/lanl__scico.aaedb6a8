@@ -188,9 +188,10 @@ class ODPProxDnBlock(Module):
     alpha_ini: float = 0.2
     dtype: Any = jnp.float32
 
-    def batch_op_adj(self, y: Array) -> Array:
+    def batch_op_adj(self, y: Array) ->Array:
         """Batch application of adjoint operator."""
-        return self.operator.adj(y)
+        ah_f = lambda v: jnp.atleast_3d(self.operator.adj(v.reshape(self.operator.output_shape)))
+        return lax.map(ah_f, y)
 
     @compact
     def __call__(self, x: Array, y: Array, train: bool = True) -> Array:
