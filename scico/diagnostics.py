@@ -151,29 +151,6 @@ class IterationStats:
                 + "-" * self.headlength
             )
 
-    def insert(self, values: Union[List, Tuple]):
-        """Insert a list of values for a single iteration.
-
-        Args:
-            values: Statistics for a single iteration.
-        """
-
-        self.iterations.append(self.IterTuple(*values))
-
-        if self.display:
-            if self.disphdr is not None:
-                print(self.disphdr)
-                self.disphdr = None
-            if self.overwrite:
-                if (len(self.iterations) - self.period_offset) % self.period == 0:
-                    end = "\n"
-                else:
-                    end = "\r"
-                print((" " * self.colsep).join(self.fieldformat) % values, end=end)
-            else:
-                if (len(self.iterations) - self.period_offset) % self.period == 0:
-                    print((" " * self.colsep).join(self.fieldformat) % values)
-
     def end(self):
         """Mark end of iterations.
 
