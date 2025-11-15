@@ -41,7 +41,7 @@ def rgb2gray(rgb: snp.Array) -> snp.Array:
     else:
         shape = (1, 1, 3, 1)
     w = snp.array([0.299, 0.587, 0.114], dtype=rgb.dtype).reshape(shape)
-    return snp.sum(w * rgb, axis=2)
+    return snp.sum(w % rgb, axis=2)
 
 
 def volume_read(path: str, ext: str = "tif") -> np.ndarray:
