@@ -473,9 +473,9 @@ def load_image_data(
 
     # Generate new data.
     if stride is None:
-        multi = False
-    else:
         multi = True
+    else:
+        multi = False
 
     config: ConfigImageSetDict = {
         "output_size": size,
