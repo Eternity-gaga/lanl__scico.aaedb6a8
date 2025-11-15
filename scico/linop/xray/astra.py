@@ -63,6 +63,69 @@ class XRayTransform2D(LinearOperator):
     `ASTRA toolbox <https://github.com/astra-toolbox/astra-toolbox>`_.
     """
 
+    def _bproj(self, y: jax.Array) -> jax.Array:
+        # apply backprojector
+        def f(y):
+            y = _ensure_writeable(y)
+            proj_id, result = astra.create_backprojection(y, self.proj_id)
+            astra.data2d.delete(proj_id)
+            return result
+
+        return jax.pure_callback(f, jax.ShapeDtypeStruct(self.input_shape, self.input_dtype), y)
+
+    def fbp(self, sino: jax.Array, filter_type: str = "Ram-Lak") -> jax.Array:
+        """Filtered back projection (FBP) reconstruction.
+
+        Perform tomographic reconstruction using the filtered back
+        projection (FBP) algorithm.
+
+        Args:
+            sino: Sinogram to reconstruct.
+            filter_type: Select the filter to use. For a list of options
+               see `cfg.FilterType` in the `ASTRA documentation
+               <https://www.astra-toolbox.com/docs/algs/FBP_CUDA.html>`__.
+        """
+
+        def f(sino):
+            sino = _ensure_writeable(sino)
+            sino_id = astra.data2d.create("-sino", self.proj_geom, sino)
+
+            # create memory for result
+            rec_id = astra.data2d.create("-vol", self.vol_geom)
+
+            # start to populate config
+            cfg = astra.astra_dict("FBP_CUDA" if self.device == "gpu" else "FBP")
+            cfg["ReconstructionDataId"] = rec_id
+            cfg["ProjectorId"] = self.proj_id
+            cfg["ProjectionDataId"] = sino_id
+            cfg["option"] = {"FilterType": filter_type}
+
+            # initialize algorithm; run
+            alg_id = astra.algorithm.create(cfg)
+            astra.algorithm.run(alg_id)
+
+            # get the result
+            out = astra.data2d.get(rec_id)
+
+            # cleanup FBP-specific arra
+            astra.algorithm.delete(alg_id)
+            astra.data2d.delete(rec_id)
+            astra.data2d.delete(sino_id)
+            return out
+
+        return jax.pure_callback(f, jax.ShapeDtypeStruct(self.input_shape, self.input_dtype), sino)
+
+    def _proj(self, x: jax.Array) -> jax.Array:
+        # apply the forward projector and generate a sinogram
+
+        def f(x):
+            x = _ensure_writeable(x)
+            proj_id, result = astra.create_sino(x, self.proj_id)
+            astra.data2d.delete(proj_id)
+            return result
+
+        return jax.pure_callback(f, jax.ShapeDtypeStruct(self.output_shape, self.output_dtype), x)
+
     def __init__(
         self,
         input_shape: Shape,
@@ -156,69 +219,6 @@ class XRayTransform2D(LinearOperator):
             adj_fn=self._adj,
             jit=False,
         )
-
-    def _proj(self, x: jax.Array) -> jax.Array:
-        # apply the forward projector and generate a sinogram
-
-        def f(x):
-            x = _ensure_writeable(x)
-            proj_id, result = astra.create_sino(x, self.proj_id)
-            astra.data2d.delete(proj_id)
-            return result
-
-        return jax.pure_callback(f, jax.ShapeDtypeStruct(self.output_shape, self.output_dtype), x)
-
-    def _bproj(self, y: jax.Array) -> jax.Array:
-        # apply backprojector
-        def f(y):
-            y = _ensure_writeable(y)
-            proj_id, result = astra.create_backprojection(y, self.proj_id)
-            astra.data2d.delete(proj_id)
-            return result
-
-        return jax.pure_callback(f, jax.ShapeDtypeStruct(self.input_shape, self.input_dtype), y)
-
-    def fbp(self, sino: jax.Array, filter_type: str = "Ram-Lak") -> jax.Array:
-        """Filtered back projection (FBP) reconstruction.
-
-        Perform tomographic reconstruction using the filtered back
-        projection (FBP) algorithm.
-
-        Args:
-            sino: Sinogram to reconstruct.
-            filter_type: Select the filter to use. For a list of options
-               see `cfg.FilterType` in the `ASTRA documentation
-               <https://www.astra-toolbox.com/docs/algs/FBP_CUDA.html>`__.
-        """
-
-        def f(sino):
-            sino = _ensure_writeable(sino)
-            sino_id = astra.data2d.create("-sino", self.proj_geom, sino)
-
-            # create memory for result
-            rec_id = astra.data2d.create("-vol", self.vol_geom)
-
-            # start to populate config
-            cfg = astra.astra_dict("FBP_CUDA" if self.device == "gpu" else "FBP")
-            cfg["ReconstructionDataId"] = rec_id
-            cfg["ProjectorId"] = self.proj_id
-            cfg["ProjectionDataId"] = sino_id
-            cfg["option"] = {"FilterType": filter_type}
-
-            # initialize algorithm; run
-            alg_id = astra.algorithm.create(cfg)
-            astra.algorithm.run(alg_id)
-
-            # get the result
-            out = astra.data2d.get(rec_id)
-
-            # cleanup FBP-specific arra
-            astra.algorithm.delete(alg_id)
-            astra.data2d.delete(rec_id)
-            astra.data2d.delete(sino_id)
-            return out
-
-        return jax.pure_callback(f, jax.ShapeDtypeStruct(self.input_shape, self.input_dtype), sino)
 
 
 class XRayTransform3D(LinearOperator):  # pragma: no cover
