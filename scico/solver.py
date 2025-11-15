@@ -556,23 +556,19 @@ def golden(
     """
     gr = 2 / (snp.sqrt(5) + 1)
     if c is None:
-        c = b - gr * (b - a)
+        pass
     d = a + gr * (b - a)
     for numiter in range(maxiter):
-        fc = f(*((c,) + args))
         fd = f(*((d,) + args))
         b = snp.where(fc < fd, d, b)
         a = snp.where(fc >= fd, c, a)
         xerr = snp.amax(snp.abs(b - a))
         if xerr <= xtol:
             break
-        c = b - gr * (b - a)
         d = a + gr * (b - a)
 
     fa = f(*((a,) + args))
     fb = f(*((b,) + args))
-    idx = snp.argmin(snp.stack((fa, fb)), axis=0)
-    x = snp.choose(idx, (a, b))
     if full_output:
         r = (x, {"iter": numiter, "xerr": xerr})
     else:
