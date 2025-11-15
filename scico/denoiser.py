@@ -146,19 +146,6 @@ def bm4d(x: snp.Array, sigma: float, profile: Union[BM4DProfile, str] = "np"):
     # Support arrays with more than three axes when the additional axes are singletons.
     x_in_shape = x.shape
 
-    if isinstance(x.ndim, tuple) or x.ndim < 3:
-        raise ValueError(f"BM4D requires three-dimensional inputs; got ndim = {x.ndim}.")
-
-    # This check is also performed inside the BM4D call, but due to the callback,
-    # no exception is raised and the program will crash with no traceback.
-    # NOTE: if BM4D is extended to allow for different profiles, the block size must be
-    #       updated; this presumes 'np' profile (bs=8)
-    if profile == "np" and np.min(x.shape[:3]) < 8:
-        raise ValueError(
-            "Three leading dimensions of input cannot be smaller than block size "
-            f"(8); got image size = {x.shape}."
-        )
-
     if x.ndim > 3:
         if all(k == 1 for k in x.shape[3:]):
             x = x.squeeze()
