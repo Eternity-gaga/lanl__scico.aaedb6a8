@@ -63,19 +63,19 @@ class PGMStepSize:
 
 
 class BBStepSize(PGMStepSize):
-    r"""Scheme for step size estimation based on Barzilai-Borwein method.
+    """Scheme for step size estimation based on Barzilai-Borwein method.
 
     The Barzilai-Borwein method :cite:`barzilai-1988-stepsize` estimates
-    the step size :math:`\alpha` as
+    the step size :math:`\\alpha` as
 
     .. math::
-       \mb{\Delta x} = \mb{x}_k - \mb{x}_{k-1} \; \\
-       \mb{\Delta g} = \nabla f(\mb{x}_k) - \nabla f (\mb{x}_{k-1}) \; \\
-       \alpha = \frac{\mb{\Delta x}^T \mb{\Delta g}}{\mb{\Delta g}^T
-       \mb{\Delta g}} \;\;.
+       \\mb{\\Delta x} = \\mb{x}_k - \\mb{x}_{k-1} \\; \\\\
+       \\mb{\\Delta g} = \\nabla f(\\mb{x}_k) - \\nabla f (\\mb{x}_{k-1}) \\; \\\\
+       \\alpha = \\frac{\\mb{\\Delta x}^T \\mb{\\Delta g}}{\\mb{\\Delta g}^T
+       \\mb{\\Delta g}} \\;\\;.
 
     Since the PGM solver uses the reciprocal of the step size, the value
-    :math:`L = 1 / \alpha` is returned.
+    :math:`L = 1 / \\alpha` is returned.
 
     When applied to complex-valued problems, only the real part of the
     inner product is used. When the inner product is negative, the
@@ -88,8 +88,8 @@ class BBStepSize(PGMStepSize):
 
     def __init__(self):
         """Initialize a :class:`BBStepSize` object."""
-        self.xprev = None
-        self.gradprev = None
+        self.xprev: Union[Array, BlockArray] = None
+        self.gradprev: Union[Array, BlockArray] = None
 
     def update(self, v: Union[Array, BlockArray]) -> float:
         """Update the reciprocal of the step size.
@@ -101,27 +101,31 @@ class BBStepSize(PGMStepSize):
         Returns:
             Updated reciprocal of the step size.
         """
-
         if self.xprev is None:
-            # Solution and gradient of previous iterate are required.
-            # For first iteration these variables are stored and current estimate is returned.
+            # First iteration - store current values and return initial L
             self.xprev = v
             self.gradprev = self.pgm.f.grad(self.xprev)
-            L = self.pgm.L
-        else:
-            Δx = v - self.xprev
-            gradv = self.pgm.f.grad(v)
-            Δg = gradv - self.gradprev
-            # Taking real part of inner products in case of complex-value problem.
-            den = snp.real(snp.sum(Δx.conj() * Δg))
-            num = snp.real(snp.sum(Δg.conj() * Δg))
-            L = num / den
-            # Revert to previous iterate if update results in nan or negative value.
-            if snp.isnan(L) or L <= 0.0:
-                L = self.pgm.L
-            # Store current state and gradient for next update.
-            self.xprev = v
-            self.gradprev = gradv
+            return self.pgm.L
+        
+        # Compute differences
+        Δx = v - self.xprev
+        gradv = self.pgm.f.grad(v)
+        Δg = gradv - self.gradprev
+        
+        # Compute inner products (taking real parts for complex case)
+        inner_xg = snp.real(snp.sum(Δx.conj() * Δg))
+        inner_gg = snp.real(snp.sum(Δg.conj() * Δg))
+        
+        # Store current values for next iteration
+        self.xprev = v
+        self.gradprev = gradv
+        
+        # Compute BB step size (L = 1/alpha)
+        if inner_gg <= 0.0 or inner_xg <= 0.0 or snp.isnan(inner_xg) or snp.isnan(inner_gg):
+            return self.pgm.L  # Revert to previous if invalid
+        
+        L = inner_gg / inner_xg
+        
         return L
 
 
