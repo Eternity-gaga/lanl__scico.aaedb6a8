@@ -26,6 +26,64 @@ from ._linop import LinearOperator, _wrap_add_sub, _wrap_mul_div_scalar
 class Convolve(LinearOperator):
     """A convolution linear operator."""
 
+    @_wrap_add_sub
+    def __sub__(self, other):
+        if self.mode != other.mode:
+            raise ValueError(f"Incompatible modes:  {self.mode} != {other.mode}.")
+
+        if self.h.shape == other.h.shape:
+            return Convolve(
+                h=self.h - other.h,
+                input_shape=self.input_shape,
+                input_dtype=result_type(self.input_dtype, other.input_dtype),
+                mode=self.mode,
+                output_shape=self.output_shape,
+                adj_fn=lambda x: self.adj(x) - other.adj(x),
+            )
+        raise ValueError(f"Incompatible shapes: {self.shape} != {other.shape}.")
+
+    @_wrap_add_sub
+    def __add__(self, other):
+        if self.mode != other.mode:
+            raise ValueError(f"Incompatible modes:  {self.mode} != {other.mode}.")
+
+        if self.h.shape == other.h.shape:
+            return Convolve(
+                h=self.h + other.h,
+                input_shape=self.input_shape,
+                input_dtype=result_type(self.input_dtype, other.input_dtype),
+                mode=self.mode,
+                output_shape=self.output_shape,
+                adj_fn=lambda x: self.adj(x) + other.adj(x),
+            )
+
+        raise ValueError(f"Incompatible shapes: {self.shape} != {other.shape}.")
+
+    def _eval(self, x: snp.Array) -> snp.Array:
+        return convolve(x, self.h, mode=self.mode)
+
+    @_wrap_mul_div_scalar
+    def __mul__(self, scalar):
+        return Convolve(
+            h=self.h * scalar,
+            input_shape=self.input_shape,
+            input_dtype=result_type(self.input_dtype, type(scalar)),
+            mode=self.mode,
+            output_shape=self.output_shape,
+            adj_fn=lambda x: snp.conj(scalar) * self.adj(x),
+        )
+
+    @_wrap_mul_div_scalar
+    def __truediv__(self, scalar):
+        return Convolve(
+            h=self.h / scalar,
+            input_shape=self.input_shape,
+            input_dtype=result_type(self.input_dtype, type(scalar)),
+            mode=self.mode,
+            output_shape=self.output_shape,
+            adj_fn=lambda x: self.adj(x) / snp.conj(scalar),
+        )
+
     def __init__(
         self,
         h: snp.Array,
@@ -74,64 +132,6 @@ class Convolve(LinearOperator):
             output_dtype=output_dtype,
             jit=jit,
             **kwargs,
-        )
-
-    def _eval(self, x: snp.Array) -> snp.Array:
-        return convolve(x, self.h, mode=self.mode)
-
-    @_wrap_add_sub
-    def __add__(self, other):
-        if self.mode != other.mode:
-            raise ValueError(f"Incompatible modes:  {self.mode} != {other.mode}.")
-
-        if self.h.shape == other.h.shape:
-            return Convolve(
-                h=self.h + other.h,
-                input_shape=self.input_shape,
-                input_dtype=result_type(self.input_dtype, other.input_dtype),
-                mode=self.mode,
-                output_shape=self.output_shape,
-                adj_fn=lambda x: self.adj(x) + other.adj(x),
-            )
-
-        raise ValueError(f"Incompatible shapes: {self.shape} != {other.shape}.")
-
-    @_wrap_add_sub
-    def __sub__(self, other):
-        if self.mode != other.mode:
-            raise ValueError(f"Incompatible modes:  {self.mode} != {other.mode}.")
-
-        if self.h.shape == other.h.shape:
-            return Convolve(
-                h=self.h - other.h,
-                input_shape=self.input_shape,
-                input_dtype=result_type(self.input_dtype, other.input_dtype),
-                mode=self.mode,
-                output_shape=self.output_shape,
-                adj_fn=lambda x: self.adj(x) - other.adj(x),
-            )
-        raise ValueError(f"Incompatible shapes: {self.shape} != {other.shape}.")
-
-    @_wrap_mul_div_scalar
-    def __mul__(self, scalar):
-        return Convolve(
-            h=self.h * scalar,
-            input_shape=self.input_shape,
-            input_dtype=result_type(self.input_dtype, type(scalar)),
-            mode=self.mode,
-            output_shape=self.output_shape,
-            adj_fn=lambda x: snp.conj(scalar) * self.adj(x),
-        )
-
-    @_wrap_mul_div_scalar
-    def __truediv__(self, scalar):
-        return Convolve(
-            h=self.h / scalar,
-            input_shape=self.input_shape,
-            input_dtype=result_type(self.input_dtype, type(scalar)),
-            mode=self.mode,
-            output_shape=self.output_shape,
-            adj_fn=lambda x: self.adj(x) / snp.conj(scalar),
         )
 
 
