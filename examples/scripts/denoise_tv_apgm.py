@@ -109,15 +109,14 @@ class IsoProjector(functional.Functional):
         return 0.0
 
     def prox(self, v: Array, lam: float, **kwargs) -> Array:
-        norm_v_ptp = jnp.sqrt(jnp.sum(jnp.abs(v) ** 2, axis=0))
-
-        x_out = v / jnp.maximum(jnp.ones(v.shape), norm_v_ptp)
-        out1 = v[0, :, -1] / jnp.maximum(jnp.ones(v[0, :, -1].shape), jnp.abs(v[0, :, -1]))
-        x_out = x_out.at[0, :, -1].set(out1)
-        out2 = v[1, -1, :] / jnp.maximum(jnp.ones(v[1, -1, :].shape), jnp.abs(v[1, -1, :]))
-        x_out = x_out.at[1, -1, :].set(out2)
-
-        return x_out
+        # For isotropic TV, we need to project onto the unit ball in L2 norm
+        # Reshape v into groups (for 2D TV, each group is 2 elements)
+        v_reshaped = v.reshape(-1, 2)
+        # Compute norms of each group
+        norms = jnp.sqrt(jnp.sum(v_reshaped**2, axis=1, keepdims=True))
+        # Normalize groups where norm > 1
+        v_proj = v_reshaped / jnp.maximum(norms, 1.0)
+        return v_proj.reshape(v.shape)
 
 
 """
