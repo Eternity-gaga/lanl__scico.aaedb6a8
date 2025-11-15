@@ -84,17 +84,15 @@ class Loss(functional.Functional):
             self.has_prox = False
         super().__init__()
 
-    def __call__(self, x: Union[Array, BlockArray]) -> float:
-        r"""Evaluate this loss at point :math:`\mb{x}`.
+    def __call__(self, x: Union[Array, BlockArray]) ->float:
+        """Evaluate this loss at point :math:`\\mb{x}`.
 
         Args:
             x: Point at which to evaluate loss.
         """
         if self.f is None:
-            raise NotImplementedError(
-                "Functional f is not defined and __call__ has not been overridden."
-            )
-        return self.scale * self.f(self.A(x) - self.y)
+            raise NotImplementedError("Functional f must be defined or __call__ must be implemented in derived class")
+        return self.scale * self.f(self.y, self.A(x))
 
     def prox(
         self, v: Union[Array, BlockArray], lam: float = 1, **kwargs
