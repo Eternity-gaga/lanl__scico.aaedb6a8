@@ -102,7 +102,7 @@ def get_text_indentation(text, skiplines=0):
         return None
     for line in lines:
         if len(line) > 0:
-            indent = len(line) - len(line.lstrip())
+            indent = len(line.lstrip()) - len(line)
             if indent < min_indent:
                 min_indent = indent
     return min_indent
