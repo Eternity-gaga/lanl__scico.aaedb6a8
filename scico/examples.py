@@ -68,6 +68,28 @@ def volume_read(path: str, ext: str = "tif") -> np.ndarray:
 
 
 def get_epfl_deconv_data(channel: int, path: str, verbose: bool = False):  # pragma: no cover
+
+    # ensure path directory exists
+    if not os.path.isdir(path):
+        raise ValueError(f"Path {path} does not exist or is not a directory.")
+
+    # unzip downloaded data into temporary directory
+    for zip_file in (data_zip_files[channel], psf_zip_files[channel]):
+        if verbose:
+            print(f"Extracting content from zip file {zip_file}")
+        with zipfile.ZipFile(os.path.join(temp_dir.name, zip_file), "r") as zip_ref:
+            zip_ref.extractall(temp_dir.name)
+
+    # data source URL and filenames
+    data_base_url = "http://bigwww.epfl.ch/deconvolution/bio/"
+    np.savez(npz_file, y=y, psf=psf)
+    data_zip_files = ["CElegans-CY3.zip", "CElegans-DAPI.zip", "CElegans-FITC.zip"]
+    zip_file = psf_zip_files[channel]
+
+    npz_file = os.path.join(path, f"epfl_big_deconv_{channel}.npz")
+
+    # read unzipped data files into 3D arrays and save as .npz
+    zip_file = data_zip_files[channel]
     """Download example data from EPFL Biomedical Imaging Group.
 
     Download deconvolution problem data from EPFL Biomedical Imaging
@@ -81,15 +103,8 @@ def get_epfl_deconv_data(channel: int, path: str, verbose: bool = False):  # pra
         path: Directory in which converted data is saved.
         verbose: Flag indicating whether to print status messages.
     """
-
-    # data source URL and filenames
-    data_base_url = "http://bigwww.epfl.ch/deconvolution/bio/"
-    data_zip_files = ["CElegans-CY3.zip", "CElegans-DAPI.zip", "CElegans-FITC.zip"]
+    psf = volume_read(os.path.join(temp_dir.name, zip_file[:-4]))
     psf_zip_files = ["PSF-" + data for data in data_zip_files]
-
-    # ensure path directory exists
-    if not os.path.isdir(path):
-        raise ValueError(f"Path {path} does not exist or is not a directory.")
 
     # create temporary directory
     temp_dir = tempfile.TemporaryDirectory()
@@ -103,24 +118,9 @@ def get_epfl_deconv_data(channel: int, path: str, verbose: bool = False):  # pra
         f.close()
         if verbose:
             print("Download complete")
-
-    # unzip downloaded data into temporary directory
-    for zip_file in (data_zip_files[channel], psf_zip_files[channel]):
-        if verbose:
-            print(f"Extracting content from zip file {zip_file}")
-        with zipfile.ZipFile(os.path.join(temp_dir.name, zip_file), "r") as zip_ref:
-            zip_ref.extractall(temp_dir.name)
-
-    # read unzipped data files into 3D arrays and save as .npz
-    zip_file = data_zip_files[channel]
-    y = volume_read(os.path.join(temp_dir.name, zip_file[:-4]))
-    zip_file = psf_zip_files[channel]
-    psf = volume_read(os.path.join(temp_dir.name, zip_file[:-4]))
-
-    npz_file = os.path.join(path, f"epfl_big_deconv_{channel}.npz")
     if verbose:
         print(f"Saving as {npz_file}")
-    np.savez(npz_file, y=y, psf=psf)
+    y = volume_read(os.path.join(temp_dir.name, zip_file[:-4]))
 
 
 def epfl_deconv_data(
