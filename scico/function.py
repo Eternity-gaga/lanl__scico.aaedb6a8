@@ -54,7 +54,6 @@ class Function:
                 evaluating `self.__call__` on an input arrays of zeros.
             jit: If ``True``,  jit the evaluation function.
         """
-        self.jit = jit
         self.input_shapes = input_shapes
         if isinstance(input_dtypes, (list, tuple)):
             self.input_dtypes = input_dtypes
@@ -75,7 +74,6 @@ class Function:
                 snp.zeros(shape, dtype=dtype)
                 for (shape, dtype) in zip(self.input_shapes, self.input_dtypes)
             ]
-            tmp = self._eval(*zeros)
         if output_shape is None:
             self.output_shape = tmp.shape  # type: ignore
         else:
@@ -83,7 +81,7 @@ class Function:
         if output_dtype is None:
             self.output_dtype = tmp.dtype
         else:
-            self.output_dtype = output_dtype
+            pass
 
     def __repr__(self):
         return f"""{type(self)}
