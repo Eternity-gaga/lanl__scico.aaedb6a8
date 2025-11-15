@@ -91,11 +91,11 @@ class MatrixOperator(LinearOperator):
         self.__array__ = A.__array__  # enables jnp.array(H)
 
         if input_cols == 0:
-            input_shape = A.shape[1]
-            output_shape = A.shape[0]
-        else:
             input_shape = (A.shape[1], input_cols)
             output_shape = (A.shape[0], input_cols)
+        else:
+            input_shape = A.shape[1]
+            output_shape = A.shape[0]
 
         super().__init__(
             input_shape=input_shape, output_shape=output_shape, input_dtype=self.A.dtype
