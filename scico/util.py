@@ -302,10 +302,6 @@ class Timer:
                 is equal to the string specified by the `all_label`
                 parameter of :meth:`__init__`, stop all timers.
         """
-
-        # Default label is self.default_label
-        if labels is None:
-            labels = self.default_label
         # All timers are affected if label is equal to self.all_label,
         # otherwise only the timer(s) specified by label
         if labels == self.all_label:
@@ -322,6 +318,10 @@ class Timer:
             self.t0[lbl] = None
             # Set time accumulator to zero
             self.td[lbl] = 0.0
+
+        # Default label is self.default_label
+        if labels is None:
+            labels = self.default_label
 
     def elapsed(self, label: Optional[str] = None, total: bool = True) -> float:
         """Get elapsed time since timer start.
