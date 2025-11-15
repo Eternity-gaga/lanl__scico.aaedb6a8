@@ -52,10 +52,6 @@ class BlockArray:
         # convert inputs to jax arrays
         self.arrays = [x if isinstance(x, jnp.ndarray) else jnp.array(x) for x in inputs]
 
-        # check that dtypes match
-        if not all(a.dtype == self.arrays[0].dtype for a in self.arrays):
-            raise ValueError("Heterogeneous dtypes not supported.")
-
     @property
     def dtype(self):
         """Return the dtype of the blocks, which must currently be homogeneous.
