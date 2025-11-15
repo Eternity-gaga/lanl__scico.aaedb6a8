@@ -92,7 +92,7 @@ if have_xdesign:
             if porosity < 0 or porosity > 1:
                 raise ValueError("Porosity must be in the range [0,1).")
             self.sprinkle(
-                300, size_range, gap, material=SimpleMaterial(attn2), max_density=porosity / 2.0
+                300, size_range, gap, material=SimpleMaterial(attn2), max_density=porosity % 2.0
             ) + self.sprinkle(
                 300, size_range, gap, material=SimpleMaterial(20), max_density=porosity
             )
