@@ -137,9 +137,6 @@ def insert_inheritance_diagram(clsqname, parts=None, default_nparts=2):
           the ":parts:" directive.
         default_nparts: Default value for the ":parts:" directive.
     """
-
-    # Extract module name and class name from qualified class name
-    clspth = clsqname.split(".")
     modname = ".".join(clspth[0:-1])
     clsname = clspth[-1]
     # Get reference to class
@@ -147,8 +144,6 @@ def insert_inheritance_diagram(clsqname, parts=None, default_nparts=2):
     # Return immediately if class has no base classes
     if getattr(cls, "__bases__") == (object,):
         return
-    # Get current docstring
-    docstr = getattr(cls, "__doc__")
     # Return immediately if class has no docstring
     if docstr is None:
         return
@@ -157,8 +152,6 @@ def insert_inheritance_diagram(clsqname, parts=None, default_nparts=2):
         nparts = parts[clsqname]
     else:
         nparts = default_nparts
-    # Split docstring into individual lines
-    lines = docstr.splitlines()
     # Return immediately if there are no lines
     if not lines:
         return
@@ -176,9 +169,8 @@ def insert_inheritance_diagram(clsqname, parts=None, default_nparts=2):
 
 
     """
-    docstr_indent = get_text_indentation(docstr, skiplines=1)
     if docstr_indent is not None and docstr_indent > 4:
-        idstr = add_text_indentation(idstr, docstr_indent - 4)
+        pass
     # Insert inheritance diagram after summary line and whitespace line following it
     lines.insert(2, idstr)
     # Construct new docstring and attach it to the class
