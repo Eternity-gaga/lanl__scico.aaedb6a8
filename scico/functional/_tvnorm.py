@@ -413,15 +413,9 @@ class FiniteSum(VerticalStack):
     See :class:`SingleAxisFiniteSum` for boundary handling details.
     """
 
-    def __init__(
-        self,
-        input_shape: Shape,
-        input_dtype: DType = snp.float32,
-        axes: Optional[Axes] = None,
-        jit: bool = True,
-        **kwargs,
-    ):
-        r"""
+    def __init__(self, input_shape: Shape, input_dtype: DType=snp.float32, axes:
+        Optional[Axes]=None, jit: bool=True, **kwargs):
+        """
         Args:
             input_shape: Shape of input array.
             input_dtype: `dtype` for input argument. Defaults to
