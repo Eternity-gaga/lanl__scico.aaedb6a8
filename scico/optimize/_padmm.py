@@ -172,7 +172,7 @@ class ProximalADMMBase(Optimizer):
         return self.f(x) + self.g(z)
 
 
-class ProximalADMM(ProximalADMMBase):
+class ProximalADMM():
     r"""Proximal alternating direction method of multipliers.
 
     |
