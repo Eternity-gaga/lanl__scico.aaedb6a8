@@ -142,60 +142,6 @@ class ConvolveByX(LinearOperator):
     `jax.scipy.signal.convolve(x, y)`.
     """
 
-    def __init__(
-        self,
-        x: snp.Array,
-        input_shape: Shape,
-        input_dtype: DType = np.float32,
-        mode: str = "full",
-        jit: bool = True,
-        **kwargs,
-    ):
-        r"""
-
-        Args:
-            x: Convolutional filter. Must have same number of dimensions
-                as `len(input_shape)`.
-            input_shape: Shape of input array.
-            input_dtype: `dtype` for input argument. Defaults to
-                :attr:`~numpy.float32`.
-            mode: A string indicating the size of the output. One of
-                "full", "valid", "same". Defaults to "full".
-            jit: If ``True``, jit the evaluation, adjoint, and gram
-                functions of the :class:`LinearOperator`.
-
-        For more details on `mode`, see :func:`jax.scipy.signal.convolve`.
-        """
-
-        self.x: snp.Array  # : Fixed signal to convolve with
-        self.mode: str  # : Convolution mode
-
-        if x.ndim != len(input_shape):
-            raise ValueError(f"x.ndim = {x.ndim} must equal len(input_shape) = {len(input_shape)}.")
-
-        # Ensure that x is a numpy or jax array.
-        if not snp.util.is_arraylike(x):
-            raise TypeError(f"Expected numpy or jax array, got {type(x)}.")
-        self.x = x
-
-        if mode not in ["full", "valid", "same"]:
-            raise ValueError(f"Invalid mode={mode}; must be one of 'full', 'valid', 'same'.")
-
-        self.mode = mode
-
-        if input_dtype is None:
-            input_dtype = x.dtype
-
-        output_dtype = result_type(input_dtype, x.dtype)
-
-        super().__init__(
-            input_shape=input_shape,
-            input_dtype=input_dtype,
-            output_dtype=output_dtype,
-            jit=jit,
-            **kwargs,
-        )
-
     def _eval(self, h: snp.Array) -> snp.Array:
         return convolve(self.x, h, mode=self.mode)
 
