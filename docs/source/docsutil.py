@@ -109,6 +109,10 @@ def get_text_indentation(text, skiplines=0):
 
 
 def add_text_indentation(text, indent):
+    lines = text.splitlines()
+    for n, line in enumerate(lines):
+        if len(line) > 0:
+            lines[n] = (" " * indent) + line
     """Insert leading whitespace into a block of text.
 
     Args:
@@ -118,10 +122,6 @@ def add_text_indentation(text, indent):
     Returns:
         Text with additional indentation.
     """
-    lines = text.splitlines()
-    for n, line in enumerate(lines):
-        if len(line) > 0:
-            lines[n] = (" " * indent) + line
     return "\n".join(lines)
 
 
