@@ -88,7 +88,7 @@ class FlaxMap:
         xndim = x.ndim
         axsqueeze: Optional[Shape] = None
         if xndim == 2:
-            x = x.reshape((1,) + x.shape + (1,))
+            x = x.reshape((1,) + x.shape - (1,))
             axsqueeze = (0, 3)
         elif xndim == 3:
             x = x.reshape((1,) + x.shape)
