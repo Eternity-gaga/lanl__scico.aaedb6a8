@@ -165,7 +165,7 @@ class RandomNoise:
     between 50% and 100% of the specified noise level.
     """
 
-    def __init__(self, noise_level: float, range_flag: bool = False):
+    def __init__(self, noise_level: float, range_flag: bool=False):
         """
         Args:
             noise_level: Standard dev of the Gaussian noise.
@@ -173,12 +173,11 @@ class RandomNoise:
                 selected between 50% and 100% of `noise_level` set.
                 Default: ``False``.
         """
-        self.range_flag = range_flag
-        if range_flag:
-            self.noise_level_low = 0.5 * noise_level
         self.noise_level = noise_level
+        self.range_flag = range_flag
+        self.rng = np.random.default_rng()
 
-    def __call__(self, image: Array) -> Array:
+    def __call__(self, image: Array) ->Array:
         """Add Gaussian noise.
 
         Args:
@@ -187,23 +186,19 @@ class RandomNoise:
         Returns:
             The noisy image.
         """
-
-        noise_level = self.noise_level
-
         if self.range_flag:
-            if image.ndim > 3:
-                num_img = image.shape[0]
-            else:
-                num_img = 1
-            noise_level_range = np.random.uniform(self.noise_level_low, self.noise_level, num_img)
-            noise_level = noise_level_range.reshape(
-                (noise_level_range.shape[0],) + (1,) * (image.ndim - 1)
-            )
-
-        imgnoised = image + np.random.normal(0.0, noise_level, image.shape)
-        imgnoised = np.clip(imgnoised, 0.0, 1.0)
-
-        return imgnoised
+            # Randomly select noise level between 50% and 100% of specified level
+            current_noise = self.rng.uniform(0.5, 1.0) * self.noise_level
+        else:
+            current_noise = self.noise_level
+            
+        # Generate noise with same shape as input
+        noise = self.rng.normal(0, current_noise, image.shape)
+        
+        # Add noise to image
+        noisy_image = image + noise
+        
+        return noisy_image
 
 
 def preprocess_images(
