@@ -230,20 +230,20 @@ class AdaptiveBBStepSize(PGMStepSize):
 
 
 class LineSearchStepSize(PGMStepSize):
-    r"""Line search for estimating the step size for PGM solvers.
+    """Line search for estimating the step size for PGM solvers.
 
     Line search for estimating the reciprocal of step size for PGM
     solvers. The line search strategy described in :cite:`beck-2009-fast`
-    estimates :math:`L` such that :math:`f(\mb{x}) <= \hat{f}_{L}(\mb{x})`
-    is satisfied with :math:`\hat{f}_{L}` a quadratic approximation to
+    estimates :math:`L` such that :math:`f(\\mb{x}) <= \\hat{f}_{L}(\\mb{x})`
+    is satisfied with :math:`\\hat{f}_{L}` a quadratic approximation to
     :math:`f` defined as
 
     .. math::
-       \hat{f}_{L}(\mb{x}, \mb{y}) = f(\mb{y}) + \nabla f(\mb{y})^H
-       (\mb{x} - \mb{y}) + \frac{L}{2} \left\| \mb{x} - \mb{y}
-       \right\|_2^2 \;,
+       \\hat{f}_{L}(\\mb{x}, \\mb{y}) = f(\\mb{y}) + \\nabla f(\\mb{y})^H
+       (\\mb{x} - \\mb{y}) + \\frac{L}{2} \\left\\| \\mb{x} - \\mb{y}
+       \\right\\|_2^2 \\;,
 
-    with :math:`\mb{x}` the potential new update and :math:`\mb{y}` the
+    with :math:`\\mb{x}` the potential new update and :math:`\\mb{y}` the
     current solution or current extrapolation (if accelerated PGM).
 
     Attributes:
@@ -251,8 +251,8 @@ class LineSearchStepSize(PGMStepSize):
            attached.
     """
 
-    def __init__(self, gamma_u: float = 1.2, maxiter: int = 50):
-        r"""Initialize a :class:`LineSearchStepSize` object.
+    def __init__(self, gamma_u: float=1.2, maxiter: int=50):
+        """Initialize a :class:`LineSearchStepSize` object.
 
         Args:
             gamma_u: Rate of increment in :math:`L`.
@@ -260,11 +260,6 @@ class LineSearchStepSize(PGMStepSize):
         """
         self.gamma_u: float = gamma_u
         self.maxiter: int = maxiter
-
-        def g_prox(v, gradv, L):
-            return self.pgm.g.prox(v - 1.0 / L * gradv, 1.0 / L)
-
-        self.g_prox = jax.jit(g_prox)
 
     def update(self, v: Union[Array, BlockArray]) -> float:
         """Update the reciprocal of the step size.
@@ -276,19 +271,25 @@ class LineSearchStepSize(PGMStepSize):
         Returns:
             Updated reciprocal of the step size.
         """
-
-        gradv = self.pgm.f.grad(v)
         L = self.pgm.L
         it = 0
+        
         while it < self.maxiter:
-            z = self.g_prox(v, gradv, L)
-            fz = self.pgm.f(z)
-            fquad = self.pgm.f_quad_approx(z, v, L)
-            if fz <= fquad:
+            # Compute new candidate solution with current L
+            x = self.pgm.x_step(v, L)
+            
+            # Evaluate objective and quadratic approximation
+            fx = self.pgm.f(x)
+            fquad = self.pgm.f_quad_approx(x, v, L)
+            
+            # Check if condition is satisfied
+            if fx <= fquad:
                 break
-            else:
-                L *= self.gamma_u
+                
+            # Increase L if condition not satisfied
+            L *= self.gamma_u
             it += 1
+            
         return L
 
 
