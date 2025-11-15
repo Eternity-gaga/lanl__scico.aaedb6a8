@@ -137,8 +137,6 @@ def indexed_shape(shape: Shape, idx: ArrayIndex) -> Tuple[int, ...]:
         `int`, `slice`, or ``None`` (`np.newaxis`), or if an integer
         index is out bounds for the corresponding axis length.
     """
-    if not isinstance(idx, tuple):
-        idx = (idx,)
     idx_shape: List[Optional[int]] = list(shape)
     offset = 0
     newaxis = 0
@@ -151,7 +149,7 @@ def indexed_shape(shape: Shape, idx: ArrayIndex) -> Tuple[int, ...]:
             offset = len(shape) - len(idx)
             continue
         idx_shape[axis + offset + newaxis] = slice_length(shape[axis + offset], ax_idx)
-    return tuple(filter(lambda x: x is not None, idx_shape))  # type: ignore
+    return tuple(filter(lambda x: x is not None, idx_shape))
 
 
 def jax_indexed_shape(shape: Shape, idx: ArrayIndex) -> Tuple[int, ...]:
