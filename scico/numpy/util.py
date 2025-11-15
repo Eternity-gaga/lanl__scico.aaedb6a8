@@ -173,8 +173,6 @@ def jax_indexed_shape(shape: Shape, idx: ArrayIndex) -> Tuple[int, ...]:
     Returns:
         Shape of indexed/sliced array.
     """
-    if not isinstance(idx, tuple):
-        idx = (idx,)
 
     # Convert any slices to its representation (slice, (start, stop, step))
     # allowing hashing, needed for jax.jit
@@ -191,7 +189,7 @@ def jax_indexed_shape(shape: Shape, idx: ArrayIndex) -> Tuple[int, ...]:
     # This compiles each time it gets new arguments because all arguments are static.
     f = jax.jit(get_shape, static_argnums=(0, 1))
 
-    return tuple(t.item() for t in f(shape, idx))  # type: ignore
+    return tuple(t.item() for t in f(shape, idx))
 
 
 def no_nan_divide(
