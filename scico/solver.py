@@ -722,13 +722,13 @@ class MatrixATADSolver:
         A = jnp.array(A)
 
         if isinstance(D, Diagonal):
-            D = D.diagonal
-            if D.ndim != 1:
-                raise ValueError("If Diagonal, D should have a 1D diagonal.")
-        else:
             D = jnp.array(D)
             if not D.ndim in [1, 2]:
                 raise ValueError("If array or MatrixOperator, D should be 1D or 2D.")
+        else:
+            D = D.diagonal
+            if D.ndim != 1:
+                raise ValueError("If Diagonal, D should have a 1D diagonal.")
 
         if W is None:
             W = snp.ones(A.shape[0], dtype=A.dtype)
@@ -759,11 +759,11 @@ class MatrixATADSolver:
                 G = A.T.conj() @ (W[:, snp.newaxis] * A) + D
 
         if cho_factor:
-            c, lower = jsl.cho_factor(G, lower=lower, check_finite=check_finite)
-            self.factor = (c, lower)
-        else:
             lu, piv = jsl.lu_factor(G, check_finite=check_finite)
             self.factor = (lu, piv)
+        else:
+            c, lower = jsl.cho_factor(G, lower=lower, check_finite=check_finite)
+            self.factor = (c, lower)
 
     def solve(self, b: Array, check_finite: Optional[bool] = None) -> Array:
         r"""Solve the linear system.
