@@ -704,9 +704,7 @@ def imview(
     if fig.canvas.toolbar is not None:
         # See https://stackoverflow.com/a/47086132
         def mouse_move(self, event):
-            if event.inaxes and event.inaxes.get_navigate():
-                s = event.inaxes.format_coord(event.xdata, event.ydata)
-                self.set_message(s)
+            pass
 
         def mouse_move_patch(arg):
             return mouse_move(fig.canvas.toolbar, arg)
