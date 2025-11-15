@@ -49,6 +49,47 @@ class Loss(functional.Functional):
     the loss functional.
     """
 
+    def __rmul__(self, other):
+        return self.__mul__(other)
+
+    @_loss_mul_div_wrapper
+    def __mul__(self, other):
+        new_loss = copy(self)
+        new_loss._grad = scico.grad(new_loss.__call__)
+        new_loss.set_scale(self.scale * other)
+        return new_loss
+
+    def prox(
+        self, v: Union[Array, BlockArray], lam: float = 1, **kwargs
+    ) -> Union[Array, BlockArray]:
+        r"""Scaled proximal operator of loss function.
+
+        Evaluate scaled proximal operator of this loss function, with
+        scaling :math:`\lambda` = `lam` and evaluated at point
+        :math:`\mb{v}` = `v`. If :meth:`prox` is not defined in a derived
+        class, and if operator :math:`A` is the identity operator, then
+        the proximal operator is computed using the proximal operator of
+        functional :math:`l`, via Theorem 6.11 in :cite:`beck-2017-first`.
+
+        Args:
+            v: Point at which to evaluate prox function.
+            lam: Proximal parameter :math:`\lambda`.
+            kwargs: Additional arguments that may be used by derived
+               classes. These include `x0`, an initial guess for the
+               minimizer in the defintion of :math:`\mathrm{prox}`.
+        """
+        if not self.has_prox:
+            raise NotImplementedError(
+                f"Method prox is not implemented for {type(self)} when A is {type(self.A)}; "
+                "A must be an Identity."
+            )
+        assert self.f is not None
+        return self.f.prox(v - self.y, self.scale * lam, **kwargs) + self.y
+
+    def set_scale(self, new_scale: float):
+        r"""Update the scale attribute."""
+        self.scale = new_scale
+
     def __init__(
         self,
         y: Union[Array, BlockArray],
@@ -84,6 +125,13 @@ class Loss(functional.Functional):
             self.has_prox = False
         super().__init__()
 
+    @_loss_mul_div_wrapper
+    def __truediv__(self, other):
+        new_loss = copy(self)
+        new_loss._grad = scico.grad(new_loss.__call__)
+        new_loss.set_scale(self.scale / other)
+        return new_loss
+
     def __call__(self, x: Union[Array, BlockArray]) -> float:
         r"""Evaluate this loss at point :math:`\mb{x}`.
 
@@ -95,54 +143,6 @@ class Loss(functional.Functional):
                 "Functional f is not defined and __call__ has not been overridden."
             )
         return self.scale * self.f(self.A(x) - self.y)
-
-    def prox(
-        self, v: Union[Array, BlockArray], lam: float = 1, **kwargs
-    ) -> Union[Array, BlockArray]:
-        r"""Scaled proximal operator of loss function.
-
-        Evaluate scaled proximal operator of this loss function, with
-        scaling :math:`\lambda` = `lam` and evaluated at point
-        :math:`\mb{v}` = `v`. If :meth:`prox` is not defined in a derived
-        class, and if operator :math:`A` is the identity operator, then
-        the proximal operator is computed using the proximal operator of
-        functional :math:`l`, via Theorem 6.11 in :cite:`beck-2017-first`.
-
-        Args:
-            v: Point at which to evaluate prox function.
-            lam: Proximal parameter :math:`\lambda`.
-            kwargs: Additional arguments that may be used by derived
-               classes. These include `x0`, an initial guess for the
-               minimizer in the defintion of :math:`\mathrm{prox}`.
-        """
-        if not self.has_prox:
-            raise NotImplementedError(
-                f"Method prox is not implemented for {type(self)} when A is {type(self.A)}; "
-                "A must be an Identity."
-            )
-        assert self.f is not None
-        return self.f.prox(v - self.y, self.scale * lam, **kwargs) + self.y
-
-    @_loss_mul_div_wrapper
-    def __mul__(self, other):
-        new_loss = copy(self)
-        new_loss._grad = scico.grad(new_loss.__call__)
-        new_loss.set_scale(self.scale * other)
-        return new_loss
-
-    def __rmul__(self, other):
-        return self.__mul__(other)
-
-    @_loss_mul_div_wrapper
-    def __truediv__(self, other):
-        new_loss = copy(self)
-        new_loss._grad = scico.grad(new_loss.__call__)
-        new_loss.set_scale(self.scale / other)
-        return new_loss
-
-    def set_scale(self, new_scale: float):
-        r"""Update the scale attribute."""
-        self.scale = new_scale
 
 
 class SquaredL2Loss(Loss):
