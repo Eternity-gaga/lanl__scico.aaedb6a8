@@ -28,7 +28,8 @@ from .typed_dict import ConfigDict, DataSetDict, ModelVarDict
 ModuleDef = Any
 
 
-def apply_fn(model: ModuleDef, variables: ModelVarDict, batch: DataSetDict) -> Array:
+def apply_fn(model: ModuleDef, variables: ModelVarDict, batch: DataSetDict
+    ) ->Array:
     """Apply current model.
 
     Assumes sharded batched data and replicated variables for
@@ -45,8 +46,7 @@ def apply_fn(model: ModuleDef, variables: ModelVarDict, batch: DataSetDict) -> A
     Returns:
         Output computed by given model.
     """
-    output = model.apply(variables, batch["image"], train=False, mutable=False)
-    return output
+    return model.apply(variables, batch["image"])
 
 
 def only_apply(
