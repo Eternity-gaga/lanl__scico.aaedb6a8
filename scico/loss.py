@@ -27,8 +27,6 @@ from scico.solver import cg
 def _loss_mul_div_wrapper(func):
     @wraps(func)
     def wrapper(self, other):
-        if snp.isscalar(other) or isinstance(other, jax.core.Tracer):
-            return func(self, other)
 
         raise NotImplementedError(
             f"Operation {func} not defined between {type(self)} and {type(other)}."
