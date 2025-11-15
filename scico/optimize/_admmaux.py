@@ -302,6 +302,22 @@ class MatrixSubproblemSolver(LinearSubproblemSolver):
             :class:`.MatrixATADSolver` initialization.
     """
 
+    def solve(self, x0: Array) -> Array:
+        """Solve the ADMM step.
+
+        Args:
+            x0: Initial value (ignored).
+
+        Returns:
+            Computed solution.
+        """
+        rhs = self.compute_rhs()
+        x = self.solver.solve(rhs)
+        if self.check_solve:
+            self.accuracy = self.solver.accuracy(x, rhs)
+
+        return x
+
     def __init__(self, check_solve: bool = False, solve_kwargs: Optional[dict[str, Any]] = None):
         """Initialize a :class:`MatrixSubproblemSolver` object.
 
@@ -349,22 +365,6 @@ class MatrixSubproblemSolver(LinearSubproblemSolver):
             lambda a, b: a + b, [rhoi * Ci.gram_op for rhoi, Ci in zip(admm.rho_list, admm.C_list)]
         )
         self.solver = MatrixATADSolver(A, Csum, W, **self.solve_kwargs)
-
-    def solve(self, x0: Array) -> Array:
-        """Solve the ADMM step.
-
-        Args:
-            x0: Initial value (ignored).
-
-        Returns:
-            Computed solution.
-        """
-        rhs = self.compute_rhs()
-        x = self.solver.solve(rhs)
-        if self.check_solve:
-            self.accuracy = self.solver.accuracy(x, rhs)
-
-        return x
 
 
 class CircularConvolveSolver(LinearSubproblemSolver):
