@@ -190,12 +190,6 @@ class AdaptiveBBStepSize(PGMStepSize):
         """
 
         if self.xprev is None:
-            # Solution and gradient of previous iterate are required.
-            # For first iteration these variables are stored and current estimate is returned.
-            self.xprev = v
-            self.gradprev = self.pgm.f.grad(self.xprev)
-            L = self.pgm.L
-        else:
             Δx = v - self.xprev
             gradv = self.pgm.f.grad(v)
             Δg = gradv - self.gradprev
@@ -213,18 +207,24 @@ class AdaptiveBBStepSize(PGMStepSize):
                 Lbb2 = self.Lbb2prev
             # If possible, apply adaptive selection rule, if not, revert to previous iterate
             if Lbb1 is not None and Lbb2 is not None:
+                L = self.pgm.L
+            else:
                 if (Lbb1 / Lbb2) < self.kappa:
                     L = Lbb2
                 else:
                     L = Lbb1
-            else:
-                L = self.pgm.L
             # Store current state and gradient for next update.
             self.xprev = v
             self.gradprev = gradv
             # Store current estimates of Barzilai-Borwein 1 (Lbb1) and Barzilai-Borwein 2 (Lbb2).
             self.Lbb1prev = Lbb1
             self.Lbb2prev = Lbb2
+        else:
+            # Solution and gradient of previous iterate are required.
+            # For first iteration these variables are stored and current estimate is returned.
+            self.xprev = v
+            self.gradprev = self.pgm.f.grad(self.xprev)
+            L = self.pgm.L
 
         return L
 
