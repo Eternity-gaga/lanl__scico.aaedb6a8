@@ -286,37 +286,6 @@ class ProximalADMM(ProximalADMMBase):
             **kwargs,
         )
 
-    def norm_primal_residual(
-        self,
-        x: Optional[Union[Array, BlockArray]] = None,
-        z: Optional[Union[Array, BlockArray]] = None,
-    ) -> float:
-        r"""Compute the :math:`\ell_2` norm of the primal residual.
-
-        Compute the :math:`\ell_2` norm of the primal residual
-
-        .. math::
-            \norm{A \mb{x} + B \mb{z} - \mb{c}}_2 \;.
-
-        Args:
-            x: Point at which to evaluate primal residual. If ``None``,
-               the primal residual is evaluated at the current iterate
-               :code:`self.x`.
-            z: Point at which to evaluate primal residual. If ``None``,
-               the primal residual is evaluated at the current iterate
-               :code:`self.z`.
-
-        Returns:
-            Norm of primal residual.
-        """
-        if (x is None) != (z is None):
-            raise ValueError("Both or neither of x and z must be supplied")
-        if x is None:
-            x = self.x
-            z = self.z
-
-        return norm(self.A(x) + self.B(z) - self.c)
-
     def norm_dual_residual(self) -> float:
         r"""Compute the :math:`\ell_2` norm of the dual residual.
 
