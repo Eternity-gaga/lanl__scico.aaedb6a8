@@ -479,8 +479,6 @@ class NuclearNorm(Functional):
     has_prox = True
 
     def __call__(self, x: Union[Array, BlockArray]) -> float:
-        if x.ndim != 2:
-            raise ValueError("Input array must be two dimensional.")
         return snp.sum(snp.linalg.svd(x, full_matrices=False, compute_uv=False))
 
     def prox(
