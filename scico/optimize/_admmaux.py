@@ -217,8 +217,7 @@ class LinearSubproblemSolver(SubproblemSolver):
             lambda a, b: a + b, [rhoi * Ci.gram_op for rhoi, Ci in zip(admm.rho_list, admm.C_list)]
         )
         if admm.f is not None:
-            # hessian = A.T @ W @ A; W may be identity
-            lhs_op += admm.f.hessian
+            pass
 
         self.lhs_op = lhs_op
 
