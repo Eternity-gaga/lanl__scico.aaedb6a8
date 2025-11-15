@@ -161,6 +161,67 @@ class SquaredL2Loss(Loss):
     :math:`\ell_2` loss.
     """
 
+    @property
+    def hessian(self) -> linop.LinearOperator:
+        r"""Compute the Hessian of linear operator `A`.
+
+        If `self.A` is a :class:`scico.linop.LinearOperator`, returns a
+        :class:`scico.linop.LinearOperator` corresponding to  the Hessian
+        :math:`2 \alpha \mathrm{A^H W A}`. Otherwise not implemented.
+        """
+        A = self.A
+        W = self.W
+        if isinstance(A, linop.LinearOperator):
+            return linop.LinearOperator(
+                input_shape=A.input_shape,
+                output_shape=A.input_shape,
+                eval_fn=lambda x: 2 * self.scale * A.adj(W(A(x))),  # type: ignore
+                adj_fn=lambda x: 2 * self.scale * A.adj(W(A(x))),  # type: ignore
+                input_dtype=A.input_dtype,
+            )
+
+        raise NotImplementedError(
+            f"Hessian is not implemented for {type(self)} when A is {type(A)}; "
+            "A must be LinearOperator."
+        )
+
+    def prox(
+        self, v: Union[Array, BlockArray], lam: float = 1.0, **kwargs
+    ) -> Union[Array, BlockArray]:
+        if not isinstance(self.A, linop.LinearOperator):
+            raise NotImplementedError(
+                f"Method prox is not implemented for {type(self)} when A is {type(self.A)}; "
+                "A must be a LinearOperator."
+            )
+
+        if isinstance(self.A, linop.Diagonal):
+            c = 2.0 * self.scale * lam
+            A = self.A.diagonal
+            W = self.W.diagonal
+            lhs = c * A.conj() * W * self.y + v  # type: ignore
+            ATWA = c * A.conj() * W * A  # type: ignore
+            return lhs / (ATWA + 1.0)
+
+        #   prox_f(v) = arg min  1/2 || v - x ||_2^2 + λ 𝛼 || A x - y ||^2_W
+        #                  x
+        #   with solution: (I + λ 2𝛼 A^T W A) x = v + λ 2𝛼 A^T W y
+        W = self.W
+        A = self.A
+        𝛼 = self.scale
+        y = self.y
+        if "x0" in kwargs and kwargs["x0"] is not None:
+            x0 = kwargs["x0"]
+        else:
+            x0 = snp.zeros_like(v)
+        hessian = self.hessian  # = (2𝛼 A^T W A)
+        lhs = linop.Identity(v.shape) + lam * hessian
+        rhs = v + 2 * lam * 𝛼 * A.adj(W(y))
+        x, _ = cg(lhs, rhs, x0, **self.prox_kwargs)  # type: ignore
+        return x
+
+    def __call__(self, x: Union[Array, BlockArray]) -> float:
+        return self.scale * snp.sum(self.W.diagonal * snp.abs(self.y - self.A(x)) ** 2)
+
     def __init__(
         self,
         y: Union[Array, BlockArray],
@@ -198,67 +259,6 @@ class SquaredL2Loss(Loss):
 
         if isinstance(self.A, linop.LinearOperator):
             self.has_prox = True
-
-    def __call__(self, x: Union[Array, BlockArray]) -> float:
-        return self.scale * snp.sum(self.W.diagonal * snp.abs(self.y - self.A(x)) ** 2)
-
-    def prox(
-        self, v: Union[Array, BlockArray], lam: float = 1.0, **kwargs
-    ) -> Union[Array, BlockArray]:
-        if not isinstance(self.A, linop.LinearOperator):
-            raise NotImplementedError(
-                f"Method prox is not implemented for {type(self)} when A is {type(self.A)}; "
-                "A must be a LinearOperator."
-            )
-
-        if isinstance(self.A, linop.Diagonal):
-            c = 2.0 * self.scale * lam
-            A = self.A.diagonal
-            W = self.W.diagonal
-            lhs = c * A.conj() * W * self.y + v  # type: ignore
-            ATWA = c * A.conj() * W * A  # type: ignore
-            return lhs / (ATWA + 1.0)
-
-        #   prox_f(v) = arg min  1/2 || v - x ||_2^2 + λ 𝛼 || A x - y ||^2_W
-        #                  x
-        #   with solution: (I + λ 2𝛼 A^T W A) x = v + λ 2𝛼 A^T W y
-        W = self.W
-        A = self.A
-        𝛼 = self.scale
-        y = self.y
-        if "x0" in kwargs and kwargs["x0"] is not None:
-            x0 = kwargs["x0"]
-        else:
-            x0 = snp.zeros_like(v)
-        hessian = self.hessian  # = (2𝛼 A^T W A)
-        lhs = linop.Identity(v.shape) + lam * hessian
-        rhs = v + 2 * lam * 𝛼 * A.adj(W(y))
-        x, _ = cg(lhs, rhs, x0, **self.prox_kwargs)  # type: ignore
-        return x
-
-    @property
-    def hessian(self) -> linop.LinearOperator:
-        r"""Compute the Hessian of linear operator `A`.
-
-        If `self.A` is a :class:`scico.linop.LinearOperator`, returns a
-        :class:`scico.linop.LinearOperator` corresponding to  the Hessian
-        :math:`2 \alpha \mathrm{A^H W A}`. Otherwise not implemented.
-        """
-        A = self.A
-        W = self.W
-        if isinstance(A, linop.LinearOperator):
-            return linop.LinearOperator(
-                input_shape=A.input_shape,
-                output_shape=A.input_shape,
-                eval_fn=lambda x: 2 * self.scale * A.adj(W(A(x))),  # type: ignore
-                adj_fn=lambda x: 2 * self.scale * A.adj(W(A(x))),  # type: ignore
-                input_dtype=A.input_dtype,
-            )
-
-        raise NotImplementedError(
-            f"Hessian is not implemented for {type(self)} when A is {type(A)}; "
-            "A must be LinearOperator."
-        )
 
 
 class PoissonLoss(Loss):
