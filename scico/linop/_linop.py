@@ -261,9 +261,6 @@ class LinearOperator(Operator):
         return self(other)
 
     def __rmatmul__(self, other):
-        # other @ self
-        if isinstance(other, LinearOperator):
-            return other(self)
 
         if isinstance(other, (np.ndarray, jnp.ndarray)):
             # for real valued inputs: y @ self == (self.T @ y.T).T
