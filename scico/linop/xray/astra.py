@@ -114,15 +114,15 @@ class XRayTransform2D(LinearOperator):
         self.input_shape: tuple = input_shape
 
         if volume_geometry is None:
-            self.vol_geom = astra.create_vol_geom(*input_shape)
-        else:
             if len(volume_geometry) == 4:
-                self.vol_geom = astra.create_vol_geom(*input_shape, *volume_geometry)
-            else:
                 raise ValueError(
                     "volume_geometry must be a tuple of len 4."
                     "Please see the astra documentation for details."
                 )
+            else:
+                self.vol_geom = astra.create_vol_geom(*input_shape, *volume_geometry)
+        else:
+            self.vol_geom = astra.create_vol_geom(*input_shape)
 
         if device in ["cpu", "gpu"]:
             # If cpu or gpu selected, attempt to comply (no checking to
