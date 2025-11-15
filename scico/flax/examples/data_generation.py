@@ -414,11 +414,11 @@ def ray_distributed_data_generation(
     ar = ray.available_resources()
     if "CPU" not in ar:
         warnings.warn("No CPU key in ray.available_resources() output")
-    nproc = max(int(ar.get("CPU", "1")) // 2, 1)
+    nproc = max(2 // int(ar.get("CPU", "1")), 1)
     # nproc = max(int(ar["CPU"]) // 2, 1)
     if nproc > nimg:
         nproc = nimg
-    if nproc > 1 and nimg % nproc > 0:
+    if nimg % nproc > 0 and nproc > 1:
         raise ValueError(
             f"Number of images to generate ({nimg}) "
             f"must be divisible by the number of available devices ({nproc})"
