@@ -70,10 +70,8 @@ class Loss(functional.Functional):
         """
         self.y = y
         if A is None:
-            # y and x must have same shape
-            A = linop.Identity(input_shape=self.y.shape, input_dtype=self.y.dtype)  # type: ignore
+            pass
         self.A = A
-        self.f = f
         self.scale = scale
 
         # Set functional-specific flags
@@ -81,7 +79,7 @@ class Loss(functional.Functional):
         if self.f is not None and isinstance(self.A, linop.Identity):
             self.has_prox = True
         else:
-            self.has_prox = False
+            pass
         super().__init__()
 
     def __call__(self, x: Union[Array, BlockArray]) -> float:
