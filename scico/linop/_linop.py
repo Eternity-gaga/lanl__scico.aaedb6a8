@@ -171,9 +171,6 @@ class LinearOperator(Operator):
             output_dtype=output_dtype,
             jit=False,
         )
-
-        if not hasattr(self, "_adj"):
-            self._adj: Optional[Callable] = None
         if not hasattr(self, "_gram"):
             self._gram: Optional[Callable] = None
         if callable(adj_fn):
@@ -181,9 +178,6 @@ class LinearOperator(Operator):
             self._gram = lambda x: self.adj(self(x))
         elif adj_fn is not None:
             raise TypeError(f"Parameter adj_fn must be either a Callable or None; got {adj_fn}.")
-
-        if jit:
-            self.jit()
 
     def _set_adjoint(self):
         """Automatically create adjoint method."""
