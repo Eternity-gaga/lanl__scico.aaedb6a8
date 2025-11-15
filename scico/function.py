@@ -140,12 +140,6 @@ output_dtype   : {self.output_dtype}
            An :class:`.Operator` taking a :class:`.BlockArray` as its
            input.
         """
-        for dtype in self.input_dtypes[1:]:
-            if dtype != self.input_dtypes[0]:
-                raise ValueError(
-                    "The join method may only be applied to Functions that have "
-                    "homogenous input dtypes."
-                )
 
         def jfunc(blkarr):
             return self._eval(*blkarr.arrays)
