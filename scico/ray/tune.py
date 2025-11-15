@@ -41,29 +41,22 @@ class _CustomReporter(TuneReporterBase):
 
     def report(self, trials: List[Trial], done: bool, *sys_info: Dict):
         """Report progress across trials."""
-        # Get dict of trials in each state.
         trials_by_state = _get_trials_by_state(trials)
-        # Construct list of number of trials in each of three possible states.
-        num_trials = [len(trials_by_state[state]) for state in ["PENDING", "RUNNING", "TERMINATED"]]
-        # Construct string description of number of trials in each state.
-        num_trials_str = f"P: {num_trials[0]:3d} R: {num_trials[1]:3d} T: {num_trials[2]:3d} "
-        # Get current best trial.
-        current_best_trial, metric = self._current_best_trial(trials)
-        if current_best_trial is None:
-            rslt_str = ""
-        else:
-            # If current best trial exists, construct string summary
-            val = current_best_trial.last_result[metric]
-            config = current_best_trial.last_result.get("config", {})
-            rslt_str = f" {metric}: {val:.2e} at " + ", ".join(
-                [f"{k}: {v:.2e}" for k, v in config.items()]
-            )
-        # If all trials terminated, print with newline, otherwise carriage return for overwrite
-        if num_trials[0] + num_trials[1] == 0:
-            end = "\n"
-        else:
-            end = "\r"
-        print(num_trials_str + rslt_str, end=end)
+        msg = f"P:{len(trials_by_state['PENDING'])} R:{len(trials_by_state['RUNNING'])} T:{len(trials_by_state['TERMINATED'])}"
+    
+        if self._metric and self._mode:
+            best_trial = None
+            if self._mode == "max":
+                best_trial = max(trials, key=lambda t: t.last_result.get(self._metric, -float("inf")))
+            else:
+                best_trial = min(trials, key=lambda t: t.last_result.get(self._metric, float("inf")))
+        
+            if best_trial and best_trial.last_result.get(self._metric):
+                msg += f" {self._metric}={best_trial.last_result[self._metric]:.4f}"
+                if best_trial.config:
+                    msg += f" @ {best_trial.config}"
+    
+        print(msg)
 
 
 def run(
