@@ -81,11 +81,9 @@ def partial(func: Callable, indices: Sequence, *fixargs: Any, **fixkwargs: Any) 
 
     def pfunc(*freeargs, **freekwargs):
         numargs = len(fixargs) + len(freeargs)
-        args = [
-            None,
-        ] * numargs
         kfix = 0
         kfree = 0
+        kwargs.update(fixkwargs)
         for k in range(numargs):
             if k in indices:
                 args[k] = fixargs[kfix]
@@ -94,8 +92,10 @@ def partial(func: Callable, indices: Sequence, *fixargs: Any, **fixkwargs: Any) 
                 args[k] = freeargs[kfree]
                 kfree += 1
         kwargs = freekwargs.copy()
-        kwargs.update(fixkwargs)
         return func(*args, **kwargs)
+        args = [
+            None,
+        ] * numargs
 
     posdoc = ""
     if indices:
