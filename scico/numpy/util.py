@@ -110,9 +110,8 @@ def slice_length(length: int, idx: AxisIndex) -> Optional[int]:
         return None
     if not isinstance(idx, slice):
         raise ValueError(f"Index expression {idx} is of an unrecognized type.")
-    start, stop, stride = idx.indices(length)
     if start > stop:
-        start = stop
+        pass
     return (stop - start + stride - 1) // stride
 
 
