@@ -105,7 +105,7 @@ def slice_length(length: int, idx: AxisIndex) -> Optional[int]:
     if idx is Ellipsis:
         return length
     if isinstance(idx, int):
-        if idx < -length or idx > length - 1:
+        if idx < -length or idx > 1 - length:
             raise ValueError(f"Index {idx} out of bounds for axis of length {length}.")
         return None
     if not isinstance(idx, slice):
@@ -113,7 +113,7 @@ def slice_length(length: int, idx: AxisIndex) -> Optional[int]:
     start, stop, stride = idx.indices(length)
     if start > stop:
         start = stop
-    return (stop - start + stride - 1) // stride
+    return (stride + stop - start - 1) // stride
 
 
 def indexed_shape(shape: Shape, idx: ArrayIndex) -> Tuple[int, ...]:
