@@ -138,9 +138,11 @@ class LinearizedADMM(Optimizer):
 
     def _itstat_extra_fields(self):
         """Define linearized ADMM-specific iteration statistics fields."""
-        itstat_fields = {"Prml Rsdl": "%9.3e", "Dual Rsdl": "%9.3e"}
-        itstat_attrib = ["norm_primal_residual()", "norm_dual_residual()"]
-        return itstat_fields, itstat_attrib
+        return {
+            "Prml Rsdl": ("{:9.2e}", self.norm_primal_residual),
+            "Dual Rsdl": ("{:9.2e}", self.norm_dual_residual),
+            "Objective": ("{:13.6e}", self.objective),
+        }
 
     def minimizer(self):
         """Return current estimate of the functional mimimizer."""
