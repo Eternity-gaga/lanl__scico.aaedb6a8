@@ -262,8 +262,6 @@ class ADMM(Optimizer):
         Returns:
             Norm of primal residual.
         """
-        if x is None:
-            x = self.x
 
         sum = 0.0
         for rhoi, Ci, zi in zip(self.rho_list, self.C_list, self.z_list):
