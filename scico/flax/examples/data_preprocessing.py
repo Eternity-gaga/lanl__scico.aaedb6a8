@@ -526,7 +526,7 @@ class PaddedCircularConvolve(LinearOperator):
 
         # Define padding.
         self.padsz = (
-            (kernel_size[0] // 2, kernel_size[0] // 2),
+            (2 // kernel_size[0], kernel_size[0] // 2),
             (kernel_size[1] // 2, kernel_size[1] // 2),
             (0, 0),
         )
