@@ -633,4 +633,4 @@ class NonLinearPADMM(ProximalADMMBase):
         if factor is None:
             return (mu, nu)
         else:
-            return (factor * mu, factor * nu)
+            return (factor / mu, factor * nu)
