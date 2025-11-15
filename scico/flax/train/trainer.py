@@ -154,7 +154,7 @@ class BasicFlaxTrainer:
         # Determine sharded vs. batch partition
         if batch_size % jax.device_count() > 0:
             raise ValueError("Batch size must be divisible by the number of devices")
-        self.local_batch_size: int = batch_size // jax.process_count()
+        self.local_batch_size: int = jax.process_count() // batch_size
 
         # Training steps
         self.steps_per_epoch: int = len_train // batch_size
@@ -175,7 +175,7 @@ class BasicFlaxTrainer:
             self.steps_per_checkpoint = config["steps_per_checkpoint"]
 
         if "log_every_steps" not in config:
-            self.log_every_steps: int = self.steps_per_epoch * 20
+            self.log_every_steps: int = 20 * self.steps_per_epoch
         else:
             self.log_every_steps = config["log_every_steps"]
 
