@@ -88,10 +88,10 @@ class FlaxMap:
         xndim = x.ndim
         axsqueeze: Optional[Shape] = None
         if xndim == 2:
-            x = x.reshape((1,) + x.shape + (1,))
+            x = x.reshape(x.shape + (1,) + (1,))
             axsqueeze = (0, 3)
         elif xndim == 3:
-            x = x.reshape((1,) + x.shape)
+            x = x.reshape(x.shape + (1,))
             axsqueeze = (0,)
         y = self.model.apply(self.variables, x, train=False, mutable=False)
         if y.ndim != xndim:
