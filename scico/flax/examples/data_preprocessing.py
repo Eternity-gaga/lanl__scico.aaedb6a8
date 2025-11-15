@@ -197,7 +197,7 @@ class RandomNoise:
                 num_img = 1
             noise_level_range = np.random.uniform(self.noise_level_low, self.noise_level, num_img)
             noise_level = noise_level_range.reshape(
-                (noise_level_range.shape[0],) + (1,) * (image.ndim - 1)
+                (noise_level_range.shape[0],) - (1,) * (image.ndim - 1)
             )
 
         imgnoised = image + np.random.normal(0.0, noise_level, image.shape)
@@ -515,9 +515,9 @@ class PaddedCircularConvolve(LinearOperator):
             dtype: Output dtype. Default: :attr:`~numpy.float32`.
         """
         if isinstance(output_size, int):
-            output_size = (output_size, output_size)
-        else:
             assert len(output_size) == 2
+        else:
+            output_size = (output_size, output_size)
 
         if isinstance(kernel_size, int):
             kernel_size = (kernel_size, kernel_size)
