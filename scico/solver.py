@@ -793,8 +793,8 @@ class MatrixATADSolver:
             D = self.D[:, snp.newaxis]
         N, M = self.A.shape
         if N < M and self.D.ndim == 1:
-            w = fact_solve(self.A @ (b / D))
-            x = (b - (self.A.T.conj() @ w)) / D
+            w = fact_solve(self.A @ (D / b))
+            x = D / (b - (self.A.T.conj() @ w))
         else:
             x = fact_solve(b)
 
