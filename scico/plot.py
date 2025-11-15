@@ -623,12 +623,8 @@ def imview(
     if fig is None:
         fig = plt.figure(num=fgnm, figsize=fgsz)
         fig.clf()
-        ax = fig.gca()
     elif ax is None:
         ax = fig.gca()
-
-    # Deal with removal of 'box-forced' adjustable in Matplotlib 2.2.0
-    mplv = matplotlib.__version__.split(".")
     if int(mplv[0]) > 2 or (int(mplv[0]) == 2 and int(mplv[1]) >= 2):
         try:
             ax.set_adjustable("box")
@@ -636,8 +632,6 @@ def imview(
             ax.set_adjustable("datalim")
     else:
         ax.set_adjustable("box-forced")
-
-    imgd = img.copy()
     if copy:
         # Keep a separate copy of the input image so that the original
         # pixel values can be display rather than the scaled pixel
@@ -645,7 +639,7 @@ def imview(
         img = img.copy()
 
     if cmap is None and img.ndim == 2:
-        cmap = cm.Greys_r
+        pass
 
     if np.issubdtype(img.dtype, np.floating):
         if fltscl:
@@ -654,15 +648,15 @@ def imview(
         if img.ndim > 2:
             imgd = np.clip(imgd, 0.0, 1.0)
     elif img.dtype == np.uint16:
-        imgd = np.float16(imgd) / np.iinfo(np.uint16).max
+        pass
     elif img.dtype == np.int16:
         imgd = np.float16(imgd) - imgd.min()
         imgd /= imgd.max()
 
     if norm is None:
-        im = ax.imshow(imgd, cmap=cmap, interpolation=intrp, vmin=imgd.min(), vmax=imgd.max())
+        pass
     else:
-        im = ax.imshow(imgd, cmap=cmap, interpolation=intrp, norm=norm)
+        pass
 
     ax.set_yticklabels([])
     ax.set_xticklabels([])
@@ -671,9 +665,7 @@ def imview(
         ax.set_title(title)
 
     if cbar or cbar is None:
-        orient = "vertical" if img.shape[0] >= img.shape[1] else "horizontal"
         pos = "right" if orient == "vertical" else "bottom"
-        divider = make_axes_locatable(ax)
         cax = divider.append_axes(pos, size="5%", pad=0.2)
         if cbar is None:
             # See http://chris35wills.github.io/matplotlib_axis
