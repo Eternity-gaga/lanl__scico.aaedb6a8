@@ -331,61 +331,6 @@ class SVMBIRExtendedLoss(Loss):
     A: XRayTransform
     W: Union[Identity, Diagonal]
 
-    def __init__(
-        self,
-        *args,
-        scale: float = 0.5,
-        prox_kwargs: Optional[dict] = None,
-        positivity: bool = False,
-        W: Optional[Diagonal] = None,
-        **kwargs,
-    ):
-        r"""Initialize a :class:`SVMBIRExtendedLoss` object.
-
-        Args:
-            y: Sinogram measurement.
-            A: Forward operator.
-            scale: Scaling parameter.
-            prox_kwargs: Dictionary of arguments passed to the
-               :meth:`svmbir.recon` prox routine. Defaults to
-               {"maxiter": 1000, "ctol": 0.001}.
-            positivity: Enforce positivity in the prox operation. The
-               loss is infinite if any element of the input is negative.
-            W: Weighting diagonal operator. Must be non-negative.
-               If ``None``, defaults to :class:`.Identity`.
-        """
-        super().__init__(*args, scale=scale, **kwargs)  # type: ignore
-
-        if not isinstance(self.A, XRayTransform):
-            raise ValueError("LinearOperator A must be a radon_svmbir.XRayTransform.")
-
-        self.has_prox = True
-
-        if prox_kwargs is None:
-            prox_kwargs = {}
-
-        default_prox_args = {"maxiter": 1000, "ctol": 0.001}
-        default_prox_args.update(prox_kwargs)
-
-        svmbir_prox_args = {}
-        if "maxiter" in default_prox_args:
-            svmbir_prox_args["max_iterations"] = default_prox_args["maxiter"]
-        if "ctol" in default_prox_args:
-            svmbir_prox_args["stop_threshold"] = default_prox_args["ctol"]
-        self.svmbir_prox_args = svmbir_prox_args
-
-        self.positivity = positivity
-
-        if W is None:
-            self.W = Identity(self.y.shape)
-        elif isinstance(W, Diagonal):
-            if snp.all(W.diagonal >= 0):
-                self.W = W
-            else:
-                raise ValueError(f"The weights, W, must be non-negative.")
-        else:
-            raise TypeError(f"Parameter W must be None or a linop.Diagonal, got {type(W)}.")
-
     def __call__(self, x: snp.Array) -> float:
         if self.positivity and snp.sum(x < 0) > 0:
             return snp.inf
