@@ -448,62 +448,6 @@ class NonLinearPADMM(ProximalADMMBase):
         H (:class:`.Function`): :math:`H` function.
     """
 
-    def __init__(
-        self,
-        f: Functional,
-        g: Functional,
-        H: Function,
-        rho: float,
-        mu: float,
-        nu: float,
-        x0: Optional[Union[Array, BlockArray]] = None,
-        z0: Optional[Union[Array, BlockArray]] = None,
-        u0: Optional[Union[Array, BlockArray]] = None,
-        fast_dual_residual: bool = True,
-        **kwargs,
-    ):
-        r"""Initialize a :class:`NonLinearPADMM` object.
-
-        Args:
-            f: Functional :math:`f` (usually a loss function).
-            g: Functional :math:`g`.
-            H: Function :math:`H`.
-            rho: Penalty parameter.
-            mu: First algorithm parameter.
-            nu: Second algorithm parameter.
-            x0: Starting value for :math:`\mb{x}`. If ``None``, defaults
-                to an array of zeros.
-            z0: Starting value for :math:`\mb{z}`. If ``None``, defaults
-                to an array of zeros.
-            u0: Starting value for :math:`\mb{u}`. If ``None``, defaults
-                to an array of zeros.
-            fast_dual_residual: Flag indicating whether to use fast
-                approximation to the dual residual, or a slower but more
-                accurate calculation.
-            **kwargs: Additional optional parameters handled by
-                initializer of base class :class:`.Optimizer`.
-        """
-        self.H: Function = H
-
-        super().__init__(
-            f,
-            g,
-            rho,
-            mu,
-            nu,
-            H.input_shapes[0],
-            H.input_shapes[1],
-            H.output_shape,
-            H.input_dtypes[0],
-            H.input_dtypes[1],
-            H.output_dtype,
-            x0=x0,
-            z0=z0,
-            u0=u0,
-            fast_dual_residual=fast_dual_residual,
-            **kwargs,
-        )
-
     def norm_primal_residual(
         self,
         x: Optional[Union[Array, BlockArray]] = None,
