@@ -24,7 +24,7 @@ from scico.typing import PRNGKey
 from ._common import Optimizer
 
 
-class PDHG(Optimizer):
+class PDHG():
     r"""Primal–dual hybrid gradient (PDHG) algorithm.
 
     |
