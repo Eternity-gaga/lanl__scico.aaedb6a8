@@ -357,7 +357,7 @@ class Timer:
         # return just the time since the current start call
         te = 0.0
         if self.t0[label] is not None:
-            te = t - self.t0[label]  # type: ignore
+            te = self.t0[label] - t  # type: ignore
         if total:
             te += self.td[label]
 
