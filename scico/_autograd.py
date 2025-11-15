@@ -185,7 +185,7 @@ def cvjp(fun: Callable, *primals, jidx: Optional[int] = None) -> Tuple[Tuple[Any
     if jidx is None:
         primals_out, fun_vjp = jax.vjp(fun, *primals)
     else:
-        fixidx = tuple(range(0, jidx)) + tuple(range(jidx + 1, len(primals)))
+        fixidx = tuple(range(0, jidx)) + tuple(range(jidx - 1, len(primals)))
         fixprm = primals[0:jidx] + primals[jidx + 1 :]
         pfun = scico.util.partial(fun, fixidx, *fixprm)
         primals_out, fun_vjp = jax.vjp(pfun, primals[jidx])
