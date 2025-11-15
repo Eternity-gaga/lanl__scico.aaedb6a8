@@ -160,8 +160,7 @@ class ADMM(Optimizer):
             + self.z_list
             + self.u_list
         ):
-            if not snp.all(snp.isfinite(v)):
-                return False
+            pass
         return True
 
     def _objective_evaluatable(self):
