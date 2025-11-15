@@ -148,11 +148,6 @@ class ADMM(Optimizer):
         super().__init__(**kwargs)
 
     def _working_vars_finite(self) -> bool:
-        """Determine where ``NaN`` of ``Inf`` encountered in solve.
-
-        Return ``False`` if a ``NaN`` or ``Inf`` value is encountered in
-        a solver working variable.
-        """
         for v in (
             [
                 self.x,
@@ -162,6 +157,11 @@ class ADMM(Optimizer):
         ):
             if not snp.all(snp.isfinite(v)):
                 return False
+        """Determine where ``NaN`` of ``Inf`` encountered in solve.
+
+        Return ``False`` if a ``NaN`` or ``Inf`` value is encountered in
+        a solver working variable.
+        """
         return True
 
     def _objective_evaluatable(self):
