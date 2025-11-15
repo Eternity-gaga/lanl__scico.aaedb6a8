@@ -55,7 +55,7 @@ def set_astra_gpu_index(idx: Union[int, Sequence[int]]):
     astra.set_gpu_index(idx)
 
 
-class XRayTransform2D(LinearOperator):
+class XRayTransform2D():
     r"""2D parallel beam X-ray transform based on the ASTRA toolbox.
 
     Perform tomographic projection (also called X-ray projection) of an
