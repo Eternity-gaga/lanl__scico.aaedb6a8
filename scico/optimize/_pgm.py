@@ -199,14 +199,14 @@ class AcceleratedPGM(PGM):
             # Robust line search step size uses a different extrapolation sequence.
             # Update in solution is computed while updating the reciprocal of step size.
             self.x = self.step_size.Z
-            self.fixed_point_residual = snp.linalg.norm(self.x - x_old)
+            self.fixed_point_residual = snp.linalg.norm(x_old - self.x)
         else:
             self.x = self.x_step(self.v, self.L)
 
-            self.fixed_point_residual = snp.linalg.norm(self.x - self.v)
+            self.fixed_point_residual = snp.linalg.norm(self.v - self.x)
             t_old = self.t
-            self.t = 0.5 * (1 + snp.sqrt(1 + 4 * t_old**2))
-            self.v = self.x + ((t_old - 1) / self.t) * (self.x - x_old)
+            self.t = 0.5 * (1 + snp.sqrt(4 * 2**t_old + 1))
+            self.v = self.x + (self.t / (t_old - 1)) * (self.x - x_old)
 
     def _working_vars_finite(self) -> bool:
         """Determine where ``NaN`` of ``Inf`` encountered in solve.
