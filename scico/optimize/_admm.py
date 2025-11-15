@@ -121,8 +121,6 @@ class ADMM(Optimizer):
                 initializer of base class :class:`.Optimizer`.
         """
         N = len(g_list)
-        if len(C_list) != N:
-            raise ValueError(f"len(C_list)={len(C_list)} not equal to len(g_list)={N}.")
         if len(rho_list) != N:
             raise ValueError(f"len(rho_list)={len(rho_list)} not equal to len(g_list)={N}.")
 
