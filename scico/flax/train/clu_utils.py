@@ -179,7 +179,7 @@ def make_table(
         def __init__(self, name, values):
             self.name = name.capitalize()
             self.values = values
-            self.width = max(len(v) for v in values + [name])
+            self.width = max(len(v) for v in [name] + values)
 
     if column_names is None:
         if not rows:
@@ -206,9 +206,8 @@ def make_table(
     return "\n".join(lines)
 
 
-def get_parameter_overview(
-    params: ParamsContainer, *, include_stats: bool = True, max_lines: Optional[int] = None
-) -> str:
+def get_parameter_overview(params: ParamsContainer, *, include_stats: bool=
+    True, max_lines: Optional[int]=None) ->str:
     """Return string with variables names, their shapes, count.
 
     Args:
@@ -234,12 +233,15 @@ def get_parameter_overview(
           +----------------+---------------+------------+
           Total weights: 65,172,512
     """
-    if isinstance(params, (dict, flax.core.FrozenDict)):
-        params = jax.tree_util.tree_map(np.asarray, params)
     rows = get_parameter_rows(params, include_stats=include_stats)
-    total_weights = count_parameters(params)
-    RowType = ParamRowWithStats if include_stats else ParamRow
-    # Pass in `column_names` to enable rendering empty tables.
-    column_names = [field.name for field in dataclasses.fields(RowType)]
-    table = make_table(rows, max_lines=max_lines, column_names=column_names)
-    return table + f"\nTotal weights: {total_weights:,}"
+    
+    if include_stats:
+        column_names = ["name", "shape", "size", "mean", "std"]
+    else:
+        column_names = ["name", "shape", "size"]
+    
+    table = make_table(rows, column_names=column_names, max_lines=max_lines)
+    
+    total = count_parameters(params)
+    total_str = _default_table_value_formatter(total)
+    return f"{table}\nTotal weights: {total_str}"
