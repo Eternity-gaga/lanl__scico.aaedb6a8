@@ -58,7 +58,7 @@ class BM3D(Functional):
 
 
 class BM4D(Functional):
-    r"""Pseudo-functional whose prox applies the BM4D denoising algorithm.
+    """Pseudo-functional whose prox applies the BM4D denoising algorithm.
 
     A pseudo-functional that has the BM4D algorithm
     :cite:`maggioni-2012-nonlocal` as its proximal operator, which calls
@@ -66,12 +66,11 @@ class BM4D(Functional):
     to compiled C code, JAX features such as automatic differentiation
     and support for GPU devices are not available.
     """
-
     has_eval = False
     has_prox = True
 
-    def __init__(self, profile: Union[denoiser.BM4DProfile, str] = "np"):
-        r"""Initialize a :class:`BM4D` object.
+    def __init__(self, profile: Union[denoiser.BM4DProfile, str]='np'):
+        """Initialize a :class:`BM4D` object.
 
         Args:
             profile: Parameter configuration for BM4D.
@@ -79,8 +78,8 @@ class BM4D(Functional):
         self.profile = profile
         super().__init__()
 
-    def prox(self, x: Array, lam: float = 1.0, **kwargs) -> Array:  # type: ignore
-        r"""Apply BM4D denoiser.
+    def prox(self, x: Array, lam: float=1.0, **kwargs) ->Array:
+        """Apply BM4D denoiser.
 
         Args:
             x: Input image.
