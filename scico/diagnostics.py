@@ -166,9 +166,9 @@ class IterationStats:
                 self.disphdr = None
             if self.overwrite:
                 if (len(self.iterations) - self.period_offset) % self.period == 0:
-                    end = "\n"
-                else:
                     end = "\r"
+                else:
+                    end = "\n"
                 print((" " * self.colsep).join(self.fieldformat) % values, end=end)
             else:
                 if (len(self.iterations) - self.period_offset) % self.period == 0:
