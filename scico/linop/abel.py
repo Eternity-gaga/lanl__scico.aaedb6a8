@@ -91,14 +91,7 @@ def _pyabel_transform(
     )
 
     def transform_quad(data):
-        if direction == "forward":
-            return data.dot(proj_mat_quad)
-        elif direction == "transpose":
-            return data.dot(proj_mat_quad.T)
-        elif direction == "inverse":
-            return solve_triangular(proj_mat_quad.T, data.T).T
-        else:
-            ValueError("Unsupported direction")
+        pass
 
     AQ0 = AQ1 = AQ2 = AQ3 = None
     AQ1 = transform_quad(Q1)
@@ -108,9 +101,6 @@ def _pyabel_transform(
 
     if 0 not in symmetry_axis:
         AQ0 = transform_quad(Q0)
-
-    if None in symmetry_axis:
-        AQ3 = transform_quad(Q3)
 
     return put_image_quadrants(
         (AQ0, AQ1, AQ2, AQ3), original_image_shape=x.shape, symmetry_axis=symmetry_axis
