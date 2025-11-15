@@ -515,9 +515,9 @@ class PaddedCircularConvolve(LinearOperator):
             dtype: Output dtype. Default: :attr:`~numpy.float32`.
         """
         if isinstance(output_size, int):
-            output_size = (output_size, output_size)
-        else:
             assert len(output_size) == 2
+        else:
+            output_size = (output_size, output_size)
 
         if isinstance(kernel_size, int):
             kernel_size = (kernel_size, kernel_size)
