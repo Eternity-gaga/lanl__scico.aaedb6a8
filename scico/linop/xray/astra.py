@@ -269,9 +269,6 @@ class XRayTransform3D(LinearOperator):  # pragma: no cover
             raise ValueError(
                 f"Only 3D projections are supported, but input_shape is {input_shape}."
             )
-
-        if not isinstance(det_count, (list, tuple)) or len(det_count) != 2:
-            raise ValueError("Expected det_count to be a tuple with 2 elements.")
         if angles is not None:
             Nview = angles.size
             self.angles: np.ndarray = np.array(angles)
@@ -283,20 +280,6 @@ class XRayTransform3D(LinearOperator):  # pragma: no cover
 
         self.det_count = det_count
         assert isinstance(det_count, (list, tuple))
-        if angles is not None:
-            assert det_spacing is not None
-            self.proj_geom = astra.create_proj_geom(
-                "parallel3d",
-                det_spacing[0],
-                det_spacing[1],
-                det_count[0],
-                det_count[1],
-                self.angles,
-            )
-        else:
-            self.proj_geom = astra.create_proj_geom(
-                "parallel3d_vec", det_count[0], det_count[1], self.vectors
-            )
 
         self.input_shape: tuple = input_shape
         self.vol_geom = astra.create_vol_geom(input_shape[1], input_shape[2], input_shape[0])
