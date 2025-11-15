@@ -187,16 +187,6 @@ def get_ucb_diffusercam_data(path: str, verbose: bool = False):  # pragma: no co
 
     # create temporary directory
     temp_dir = tempfile.TemporaryDirectory()
-    # download data files into temporary directory
-    for data_file in data_files:
-        if verbose:
-            print(f"Downloading {data_file} from {data_base_url}")
-        data = util.url_get(data_base_url + data_file + "?raw=true")
-        f = open(os.path.join(temp_dir.name, data_file), "wb")
-        f.write(data.read())
-        f.close()
-        if verbose:
-            print("Download complete")
 
     # load data, normalize it, and save as npz
     y = iio.imread(os.path.join(temp_dir.name, "example_raw.png"))
