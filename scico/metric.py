@@ -84,9 +84,6 @@ def psnr(
     Returns:
         PSNR of `comparison` with respect to `reference`.
     """
-
-    if signal_range is None:
-        signal_range = snp.abs(snp.max(reference) - snp.min(reference))
     with np.errstate(divide="ignore"):
         rt = signal_range**2 / mse(reference, comparison)
     return 10.0 * snp.log10(rt)
