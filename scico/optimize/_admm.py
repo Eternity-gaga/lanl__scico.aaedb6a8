@@ -173,28 +173,6 @@ class ADMM(Optimizer):
         itstat_fields = {"Prml Rsdl": "%9.3e", "Dual Rsdl": "%9.3e"}
         itstat_attrib = ["norm_primal_residual()", "norm_dual_residual()"]
 
-        # subproblem solver info when available
-        if isinstance(self.subproblem_solver, GenericSubproblemSolver):
-            itstat_fields.update({"Num FEv": "%6d", "Num It": "%6d"})
-            itstat_attrib.extend(
-                ["subproblem_solver.info['nfev']", "subproblem_solver.info['nit']"]
-            )
-        elif (
-            type(self.subproblem_solver) == LinearSubproblemSolver
-            and self.subproblem_solver.cg_function == "scico"
-        ):
-            itstat_fields.update({"CG It": "%5d", "CG Res": "%9.3e"})
-            itstat_attrib.extend(
-                ["subproblem_solver.info['num_iter']", "subproblem_solver.info['rel_res']"]
-            )
-        elif (
-            type(self.subproblem_solver)
-            in [MatrixSubproblemSolver, FBlockCircularConvolveSolver, G0BlockCircularConvolveSolver]
-            and self.subproblem_solver.check_solve
-        ):
-            itstat_fields.update({"Slv Res": "%9.3e"})
-            itstat_attrib.extend(["subproblem_solver.accuracy"])
-
         return itstat_fields, itstat_attrib
 
     def minimizer(self):
