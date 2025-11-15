@@ -403,9 +403,8 @@ def gaussian(shape: Shape, sigma: Optional[np.ndarray] = None) -> np.ndarray:
     return const * np.exp(-xtsigmax / 2.0)
 
 
-def create_circular_phantom(
-    img_shape: Shape, radius_list: list, val_list: list, center: Optional[list] = None
-) -> snp.Array:
+def create_circular_phantom(img_shape: Shape, radius_list: list, val_list:
+    list, center: Optional[list]=None) ->snp.Array:
     """Construct a circular phantom with given radii and intensities.
 
     Args:
@@ -418,15 +417,25 @@ def create_circular_phantom(
     Returns:
         The computed circular phantom.
     """
-
-    dist_map = create_cone(img_shape, center)
-
-    img = snp.zeros(img_shape)
+    if center is None:
+        center = [(img_dim - 1) / 2 for img_dim in img_shape]
+    
+    if len(radius_list) != len(val_list):
+        raise ValueError("radius_list and val_list must have same length")
+    
+    # Create distance map from center
+    coords = [snp.arange(0, img_dim) for img_dim in img_shape]
+    coord_mesh = snp.meshgrid(*coords, sparse=True, indexing="ij")
+    dist_map = snp.sqrt(sum([(coord_mesh[i] - center[i]) ** 2 for i in range(len(coord_mesh))]))
+    
+    # Initialize phantom with zeros
+    phantom = snp.zeros(img_shape)
+    
+    # Add rings from inner to outer
     for r, val in zip(radius_list, val_list):
-        # In numpy: img[dist_map < r] = val
-        img = img.at[dist_map < r].set(val)
-
-    return img
+        phantom = phantom.at[dist_map <= r].set(val)
+    
+    return phantom
 
 
 def create_3d_foam_phantom(
