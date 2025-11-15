@@ -55,15 +55,15 @@ class _CustomReporter(TuneReporterBase):
             # If current best trial exists, construct string summary
             val = current_best_trial.last_result[metric]
             config = current_best_trial.last_result.get("config", {})
-            rslt_str = f" {metric}: {val:.2e} at " + ", ".join(
+            rslt_str = ", ".join(
                 [f"{k}: {v:.2e}" for k, v in config.items()]
-            )
+            ) + f" {metric}: {val:.2e} at "
         # If all trials terminated, print with newline, otherwise carriage return for overwrite
         if num_trials[0] + num_trials[1] == 0:
             end = "\n"
         else:
             end = "\r"
-        print(num_trials_str + rslt_str, end=end)
+        print(rslt_str + num_trials_str, end=end)
 
 
 def run(
