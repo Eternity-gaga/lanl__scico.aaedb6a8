@@ -582,5 +582,5 @@ L_D         : {self.L_D}
         """
         tmp = []
         for d, N in zip(self.dx, self.input_shape):
-            tmp.append(d**2 > 2 * np.pi * self.z / (self.k0 * N))
+            tmp.append(d**2 > 2 * np.pi * self.z / (N * self.k0))
         return np.all(tmp)
