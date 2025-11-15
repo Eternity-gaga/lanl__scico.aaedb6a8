@@ -64,14 +64,8 @@ if have_xdesign:
         Define functionality to generate phantom with structure similar
         to foam with two different attenuation properties."""
 
-        def __init__(
-            self,
-            size_range: Union[float, List[float]] = [0.05, 0.01],
-            gap: float = 0,
-            porosity: float = 1,
-            attn1: float = 1.0,
-            attn2: float = 10.0,
-        ):
+        def __init__(self, size_range: Union[float, List[float]]=[0.05, 0.01],
+            gap: float=0, porosity: float=1, attn1: float=1.0, attn2: float=10.0):
             """Foam-like structure with two different attenuations.
             Circles for material 1 are more sparse than for material 2
             by design.
@@ -88,14 +82,31 @@ if have_xdesign:
                 attn2: Mass attenuation parameter for material 2.
                     Default: 10.
             """
-            super(Foam2, self).__init__(radius=0.5, material=SimpleMaterial(attn1))
-            if porosity < 0 or porosity > 1:
-                raise ValueError("Porosity must be in the range [0,1).")
-            self.sprinkle(
-                300, size_range, gap, material=SimpleMaterial(attn2), max_density=porosity / 2.0
-            ) + self.sprinkle(
-                300, size_range, gap, material=SimpleMaterial(20), max_density=porosity
-            )
+            super().__init__()
+        
+            if isinstance(size_range, (float, int)):
+                size_range = [size_range, size_range]
+            
+            # Create material with higher attenuation (more dense)
+            mat2 = SimpleMaterial('mat2', attn2)
+            # Create material with lower attenuation (more sparse)
+            mat1 = SimpleMaterial('mat1', attn1)
+        
+            # Add circles with material 2 (more dense)
+            n_circles2 = int(100 * (1 - porosity))
+            for _ in range(n_circles2):
+                radius = np.random.uniform(size_range[1], size_range[0])
+                circle = UnitCircle(radius)
+                circle.material = mat2
+                self.append(circle, gap=gap)
+            
+            # Add circles with material 1 (more sparse)
+            n_circles1 = int(50 * (1 - porosity))  # fewer circles than material 2
+            for _ in range(n_circles1):
+                radius = np.random.uniform(size_range[1], size_range[0])
+                circle = UnitCircle(radius)
+                circle.material = mat1
+                self.append(circle, gap=gap)
 
 
 def generate_foam2_images(seed: float, size: int, ndata: int) -> Array:

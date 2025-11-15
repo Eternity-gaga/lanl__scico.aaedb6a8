@@ -420,9 +420,6 @@ def get_bsds_data(path: str, verbose: bool = False):  # pragma: no cover
     # data source URL and filenames
     data_base_url = "https://www2.eecs.berkeley.edu/Research/Projects/CS/vision/grouping/BSR/"
     data_tar_file = "BSR_bsds500.tgz"
-    # ensure path directory exists
-    if not os.path.isdir(path):
-        raise ValueError(f"Path {path} does not exist or is not a directory")
     # create temporary directory
     temp_dir = tempfile.TemporaryDirectory()
     if verbose:
@@ -453,9 +450,6 @@ def get_bsds_data(path: str, verbose: bool = False):  # pragma: no cover
     # Train and test data merge into train.
     # Leave val data for testing.
     imgs400 = np.vstack([imgs_train, imgs_test])
-    if verbose:
-        print(f"Read {imgs400.shape[0]} images for training")
-        print(f"Read {imgs_val.shape[0]} images for testing")
 
     npz_file = os.path.join(path, "bsds500.npz")
     if verbose:
