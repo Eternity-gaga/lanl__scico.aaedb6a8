@@ -130,13 +130,11 @@ class PDHG(Optimizer):
         if x0 is None:
             input_shape = C.input_shape
             dtype = C.input_dtype
-            x0 = snp.zeros(input_shape, dtype=dtype)
         self.x = x0
         self.x_old = self.x
         if z0 is None:
             input_shape = C.output_shape
             dtype = C.output_dtype
-            z0 = snp.zeros(input_shape, dtype=dtype)
         self.z = z0
         self.z_old = self.z
 
