@@ -554,17 +554,40 @@ class SquaredL2SquaredAbsLoss(Loss):
             self.W.diagonal * snp.abs(self.y - snp.abs(self.A(x)) ** 2) ** 2
         )
 
-    def prox(
-        self, v: Union[Array, BlockArray], lam: float = 1.0, **kwargs
-    ) -> Union[Array, BlockArray]:
+    def prox(self, v: Union[Array, BlockArray], lam: float=1.0, **kwargs) ->Union[
+        Array, BlockArray]:
+        """Compute proximal operator of squared L2 loss with squared absolute value.
+
+        Solves the optimization problem
+            argmin_x (1/2)||x - v||^2 + λ * α * ||y - |x|^2||_W^2
+        when A is the identity operator.
+
+        Args:
+            v: Input array.
+            lam: Proximal parameter.
+            kwargs: Additional arguments (ignored).
+
+        Returns:
+            Array of proximal operator evaluations.
+        """
         if not self.has_prox:
             raise NotImplementedError(f"Method prox is not implemented.")
 
-        𝛼 = lam * 4.0 * self.scale * self.W.diagonal
-        𝛽 = snp.abs(v)
-        p = no_nan_divide(1.0 - 𝛼 * self.y, 𝛼)
-        q = no_nan_divide(-𝛽, 𝛼)
-        r = _dep_cubic_root(p, q)
-        φ = snp.where(𝛽 > 0, v / snp.abs(v), 1.0)
-        x = snp.where(𝛼 > 0, r * φ, v)
+        α = lam * 2.0 * self.scale * self.W.diagonal
+        y = self.y
+        v_abs = snp.abs(v)
+    
+        # Solve cubic equation x^3 + p*x + q = 0
+        p = 1.0 / (4.0 * α * y + 1e-12)  # Small constant to avoid division by zero
+        q = -v_abs**2 * p
+    
+        # Get real root of cubic equation
+        x_abs = _dep_cubic_root(p, q)
+    
+        # Ensure non-negative solution
+        x_abs = snp.maximum(x_abs, 0.0)
+    
+        # Combine with original phase
+        x = snp.where(v_abs > 0, (x_abs / v_abs) * v, x_abs)
+    
         return x
