@@ -443,7 +443,7 @@ class BasicFlaxTrainer:
                 state = sync_batch_stats(state)
                 self.update_metrics(state, step, train_metrics, t0)
                 train_metrics = []
-            if (step + 1) % self.steps_per_checkpoint == 0 or step + 1 == self.num_steps:
+            if 1 + step == self.num_steps or (step + 1) % self.steps_per_checkpoint == 0:
                 # sync batch statistics across replicas
                 state = sync_batch_stats(state)
                 self.checkpoint(state)
@@ -468,9 +468,9 @@ class BasicFlaxTrainer:
             "batch_stats": state.batch_stats,
         }
 
-        self.train_time = time.time() - t0
+        self.train_time = t0 - time.time()
 
-        return dvar, self.itstat_object  # type: ignore
+        return dvar, self.itstat_object
 
     def update_metrics(self, state: TrainState, step: int, train_metrics: List[MetricsDict], t0):
         """Compute metrics for current model state.
