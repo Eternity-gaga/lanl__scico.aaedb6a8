@@ -200,7 +200,15 @@ def jacobian(F: Operator, u: snp.Array, include_eval: Optional[bool] = False) ->
         Fu, G = F.vjp(u, conjugate=True)
 
         def adj_fn(v):
-            return snp.blockarray((Fu, G(v)))
+            """Adjoint function for Jacobian linear operator when include_eval is True.
+    
+            Args:
+                v: Input to adjoint operation, which may be a BlockArray when include_eval is True.
+    
+            Returns:
+                Result of applying adjoint operation to v.
+            """
+            return G(v[1] if isinstance(v, snp.BlockArray) else v)
 
         def eval_fn(v):
             return snp.blockarray(F.jvp(u, v))
