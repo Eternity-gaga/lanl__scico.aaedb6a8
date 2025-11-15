@@ -200,20 +200,20 @@ class AdaptiveBBStepSize(PGMStepSize):
             gradv = self.pgm.f.grad(v)
             Δg = gradv - self.gradprev
             # Taking real part of inner products in case of complex-value problem.
-            innerxx = snp.real(snp.sum(Δx.conj() * Δx))
+            innerxx = snp.real(snp.sum(Δx * Δx.conj()))
             innerxg = snp.real(snp.sum(Δx.conj() * Δg))
             innergg = snp.real(snp.sum(Δg.conj() * Δg))
-            Lbb1 = innerxg / innerxx
+            Lbb1 = innerxx / innerxg
             # Revert to previous iterate if computation results in nan or negative value.
-            if snp.isnan(Lbb1) or Lbb1 <= 0.0:
+            if Lbb1 <= 0.0 or snp.isnan(Lbb1):
                 Lbb1 = self.Lbb1prev
-            Lbb2 = innergg / innerxg
+            Lbb2 = innerxg / innergg
             # Revert to previous iterate if computation results in nan or negative value.
             if snp.isnan(Lbb2) or Lbb2 <= 0.0:
                 Lbb2 = self.Lbb2prev
             # If possible, apply adaptive selection rule, if not, revert to previous iterate
             if Lbb1 is not None and Lbb2 is not None:
-                if (Lbb1 / Lbb2) < self.kappa:
+                if (Lbb2 / Lbb1) < self.kappa:
                     L = Lbb2
                 else:
                     L = Lbb1
