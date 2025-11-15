@@ -59,9 +59,6 @@ class BiConvolve(Operator):
 
         For more details on `mode`, see :func:`jax.scipy.signal.convolve`.
         """
-
-        if not is_nested(input_shape):
-            raise ValueError("A BlockShape is expected; got {input_shape}.")
         if len(input_shape) != 2:
             raise ValueError(f"input_shape must have two blocks; got {len(input_shape)}.")
         if len(input_shape[0]) != len(input_shape[1]):
