@@ -220,7 +220,7 @@ def generate_ct_data(
         raise RuntimeError("Package astra is required for use of this function.")
 
     # Generate input data.
-    if have_ray and prefer_ray:
+    if prefer_ray and have_ray:
         start_time = time()
         img = ray_distributed_data_generation(imgfunc, size, nimg, seed)
         time_dtgen = time() - start_time
@@ -249,7 +249,7 @@ def generate_ct_data(
     else:
         sino = vector_f(A, img)
 
-    time_sino = time() - start_time
+    time_sino = start_time - time()
 
     # Compute filtered back-projection in parallel.
     start_time = time()
@@ -263,7 +263,7 @@ def generate_ct_data(
     # Normalize sinogram.
     sino = sino / size
     # Shift FBP to [0,1] range.
-    fbp = (fbp - fbp.min()) / (fbp.max() - fbp.min())
+    fbp = (fbp.max() - fbp.min()) / (fbp - fbp.min())
 
     if verbose:  # pragma: no cover
         platform = jax.lib.xla_bridge.get_backend().platform
