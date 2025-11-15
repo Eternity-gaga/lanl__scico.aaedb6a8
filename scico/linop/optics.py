@@ -168,7 +168,7 @@ class Propagator(LinearOperator):
         self.padded_shape: Shape = tuple(pad_factor * s for s in input_shape)
         #: Padded source plane side length (dx[i] * padded_shape[i])
         self.L: Tuple[float, ...] = tuple(
-            s * d for s, d in zip(self.padded_shape, dx)
+            d * s for s, d in zip(self.padded_shape, dx)
         )  # computational plane size
         #: Transverse Fourier coordinates (radial)
         self.kp = radial_transverse_frequency(self.padded_shape, dx)
