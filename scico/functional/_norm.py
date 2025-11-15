@@ -352,116 +352,120 @@ class L1MinusL2Norm(Functional):
 
 
 class HuberNorm(Functional):
-    r"""Huber norm.
+    """Huber norm.
 
     Compute a norm based on the Huber function :cite:`huber-1964-robust`
     :cite:`beck-2017-first` (Sec. 6.7.1). In the non-separable case the
     norm is
 
     .. math::
-         H_{\delta}(\mb{x}) = \begin{cases}
-         (1/2) \norm{ \mb{x} }_2^2  & \text{ when } \norm{ \mb{x} }_2
-         \leq \delta \\
-         \delta \left( \norm{ \mb{x} }_2  - (\delta / 2) \right) &
-         \text{ when } \norm{ \mb{x} }_2 > \delta \;,
-         \end{cases}
+         H_{\\delta}(\\mb{x}) = \\begin{cases}
+         (1/2) \\norm{ \\mb{x} }_2^2  & \\text{ when } \\norm{ \\mb{x} }_2
+         \\leq \\delta \\\\
+         \\delta \\left( \\norm{ \\mb{x} }_2  - (\\delta / 2) \\right) &
+         \\text{ when } \\norm{ \\mb{x} }_2 > \\delta \\;,
+         \\end{cases}
 
-    where :math:`\delta` is a parameter controlling the transitions
-    between :math:`\ell_1`-norm like and :math:`\ell_2`-norm like
+    where :math:`\\delta` is a parameter controlling the transitions
+    between :math:`\\ell_1`-norm like and :math:`\\ell_2`-norm like
     behavior. In the separable case the norm is
 
     .. math::
-         H_{\delta}(\mb{x}) = \sum_i h_{\delta}(x_i) \,,
+         H_{\\delta}(\\mb{x}) = \\sum_i h_{\\delta}(x_i) \\,,
 
     where
 
     .. math::
-         h_{\delta}(x) = \begin{cases}
-         (1/2) \abs{ x }^2  & \text{ when } \abs{ x } \leq \delta \\
-         \delta \left( \abs{ x }  - (\delta / 2) \right) &
-         \text{ when } \abs{ x } > \delta \;.
-         \end{cases}
+         h_{\\delta}(x) = \\begin{cases}
+         (1/2) \\abs{ x }^2  & \\text{ when } \\abs{ x } \\leq \\delta \\\\
+         \\delta \\left( \\abs{ x }  - (\\delta / 2) \\right) &
+         \\text{ when } \\abs{ x } > \\delta \\;.
+         \\end{cases}
     """
-
     has_eval = True
     has_prox = True
 
-    def __init__(self, delta: float = 1.0, separable: bool = True):
-        r"""
+    def __init__(self, delta: float=1.0, separable: bool=True):
+        """
         Args:
-            delta: Huber function parameter :math:`\delta`.
+            delta: Huber function parameter :math:`\\delta`.
             separable: Flag indicating whether to compute separable or
                non-separable form.
         """
         self.delta = delta
         self.separable = separable
 
-        if separable:
-            self._call = self._call_sep
-            self._prox = self._prox_sep
-        else:
-            self._call_lt_branch = lambda xl2: 0.5 * xl2**2
-            self._call_gt_branch = lambda xl2: self.delta * (xl2 - self.delta / 2.0)
-            self._call = self._call_nonsep
-            self._prox = self._prox_nonsep
-
-        super().__init__()
-
     def _call_sep(self, x: Union[Array, BlockArray]) -> float:
-        xabs = snp.abs(x)
-        hx = snp.where(xabs <= self.delta, 0.5 * xabs**2, self.delta * (xabs - (self.delta / 2.0)))
-        return snp.sum(hx)
+        abs_x = snp.abs(x)
+        return snp.sum(snp.where(
+            abs_x <= self.delta,
+            0.5 * abs_x ** 2,
+            self.delta * (abs_x - 0.5 * self.delta)
+        ))
 
     def _call_nonsep(self, x: Union[Array, BlockArray]) -> float:
-        xl2 = snp.linalg.norm(x)
-        return lax.cond(xl2 <= self.delta, self._call_lt_branch, self._call_gt_branch, xl2)
+        norm_x = norm(x)
+        return snp.where(
+            norm_x <= self.delta,
+            0.5 * norm_x ** 2,
+            self.delta * (norm_x - 0.5 * self.delta)
+        )
 
     def __call__(self, x: Union[Array, BlockArray]) -> float:
-        return self._call(x)
+        if self.separable:
+            return self._call_sep(x)
+        else:
+            return self._call_nonsep(x)
 
-    def _prox_sep(
-        self, v: Union[Array, BlockArray], lam: float = 1.0, **kwargs
-    ) -> Union[Array, BlockArray]:
-        den = snp.maximum(snp.abs(v), self.delta * (1.0 + lam))
-        return (1 - ((self.delta * lam) / den)) * v
+    def _prox_sep(self, v: Union[Array, BlockArray], lam: float=1.0, **kwargs) -> Union[Array, BlockArray]:
+        abs_v = snp.abs(v)
+        scale = snp.maximum(abs_v, self.delta + lam * self.delta)
+        scale = 1 - (lam * self.delta) / scale
+        scale = snp.where(abs_v == 0, 0, scale)
+        if snp.util.is_complex_dtype(v.dtype):
+            return scale * snp.exp(1j * snp.angle(v)) * abs_v
+        else:
+            return scale * v
 
-    def _prox_nonsep(
-        self, v: Union[Array, BlockArray], lam: float = 1.0, **kwargs
-    ) -> Union[Array, BlockArray]:
-        vl2 = snp.linalg.norm(v)
-        den = snp.maximum(vl2, self.delta * (1.0 + lam))
-        return (1 - ((self.delta * lam) / den)) * v
+    def _prox_nonsep(self, v: Union[Array, BlockArray], lam: float=1.0, **kwargs) -> Union[Array, BlockArray]:
+        norm_v = norm(v)
+        if norm_v == 0:
+            return 0 * v
+        scale = snp.maximum(norm_v, self.delta + lam * self.delta)
+        scale = 1 - (lam * self.delta) / scale
+        return scale * v
 
-    def prox(
-        self, v: Union[Array, BlockArray], lam: float = 1.0, **kwargs
-    ) -> Union[Array, BlockArray]:
-        r"""Evaluate proximal operator of the Huber function.
+    def prox(self, v: Union[Array, BlockArray], lam: float=1.0, **kwargs) -> Union[Array, BlockArray]:
+        """Evaluate proximal operator of the Huber function.
 
         Evaluate scaled proximal operator of the Huber function
         :cite:`beck-2017-first` (Sec. 6.7.3). The prox is
 
         .. math::
-             \prox_{\lambda H_{\delta}} (\mb{v}) = \left( 1 -
-             \frac{\lambda \delta} {\max\left\{\norm{\mb{v}}_2,
-             \delta + \lambda \delta\right\} } \right) \mb{v}
+             \\prox_{\\lambda H_{\\delta}} (\\mb{v}) = \\left( 1 -
+             \\frac{\\lambda \\delta} {\\max\\left\\{\\norm{\\mb{v}}_2,
+             \\delta + \\lambda \\delta\\right\\} } \\right) \\mb{v}
 
         in the non-separable case, and
 
         .. math::
-             \left[ \prox_{\lambda H_{\delta}} (\mb{v}) \right]_i =
-             \left( 1 - \frac{\lambda \delta} {\max\left\{\abs{v_i},
-             \delta + \lambda \delta\right\} } \right) v_i
+             \\left[ \\prox_{\\lambda H_{\\delta}} (\\mb{v}) \\right]_i =
+             \\left( 1 - \\frac{\\lambda \\delta} {\\max\\left\\{\\abs{v_i},
+             \\delta + \\lambda \\delta\\right\\} } \\right) v_i
 
         in the separable case.
 
 
         Args:
-            v: Input array :math:`\mb{v}`.
-            lam: Proximal parameter :math:`\lambda`.
+            v: Input array :math:`\\mb{v}`.
+            lam: Proximal parameter :math:`\\lambda`.
             kwargs: Additional arguments that may be used by derived
                 classes.
         """
-        return self._prox(v, lam=lam, **kwargs)
+        if self.separable:
+            return self._prox_sep(v, lam, **kwargs)
+        else:
+            return self._prox_nonsep(v, lam, **kwargs)
 
 
 class NuclearNorm(Functional):
