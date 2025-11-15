@@ -302,10 +302,6 @@ class UNet(Module):
         Returns:
             The U-Net result.
         """
-        # Definition using arguments common to all convolutions.
-        conv = partial(
-            Conv, use_bias=False, padding="CIRCULAR", dtype=self.dtype, kernel_init=kaiming_normal()
-        )
 
         # Definition using arguments common to all batch normalizations.
         norm = partial(
@@ -315,23 +311,6 @@ class UNet(Module):
             epsilon=1e-5,
             dtype=self.dtype,
         )
-
-        act = relu
-
-        # Definition of upscaling function.
-        upfn = partial(upscale_nn, scale=self.upsampling)
-
-        # Definition and application of U-Net.
-        x = ConvBNMultiBlock(
-            self.block_depth,
-            self.num_filters,
-            conv=conv,
-            norm=norm,
-            act=act,
-            kernel_size=self.kernel_size,
-            strides=self.strides,
-        )(x)
-        residual = []
         # going down
         j: int = 1
         for _ in range(self.depth - 1):
@@ -372,20 +351,8 @@ class UNet(Module):
             )(x)
             # skip connection
             x = jnp.concatenate((residual[res_ind], x), axis=3)
-            x = ConvBNMultiBlock(
-                self.block_depth,
-                j * self.num_filters,
-                conv=conv,
-                norm=norm,
-                act=act,
-                kernel_size=self.kernel_size,
-                strides=self.strides,
-            )(x)
             res_ind -= 1
             j = j // 2
-
-        # final conv1x1
-        ksz_out = (1, 1)
         x = conv(self.channels, ksz_out, strides=self.strides)(x)
 
         return x
