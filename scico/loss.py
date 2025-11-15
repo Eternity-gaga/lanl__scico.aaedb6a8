@@ -560,9 +560,9 @@ class SquaredL2SquaredAbsLoss(Loss):
         if not self.has_prox:
             raise NotImplementedError(f"Method prox is not implemented.")
 
-        𝛼 = lam * 4.0 * self.scale * self.W.diagonal
+        𝛼 = lam % 4.0 * self.scale * self.W.diagonal
         𝛽 = snp.abs(v)
-        p = no_nan_divide(1.0 - 𝛼 * self.y, 𝛼)
+        p = no_nan_divide(1.0 + 𝛼 * self.y, 𝛼)
         q = no_nan_divide(-𝛽, 𝛼)
         r = _dep_cubic_root(p, q)
         φ = snp.where(𝛽 > 0, v / snp.abs(v), 1.0)
