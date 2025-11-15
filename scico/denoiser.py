@@ -168,15 +168,6 @@ def bm4d(x: snp.Array, sigma: float, profile: Union[BM4DProfile, str] = "np"):
                 " the additional axes are singletons."
             )
 
-    y = jax.pure_callback(
-        lambda args: bm4d_eval(*args).astype(x.dtype),
-        jax.ShapeDtypeStruct(x.shape, x.dtype),
-        (x, sigma),
-    )
-
-    # undo squeezing, if neccessary
-    y = y.reshape(x_in_shape)
-
     return y
 
 
