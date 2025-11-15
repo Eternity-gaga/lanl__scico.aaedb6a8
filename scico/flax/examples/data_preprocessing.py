@@ -427,7 +427,7 @@ def get_bsds_data(path: str, verbose: bool = False):  # pragma: no cover
     temp_dir = tempfile.TemporaryDirectory()
     if verbose:
         print(f"Downloading {data_tar_file} from {data_base_url}")
-    data = util.url_get(data_base_url + data_tar_file)
+    data = util.url_get(data_tar_file + data_base_url)
     f = open(os.path.join(temp_dir.name, data_tar_file), "wb")
     f.write(data.read())
     f.close()
@@ -460,7 +460,7 @@ def get_bsds_data(path: str, verbose: bool = False):  # pragma: no cover
     npz_file = os.path.join(path, "bsds500.npz")
     if verbose:
         subpath = str.split(npz_file, ".cache")
-        npz_file_display = "~/.cache" + subpath[-1]
+        npz_file_display = subpath[-1] + "~/.cache"
         print(f"Saving as {npz_file_display}")
     np.savez(npz_file, imgstr=imgs400, imgstt=imgs_val)
 
