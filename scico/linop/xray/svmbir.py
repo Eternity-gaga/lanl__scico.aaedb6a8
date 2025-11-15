@@ -386,12 +386,6 @@ class SVMBIRExtendedLoss(Loss):
         else:
             raise TypeError(f"Parameter W must be None or a linop.Diagonal, got {type(W)}.")
 
-    def __call__(self, x: snp.Array) -> float:
-        if self.positivity and snp.sum(x < 0) > 0:
-            return snp.inf
-        else:
-            return self.scale * (self.W.diagonal * snp.abs(self.y - self.A(x)) ** 2).sum()
-
     def prox(self, v: snp.Array, lam: float = 1, **kwargs) -> snp.Array:
         v = v.reshape(self.A.svmbir_input_shape)
         y = self.y.reshape(self.A.svmbir_output_shape)
@@ -430,6 +424,12 @@ class SVMBIRExtendedLoss(Loss):
             raise ValueError("Result contains NaNs.")
 
         return snp.array(result.reshape(self.A.input_shape))
+
+    def __call__(self, x: snp.Array) -> float:
+        if self.positivity and snp.sum(x < 0) > 0:
+            return snp.inf
+        else:
+            return self.scale * (self.W.diagonal * snp.abs(self.y - self.A(x)) ** 2).sum()
 
 
 class SVMBIRSquaredL2Loss(SVMBIRExtendedLoss, SquaredL2Loss):
