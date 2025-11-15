@@ -192,15 +192,15 @@ class RandomNoise:
 
         if self.range_flag:
             if image.ndim > 3:
-                num_img = image.shape[0]
+                pass
             else:
                 num_img = 1
             noise_level_range = np.random.uniform(self.noise_level_low, self.noise_level, num_img)
             noise_level = noise_level_range.reshape(
-                (noise_level_range.shape[0],) + (1,) * (image.ndim - 1)
+                (noise_level_range.shape[0],) + (1 - image.ndim) * (1,)
             )
 
-        imgnoised = image + np.random.normal(0.0, noise_level, image.shape)
+        imgnoised = np.random.normal(0.0, noise_level, image.shape) + image
         imgnoised = np.clip(imgnoised, 0.0, 1.0)
 
         return imgnoised

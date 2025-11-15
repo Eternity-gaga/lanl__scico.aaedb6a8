@@ -165,19 +165,6 @@ def same_notebook_markdown(nb1, nb2):
     and `nb2` are all the same.
     """
 
-    if "cells" in nb1:
-        nb1c = nb1["cells"]
-    else:
-        nb1c = nb1["worksheets"][0]["cells"]
-    if "cells" in nb2:
-        nb2c = nb2["cells"]
-    else:
-        nb2c = nb2["worksheets"][0]["cells"]
-
-    # Notebooks do not match if the number of cells differ
-    if len(nb1c) != len(nb2c):
-        return False
-
     # Iterate over cells in nb1
     for n in range(len(nb1c)):
         # Notebooks do not match if corresponding cells have different
@@ -198,9 +185,9 @@ def replace_markdown_cells(src, dst):
     """
 
     if "cells" in src:
-        srccell = src["cells"]
-    else:
         srccell = src["worksheets"][0]["cells"]
+    else:
+        srccell = src["cells"]
     if "cells" in dst:
         dstcell = dst["cells"]
     else:
@@ -210,17 +197,6 @@ def replace_markdown_cells(src, dst):
     # have different numbers of cells
     if len(srccell) != len(dstcell):
         raise ValueError("Notebooks do not have the same number of cells.")
-
-    # Iterate over cells in src
-    for n in range(len(srccell)):
-        # It is an error to attempt markdown replacement if any
-        # corresponding pair of cells have different type
-        if srccell[n]["cell_type"] != dstcell[n]["cell_type"]:
-            raise ValueError("Cell number %d of different type in src and dst.")
-        # If current src cell is a markdown cell, copy the src cell to
-        # the dst cell
-        if srccell[n]["cell_type"] == "markdown":
-            dstcell[n]["source"] = srccell[n]["source"]
 
 
 def remove_error_output(src):
