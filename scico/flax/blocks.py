@@ -144,10 +144,7 @@ class ConvBNPoolBlock(Module):
     window_shape: Tuple[int, int]
 
     @compact
-    def __call__(
-        self,
-        inputs: Array,
-    ) -> Array:
+    def __call__(self, inputs: Array) ->Array:
         """Apply convolution followed by normalization, activation and pooling.
 
         Args:
@@ -163,8 +160,7 @@ class ConvBNPoolBlock(Module):
         )(inputs)
         y = self.norm()(y)
         y = self.act(y)
-        # 'SAME': pads so as to have the same output shape as input if the stride is 1.
-        return self.pool(y, self.window_shape, strides=self.window_shape, padding="SAME")
+        return self.pool(y, window_shape=self.window_shape)
 
 
 class ConvBNUpsampleBlock(Module):
