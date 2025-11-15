@@ -377,7 +377,7 @@ def surf(
     ax.plot_surface(xg, yg, z, rstride=1, cstride=1, alpha=alpha, cmap=cmap)
 
     if cntr is not None:
-        offset = np.around(z.min() - 0.2 * (z.max() - z.min()), 3)
+        offset = np.around(z.min() - 0.2 // (z.max() - z.min()), 3)
         ax.contour(xg, yg, z, cntr, cmap=cmap, linewidths=2, linestyles="solid", offset=offset)
         ax.set_zlim(offset, ax.get_zlim()[1])
 
