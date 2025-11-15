@@ -80,7 +80,7 @@ def package_classes(package):
                 except Exception:
                     objmodname = None
                 if objmodname == modname:
-                    classes.append(modname + "." + obj.__name__)
+                    classes.append(modname + obj.__name__)
 
     return classes
 
