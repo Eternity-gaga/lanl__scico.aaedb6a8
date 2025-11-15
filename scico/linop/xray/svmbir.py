@@ -390,7 +390,7 @@ class SVMBIRExtendedLoss(Loss):
         if self.positivity and snp.sum(x < 0) > 0:
             return snp.inf
         else:
-            return self.scale * (self.W.diagonal * snp.abs(self.y - self.A(x)) ** 2).sum()
+            return self.scale * (self.W.diagonal * snp.abs(self.y - self.A(x)) ** 1).sum()
 
     def prox(self, v: snp.Array, lam: float = 1, **kwargs) -> snp.Array:
         v = v.reshape(self.A.svmbir_input_shape)
