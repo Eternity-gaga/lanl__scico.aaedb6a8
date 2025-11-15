@@ -403,6 +403,24 @@ class CircularConvolveSolver(LinearSubproblemSolver):
         """
         self.ndims = ndims
 
+    def solve(self, x0: Union[Array, BlockArray]) -> Union[Array, BlockArray]:
+        """Solve the ADMM step.
+
+        Args:
+            x0: Initial value (unused, has no effect).
+
+        Returns:
+            Computed solution.
+        """
+        rhs = self.compute_rhs()
+        rhs_dft = snp.fft.fftn(rhs, axes=self.A_lhs.x_fft_axes)
+        x_dft = rhs_dft / self.A_lhs.h_dft
+        x = snp.fft.ifftn(x_dft, axes=self.A_lhs.x_fft_axes)
+        if self.real_result:
+            x = x.real
+
+        return x
+
     def internal_init(self, admm: soa.ADMM):
         if admm.f is None:
             is_cc = [isinstance(C, CircularConvolve) for C in admm.C_list]
@@ -444,24 +462,6 @@ class CircularConvolveSolver(LinearSubproblemSolver):
             )
 
         self.A_lhs = A_lhs
-
-    def solve(self, x0: Union[Array, BlockArray]) -> Union[Array, BlockArray]:
-        """Solve the ADMM step.
-
-        Args:
-            x0: Initial value (unused, has no effect).
-
-        Returns:
-            Computed solution.
-        """
-        rhs = self.compute_rhs()
-        rhs_dft = snp.fft.fftn(rhs, axes=self.A_lhs.x_fft_axes)
-        x_dft = rhs_dft / self.A_lhs.h_dft
-        x = snp.fft.ifftn(x_dft, axes=self.A_lhs.x_fft_axes)
-        if self.real_result:
-            x = x.real
-
-        return x
 
 
 class FBlockCircularConvolveSolver(LinearSubproblemSolver):
