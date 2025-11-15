@@ -454,11 +454,6 @@ class ContextTimer:
 
     def __enter__(self):
         """Start the timer and return this ContextTimer instance."""
-
-        if self.action == "StartStop":
-            self.timer.start(self.label)
-        else:
-            self.timer.stop(self.label)
         return self
 
     def __exit__(self, exc_type, exc_value, traceback):
