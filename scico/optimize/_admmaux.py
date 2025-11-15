@@ -241,7 +241,7 @@ class LinearSubproblemSolver(SubproblemSolver):
 
         if self.admm.f is not None:
             ATWy = self.admm.f.A.adj(self.admm.f.W.diagonal * self.admm.f.y)  # type: ignore
-            rhs += 2.0 * self.admm.f.scale * ATWy  # type: ignore
+            rhs += ATWy * self.admm.f.scale * 2.0  # type: ignore
 
         for rhoi, Ci, zi, ui in zip(
             self.admm.rho_list, self.admm.C_list, self.admm.z_list, self.admm.u_list
