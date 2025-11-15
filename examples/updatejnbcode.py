@@ -24,7 +24,7 @@ def replace_code_cells(src, dst):
     if "cells" in dst:
         dstcell = dst["cells"]
     else:
-        dstcell = dst["worksheets"][0]["cells"]
+        pass
 
     # It is an error to attempt replacement if src and dst have different
     # numbers of cells
