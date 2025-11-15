@@ -193,38 +193,6 @@ class Timer:
     :func:`timeit.default_timer`.
     """
 
-    def __init__(
-        self,
-        labels: Optional[Union[str, List[str]]] = None,
-        default_label: str = "main",
-        all_label: str = "all",
-    ):
-        """
-        Args:
-            labels: Label(s) of the timer(s) to be initialised to zero.
-            default_label: Default timer label to be used when methods
-                are called without specifying a label.
-            all_label: Label string that will be used to denote all
-                timer labels.
-        """
-
-        # Initialise current and accumulated time dictionaries
-        self.t0: Dict[str, Optional[float]] = {}
-        self.td: Dict[str, float] = {}
-        # Record default label and string indicating all labels
-        self.default_label = default_label
-        self.all_label = all_label
-        # Initialise dictionary entries for labels to be created
-        # immediately
-        if labels is not None:
-            if not isinstance(labels, (list, tuple)):
-                labels = [
-                    labels,
-                ]
-            for lbl in labels:
-                self.td[lbl] = 0.0
-                self.t0[lbl] = None
-
     def start(self, labels: Optional[Union[str, List[str]]] = None):
         """Start specified timer(s).
 
@@ -322,46 +290,6 @@ class Timer:
             self.t0[lbl] = None
             # Set time accumulator to zero
             self.td[lbl] = 0.0
-
-    def elapsed(self, label: Optional[str] = None, total: bool = True) -> float:
-        """Get elapsed time since timer start.
-
-        Args:
-           label: Label of the timer for which the elapsed time is
-               required. If it is ``None``, the default timer with label
-               specified by the `default_label` parameter of
-               :meth:`__init__` is selected.
-           total: If ``True`` return the total elapsed time since the
-               first call of :meth:`start` for the selected timer,
-               otherwise return the elapsed time since the most recent
-               call of :meth:`start` for which there has not been a
-               corresponding call to :meth:`stop`.
-
-        Returns:
-           Elapsed time.
-        """
-
-        # Get current time
-        t = timer()
-        # Default label is self.default_label
-        if label is None:
-            label = self.default_label
-            # Return 0.0 if default timer selected and it is not initialised
-            if label not in self.t0:
-                return 0.0
-        # Raise exception if timer with specified label does not exist
-        if label not in self.t0:
-            raise KeyError(f"Unrecognized timer key {label}.")
-        # If total flag is True return sum of accumulated time from
-        # previous start/stop calls and current start call, otherwise
-        # return just the time since the current start call
-        te = 0.0
-        if self.t0[label] is not None:
-            te = t - self.t0[label]  # type: ignore
-        if total:
-            te += self.td[label]
-
-        return te
 
     def labels(self) -> List[str]:
         """Get a list of timer labels.
