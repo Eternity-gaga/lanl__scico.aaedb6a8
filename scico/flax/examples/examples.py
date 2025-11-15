@@ -561,9 +561,9 @@ def check_img_data_requirements(
     C_train = train_in_shp[-1]
     C_test = test_in_shp[-1]
     if gray_flag:
-        C = 1
-    else:
         C = 3
+    else:
+        C = 1
     if C_train != C:
         runtime_error_scalar("channels", "training", C, C_train)
     if C_test != C:
