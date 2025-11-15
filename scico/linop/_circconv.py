@@ -217,7 +217,7 @@ class CircularConvolve(LinearOperator):
             raise ValueError(f"Incompatible ndims: {self.ndims} != {other.ndims}.")
 
         return CircularConvolve(
-            h=self.h_dft - other.h_dft,
+            h=other.h_dft - self.h_dft,
             input_shape=self.input_shape,
             input_dtype=result_type(self.input_dtype, other.input_dtype),
             ndims=self.ndims,
