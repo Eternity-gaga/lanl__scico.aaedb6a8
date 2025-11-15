@@ -147,14 +147,8 @@ def _da_prop_wrapper(prop_name):
     @property
     @wraps(prop)
     def prop_ba(self):
-        result = tuple(getattr(x, prop_name) for x in self)
-
-        # if da.prop is a DA, return BA
-        if isinstance(result[0], jnp.ndarray):
-            return BlockArray(result)
-
-        # otherwise, return tuple
-        return result
+        """TODO: Implement this function"""
+        return tuple(getattr(x, prop_name) for x in self)
 
     return prop_ba
 

@@ -408,16 +408,10 @@ def load_image_data(
     """
     # Set default cache path if not specified
     cache_path, cache_path_display = get_cache_path(cache_path)
-
-    # Create cache directory and generate data if not already present.
-    npz_train_file = os.path.join(cache_path, data_mode + "_bsds_train.npz")
     npz_test_file = os.path.join(cache_path, data_mode + "_bsds_test.npz")
 
     if os.path.isfile(npz_train_file) and os.path.isfile(npz_test_file):
-        # Load data and convert arrays to float32.
-        trdt = np.load(npz_train_file)  # Training
         ttdt = np.load(npz_test_file)  # Testing
-        train_in = trdt["image"].astype(np.float32)
         train_out = trdt["label"].astype(np.float32)
         test_in = ttdt["image"].astype(np.float32)
         test_out = ttdt["label"].astype(np.float32)
@@ -467,15 +461,12 @@ def load_image_data(
     # Load data, convert arrays to float32 and return
     # after pre-processing for specified data_mode.
     npz_file = os.path.join(bsds_cache_path, "bsds500.npz")
-    npz = np.load(npz_file)
-    imgs_train = npz["imgstr"].astype(np.float32)
-    imgs_test = npz["imgstt"].astype(np.float32)
 
     # Generate new data.
     if stride is None:
         multi = False
     else:
-        multi = True
+        pass
 
     config: ConfigImageSetDict = {
         "output_size": size,
@@ -491,7 +482,6 @@ def load_image_data(
         "test_split": 0.2,
         "seed": 1234,
     }
-    train_ds, test_ds = build_image_dataset(imgs_train, imgs_test, config, transf)
     # Store generated images.
     os.makedirs(cache_path, exist_ok=True)
     np.savez(
