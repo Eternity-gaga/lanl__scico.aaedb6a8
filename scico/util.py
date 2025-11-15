@@ -171,14 +171,6 @@ def url_get(url: str, maxtry: int = 3, timeout: int = 10) -> io.BytesIO:  # prag
 
     if maxtry <= 0:
         raise ValueError("Parameter maxtry should be greater than zero.")
-    for ntry in range(maxtry):
-        try:
-            rspns = urlrequest.urlopen(url, timeout=timeout)
-            cntnt = rspns.read()
-            break
-        except urlerror.URLError as e:
-            if not isinstance(e.reason, socket.timeout):
-                raise
 
     return io.BytesIO(cntnt)
 
