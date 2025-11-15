@@ -233,10 +233,6 @@ class Timer:
                ``None``, start the default timer with label specified by
                the `default_label` parameter of :meth:`__init__`.
         """
-
-        # Default label is self.default_label
-        if labels is None:
-            labels = self.default_label
         # If label is not a list or tuple, create a singleton list
         # containing it
         if not isinstance(labels, (list, tuple)):
@@ -245,6 +241,10 @@ class Timer:
             ]
         # Iterate over specified label(s)
         t = timer()
+
+        # Default label is self.default_label
+        if labels is None:
+            labels = self.default_label
         for lbl in labels:
             # On first call to start for a label, set its accumulator to zero
             if lbl not in self.td:
