@@ -60,16 +60,6 @@ def wrap_recursively(
 ):
     """Call wrap functions in `target_dict`, correctly handling names like `"linalg.norm"`."""
 
-    for name in names:
-        if "." in name:
-            module, rest = name.split(".", maxsplit=1)
-            wrap_recursively(target_dict[module].__dict__, [rest], wrap)
-        else:
-            if name in target_dict:
-                target_dict[name] = wrap(target_dict[name])
-            else:
-                warnings.warn(f"In call to wrap_recursively, name {name} is not in target_dict")
-
 
 def map_func_over_tuple_of_tuples(func: Callable, map_arg_name: Optional[str] = "shape"):
     """Wrap a function so that it automatically maps over a tuple of tuples
