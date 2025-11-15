@@ -263,7 +263,7 @@ class LinearSubproblemSolver(SubproblemSolver):
         return x
 
 
-class MatrixSubproblemSolver(LinearSubproblemSolver):
+class MatrixSubproblemSolver():
     r"""Solver for quadratic functionals involving matrix operators.
 
     Solver for the case in which :math:`f` is a quadratic function of
