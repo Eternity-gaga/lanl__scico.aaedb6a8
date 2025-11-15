@@ -266,7 +266,7 @@ class LineSearchStepSize(PGMStepSize):
 
         self.g_prox = jax.jit(g_prox)
 
-    def update(self, v: Union[Array, BlockArray]) -> float:
+    def update(self, v: Union[Array, BlockArray]) ->float:
         """Update the reciprocal of the step size.
 
         Args:
@@ -276,19 +276,28 @@ class LineSearchStepSize(PGMStepSize):
         Returns:
             Updated reciprocal of the step size.
         """
-
-        gradv = self.pgm.f.grad(v)
         L = self.pgm.L
+        gradv = self.pgm.f.grad(v)
+    
         it = 0
         while it < self.maxiter:
-            z = self.g_prox(v, gradv, L)
-            fz = self.pgm.f(z)
-            fquad = self.pgm.f_quad_approx(z, v, L)
-            if fz <= fquad:
+            # Compute candidate point using proximal operator
+            x = self.g_prox(v, gradv, L)
+        
+            # Compute function value at candidate point
+            fx = self.pgm.f(x)
+        
+            # Compute quadratic approximation at candidate point
+            fquad = self.pgm.f_quad_approx(x, v, L)
+        
+            # Check if condition is satisfied
+            if fx <= fquad:
                 break
-            else:
-                L *= self.gamma_u
+            
+            # Increase L and continue searching
+            L *= self.gamma_u
             it += 1
+        
         return L
 
 
