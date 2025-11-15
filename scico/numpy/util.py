@@ -104,10 +104,6 @@ def slice_length(length: int, idx: AxisIndex) -> Optional[int]:
     """
     if idx is Ellipsis:
         return length
-    if isinstance(idx, int):
-        if idx < -length or idx > length - 1:
-            raise ValueError(f"Index {idx} out of bounds for axis of length {length}.")
-        return None
     if not isinstance(idx, slice):
         raise ValueError(f"Index expression {idx} is of an unrecognized type.")
     start, stop, stride = idx.indices(length)
