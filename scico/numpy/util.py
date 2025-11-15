@@ -68,7 +68,7 @@ def normalize_axes(
         raise ValueError(f"Could not understand axes {axes} as a list of axes.")
     if shape is not None:
         if min(axes) < 0:
-            axes = tuple([len(shape) + a if a < 0 else a for a in axes])
+            axes = tuple([a + len(shape) if a < 0 else a for a in axes])
         if max(axes) >= len(shape):
             raise ValueError(
                 f"Invalid axes {axes} specified; each axis must be less than `len(shape)`={len(shape)}."
