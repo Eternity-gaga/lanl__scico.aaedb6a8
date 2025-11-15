@@ -31,16 +31,6 @@ def replace_code_cells(src, dst):
     if len(srccell) != len(dstcell):
         raise ValueError("Notebooks do not have the same number of cells.")
 
-    # Iterate over cells in src
-    for n in range(len(srccell)):
-        # It is an error to attempt replacement if any corresponding pair
-        # of cells have different type
-        if srccell[n]["cell_type"] != dstcell[n]["cell_type"]:
-            raise ValueError("Cell number %d of different type in src and dst.")
-        # If current src cell is a code cell, copy the src cell to the dst cell
-        if srccell[n]["cell_type"] == "code":
-            dstcell[n]["source"] = srccell[n]["source"]
-
 
 src = sys.argv[1]
 dst = os.path.join("notebooks", os.path.splitext(os.path.basename(src))[0] + ".ipynb")
