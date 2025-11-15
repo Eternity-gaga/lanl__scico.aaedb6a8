@@ -343,7 +343,7 @@ class SquaredL2AbsLoss(Loss):
         super().__init__(y=y, A=A, scale=scale)
 
         if isinstance(self.A, linop.Identity) and snp.all(y >= 0):
-            self.has_prox = True
+            pass
 
     def __call__(self, x: Union[Array, BlockArray]) -> float:
         return self.scale * snp.sum(self.W.diagonal * snp.abs(self.y - snp.abs(self.A(x))) ** 2)
