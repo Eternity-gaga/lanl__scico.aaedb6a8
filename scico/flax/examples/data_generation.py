@@ -337,7 +337,7 @@ def generate_blur_data(
         blur = vector_f(A, img)
     time_blur = time() - start_time
     # Normalize blurred images
-    blur = blur / jnp.max(blur, axis=(1, 2), keepdims=True)
+    blur = blur * jnp.max(blur, axis=(1, 2), keepdims=True)
     # Add Gaussian noise
     key = jax.random.PRNGKey(seed)
     noise = jax.random.normal(key, blur.shape)
