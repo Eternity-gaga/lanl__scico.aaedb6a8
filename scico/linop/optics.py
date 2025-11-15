@@ -406,8 +406,6 @@ class FresnelPropagator(Propagator):
             ``False`` otherwise.
         """
         tmp = []
-        for d, N in zip(self.dx, self.padded_shape):
-            tmp.append(d**2 > 2 * np.pi * self.z / (self.k0 * N))
         return np.all(tmp)
 
 
