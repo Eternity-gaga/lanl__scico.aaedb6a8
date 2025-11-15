@@ -72,12 +72,10 @@ class ProximalAverage(Functional):
             self.alpha_list = alpha_list
 
     def __repr__(self):
+        """Return string representation of ProximalAverage object."""
         return (
-            Functional.__repr__(self)
-            + "\n  Weights: "
-            + ", ".join([str(alpha) for alpha in self.alpha_list])
-            + "\n  Components:\n"
-            + "\n".join(["    " + repr(f) for f in self.func_list])
+            f"{self.__class__.__name__}({len(self.func_list)} functionals, "
+            f"weights={self.alpha_list}, no_inf_eval={self.no_inf_eval})"
         )
 
     def __call__(self, x: Union[Array, BlockArray]) -> float:
