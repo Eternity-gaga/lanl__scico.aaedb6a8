@@ -356,54 +356,38 @@ output_dtype : {self.output_dtype}
                the fixed value differs from the shape of the specified
                block.
         """
-
         if not is_nested(self.input_shape):
-            raise ValueError(
-                "The freeze method can only be applied to Operators that take BlockArray inputs."
-            )
-
-        input_ndim = len(self.input_shape)
-        if argnum > input_ndim - 1:
-            raise ValueError(
-                f"Parameter argnum to freeze must be less than the number of input arguments to "
-                f"this operator ({input_ndim}); got {argnum}."
-            )
-
+            raise ValueError("Operator does not take a BlockArray as input")
+    
+        if argnum >= len(self.input_shape):
+            raise ValueError(f"Block index {argnum} exceeds number of blocks {len(self.input_shape)}")
+    
         if val.shape != self.input_shape[argnum]:
             raise ValueError(
-                f"Value to be frozen at position {argnum} must have shape "
-                f"{self.input_shape[argnum]}, got {val.shape}."
+                f"Shape of fixed value {val.shape} does not match "
+                f"shape of block {self.input_shape[argnum]}"
             )
-
-        input_shape: Union[Shape, BlockShape]
-        input_shape = tuple(s for i, s in enumerate(self.input_shape) if i != argnum)  # type: ignore
-
-        if len(input_shape) == 1:
-            input_shape = input_shape[0]  # type: ignore
-
-        def concat_args(args):
-            # Create a blockarray with args and the frozen value in the correct place
-            # E.g. if this operator takes a blockarray with two blocks, then
-            # concat_args(args) = snp.blockarray([val, args]) if argnum = 0
-            # concat_args(args) = snp.blockarray([args, val]) if argnum = 1
-
-            if isinstance(args, (jnp.ndarray, np.ndarray)):
-                # In the case that the original operator takes a blockarray with two
-                # blocks, wrap in a list so we can use the same indexing as >2 block case
-                args = [args]
-
-            arg_list = []
-            for i in range(input_ndim):
-                if i < argnum:
-                    arg_list.append(args[i])
-                elif i > argnum:
-                    arg_list.append(args[i - 1])
-                else:
-                    arg_list.append(val)
-            return snp.blockarray(arg_list)
-
+    
+        # Create new input shape without the frozen block
+        new_input_shape = (
+            self.input_shape[:argnum] + self.input_shape[argnum+1:]
+        )
+    
+        def frozen_eval(x):
+            # Insert the frozen value at the correct position
+            if is_nested(x.shape):
+                # For BlockArray input
+                x_blocks = list(x.blocks)
+                x_blocks.insert(argnum, val)
+                return self(snp.blockarray(x_blocks))
+            else:
+                # For Array input (single block case)
+                return self(snp.blockarray([val] if argnum == 0 else [x, val]))
+    
         return Operator(
-            input_shape=input_shape,
+            input_shape=new_input_shape,
             output_shape=self.output_shape,
-            eval_fn=lambda x: self(concat_args(x)),
+            eval_fn=frozen_eval,
+            input_dtype=self.input_dtype,
+            output_dtype=self.output_dtype,
         )
