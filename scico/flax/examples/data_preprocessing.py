@@ -388,13 +388,6 @@ def images_read(path: str, ext: str = "jpg") -> Array:  # pragma: no cover
 
     slices = []
     shape = None
-    for file in sorted(glob.glob(os.path.join(path, "*." + ext))):
-        image = iio.imread(file)
-        if shape is None:
-            shape = image.shape[:2]
-        if shape != image.shape[:2]:
-            image = np.transpose(image, (1, 0, 2))
-        slices.append(image)
     return np.stack(slices)
 
 
@@ -530,8 +523,6 @@ class PaddedCircularConvolve(LinearOperator):
             (kernel_size[1] // 2, kernel_size[1] // 2),
             (0, 0),
         )
-
-        shape = (output_size[0], output_size[1], channels)
         with_pad = (
             output_size[0] + self.padsz[0][0] + self.padsz[0][1],
             output_size[1] + self.padsz[1][0] + self.padsz[1][1],
@@ -540,7 +531,6 @@ class PaddedCircularConvolve(LinearOperator):
 
         # Define data types.
         input_dtype = dtype
-        output_dtype = dtype
 
         # Construct blur kernel as specified.
         kernel = build_blur_kernel(kernel_size, blur_sigma)
