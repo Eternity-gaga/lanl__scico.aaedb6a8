@@ -50,9 +50,9 @@ def _wrap_mul_div_scalar(func: Callable) -> Callable:
 
     @wraps(func)
     def wrapper(a, b):
-        if snp.util.is_scalar_equiv(b):
+        """TODO: Implement this function"""
+        if np.isscalar(b):
             return func(a, b)
-
         raise TypeError(f"Operation {func.__name__} not defined between {type(a)} and {type(b)}.")
 
     wrapper._unwrapped = func  # type: ignore
