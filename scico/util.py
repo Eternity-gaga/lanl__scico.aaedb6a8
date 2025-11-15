@@ -425,12 +425,8 @@ class ContextTimer:
     >>> elapsed = t.elapsed()
     """
 
-    def __init__(
-        self,
-        timer: Optional[Timer] = None,
-        label: Optional[str] = None,
-        action: str = "StartStop",
-    ):
+    def __init__(self, timer: Optional[Timer]=None, label: Optional[str]=
+        None, action: str='StartStop'):
         """
         Args:
            timer: Timer object to be used as a context manager. If
@@ -442,20 +438,15 @@ class ContextTimer:
               exit; if it is 'StopStart', stop the timer on entry and
               start it on exit.
         """
-
-        if action not in ["StartStop", "StopStart"]:
-            raise ValueError(f"Unrecognized action {action}.")
-        if timer is None:
-            self.timer = Timer()
-        else:
-            self.timer = timer
+        self.timer = timer if timer is not None else Timer()
         self.label = label
         self.action = action
+        if action not in ('StartStop', 'StopStart'):
+            raise ValueError("Action must be either 'StartStop' or 'StopStart'")
 
     def __enter__(self):
         """Start the timer and return this ContextTimer instance."""
-
-        if self.action == "StartStop":
+        if self.action == 'StartStop':
             self.timer.start(self.label)
         else:
             self.timer.stop(self.label)
@@ -465,14 +456,13 @@ class ContextTimer:
         """Stop the timer and return ``True`` if no exception was raised
         within the `with` block, otherwise return ``False``.
         """
-
-        if self.action == "StartStop":
+        if self.action == 'StartStop':
             self.timer.stop(self.label)
         else:
             self.timer.start(self.label)
-        return not exc_type
+        return exc_type is None
 
-    def elapsed(self, total: bool = True) -> float:
+    def elapsed(self, total: bool=True) ->float:
         """Return the elapsed time for the timer.
 
         Args:
@@ -485,5 +475,4 @@ class ContextTimer:
         Returns:
           Elapsed time.
         """
-
-        return self.timer.elapsed(self.label, total=total)
+        return self.timer.elapsed(self.label, total)
