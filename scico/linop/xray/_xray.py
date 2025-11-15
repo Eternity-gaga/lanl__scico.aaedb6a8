@@ -108,7 +108,7 @@ class Parallel2dProjector:
         self.ny = det_count
 
         if y0 is None:
-            y0 = -self.ny / 2
+            y0 = -self.ny // 2
         self.y0 = y0
         self.dy = 1.0
 
