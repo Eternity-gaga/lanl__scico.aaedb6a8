@@ -465,16 +465,9 @@ class FraunhoferPropagator(LinearOperator):
          \quad \Delta y_S \geq \sqrt{\frac{2 \pi z}{N_y k_0}} \;.
     """
 
-    def __init__(
-        self,
-        input_shape: Shape,
-        dx: Union[float, Tuple[float, ...]],
-        k0: float,
-        z: float,
-        jit: bool = True,
-        **kwargs,
-    ):
-        r"""
+    def __init__(self, input_shape: Shape, dx: Union[float, Tuple[float, ...]],
+        k0: float, z: float, jit: bool=True, **kwargs):
+        """
         Args:
             input_shape: Shape of input array as a tuple of length
                1 or 2, corresponding to :math:`(N_x,)` or
@@ -483,15 +476,14 @@ class FraunhoferPropagator(LinearOperator):
                `len(input_shape)==2` the same sampling interval is applied
                to both dimensions. If `dx` is a tuple, it must have same
                length as `input_shape`, and corresponds to either
-               :math:`(\Delta x,)` or :math:`(\Delta x, \Delta y)`.
+               :math:`(\\Delta x,)` or :math:`(\\Delta x, \\Delta y)`.
             k0: Illumination wavenumber, :math:`k_0`, corresponding to
-               :math:`2 \pi` / wavelength.
+               :math:`2 \\pi` / wavelength.
             z: Propagation distance, :math:`z`.
             jit: If ``True``, jit the evaluation, adjoint, and gram
                functions of this :class:`LinearOperator`. Default:
                ``True``.
         """
-
         ndim = len(input_shape)  # 1 or 2 dimensions
         if ndim not in (1, 2):
             raise ValueError("Invalid input dimensions; must be 1 or 2.")
@@ -507,41 +499,45 @@ class FraunhoferPropagator(LinearOperator):
                 )
         assert isinstance(dx, tuple)
 
-        L: Tuple[float, ...] = tuple(s * d for s, d in zip(input_shape, dx))
-
-        #: Illumination wavenumber
+        #: Illumination wavenumber; 2𝜋/wavelength
         self.k0: float = k0
+        #: Source plane sampling interval
+        self.dx: Union[float, Tuple[float, ...]] = dx
         #: Propagation distance
         self.z: float = z
         #: Source plane side length (dx[i] * input_shape[i])
-        self.L: Tuple[float, ...] = L
-        #: Source plane sampling interval
-        self.dx: Tuple[float, ...] = dx
-
+        self.L: Tuple[float, ...] = tuple(s * d for s, d in zip(input_shape, dx))
+    
+        # Calculate destination plane parameters
         #: Destination plane sampling interval
-        self.dx_D: Tuple[float, ...] = tuple(np.abs(2 * np.pi * z / (k0 * l)) for l in L)
+        self.dx_D: Tuple[float, ...] = tuple(2 * np.pi * z / (k0 * L) for L in self.L)
         #: Destination plane side length
-        self.L_D: Tuple[float, ...] = tuple(np.abs(2 * np.pi * z / (k0 * d)) for d in dx)
-        x_D = tuple(np.r_[-l / 2 : l / 2 : d] for l, d in zip(self.L_D, self.dx_D))  # type: ignore
+        self.L_D: Tuple[float, ...] = tuple(2 * np.pi * z / (k0 * d) for d in dx)
 
-        # set up radial coordinate system; either x^2 or (x^2 + y^2)
+        # Fourier operator (no padding needed for Fraunhofer)
+        self.F = DFT(input_shape=input_shape, axes_shape=input_shape, jit=False)
+
+        # Diagonal operator for phase factor
         if ndim == 1:
-            self.r2 = x_D[0]
-        elif ndim == 2:
-            self.r2 = np.sqrt(x_D[0][:, None] ** 2 + x_D[1][None, :] ** 2)
+            x_D = np.arange(input_shape[0]) * self.dx_D[0]
+            x_D -= x_D.mean()  # center at origin
+            phase = np.exp(1j * k0 / (2 * z) * x_D**2)
+        else:  # ndim == 2
+            x_D = np.arange(input_shape[0]) * self.dx_D[0]
+            x_D -= x_D.mean()
+            y_D = np.arange(input_shape[1]) * self.dx_D[1]
+            y_D -= y_D.mean()
+            phase = np.exp(1j * k0 / (2 * z) * (x_D[:, None]**2 + y_D[None, :]**2))
+    
+        prefactor = (k0 / (2 * np.pi)) * (np.exp(1j * k0 * z) / (1j * z))
+        self.D = Diagonal(prefactor * phase.astype(np.complex64))
 
-        phase = -1j * snp.exp(1j * k0 * z) * snp.exp(1j * 0.5 * k0 / z * self.r2**2)
-        phase *= k0 / (2 * np.pi) * np.abs(1 / z)
-        phase *= np.prod(dx)  # from approximating continouous FT with DFT
-        phase = phase.astype(np.complex64)
-
-        self.F = DFT(input_shape=input_shape, jit=False)
-        self.D = Diagonal(phase)
         super().__init__(
             input_shape=input_shape,
             input_dtype=np.complex64,
             output_shape=input_shape,
             output_dtype=np.complex64,
+            adj_fn=None,
             **kwargs,
         )
 
