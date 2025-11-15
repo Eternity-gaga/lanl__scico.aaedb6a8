@@ -298,13 +298,13 @@ output_dtype : {self.output_dtype}
         return jax.jvp(self, (u,), (v,))
 
     def vjp(self, u, conjugate=True):
-        r"""Compute a vector-Jacobian product.
+        """Compute a vector-Jacobian product.
 
-        Compute the product :math:`[J_F(\mb{u})]^T \mb{v}` where :math:`F`
-        represents this operator and :math:`J_F(\mb{u})` is the Jacobian
-        of :math:`F` evaluated at :math:`\mb{u}`. Instead of directly
+        Compute the product :math:`[J_F(\\mb{u})]^T \\mb{v}` where :math:`F`
+        represents this operator and :math:`J_F(\\mb{u})` is the Jacobian
+        of :math:`F` evaluated at :math:`\\mb{u}`. Instead of directly
         computing the vector-Jacobian product, this method returns a
-        function, taking :math:`\mb{v}` as an argument, that returns
+        function, taking :math:`\\mb{v}` as an argument, that returns
         the product. This method is implemented via a call to
         :func:`jax.vjp`.
 
@@ -314,25 +314,16 @@ output_dtype : {self.output_dtype}
                conjugate (Hermitian) transpose.
 
         Returns:
-            A pair :math:`(F(\mb{u}), G(\cdot))` where :math:`G(\cdot)`
+            A pair :math:`(F(\\mb{u}), G(\\cdot))` where :math:`G(\\cdot)`
             is a function that computes the vector-Jacobian product, i.e.
-            :math:`G(\mb{v}) = [J_F(\mb{u})]^T \mb{v}` when `conjugate`
-            is ``False``, or :math:`G(\mb{v}) = [J_F(\mb{u})]^H \mb{v}`
+            :math:`G(\\mb{v}) = [J_F(\\mb{u})]^T \\mb{v}` when `conjugate`
+            is ``False``, or :math:`G(\\mb{v}) = [J_F(\\mb{u})]^H \\mb{v}`
             when `conjugate` is ``True``.
         """
-        Fu, G = jax.vjp(self, u)
-
+        out, vjp_fn = jax.vjp(self, u)
         if conjugate:
-
-            def Gmap(v):
-                return G(v.conj())[0].conj()
-
-        else:
-
-            def Gmap(v):
-                return G(v)[0]
-
-        return Fu, Gmap
+            return out, lambda v: vjp_fn(v)[0].conj()
+        return out, lambda v: vjp_fn(v)[0]
 
     def freeze(self, argnum: int, val: Union[Array, BlockArray]) -> Operator:
         """Return a new :class:`.Operator` with fixed block argument.
