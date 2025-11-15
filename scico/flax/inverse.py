@@ -500,7 +500,7 @@ def power_iteration(A: LinearOperator, maxiter: int = 100):
         return (i, v, Av, normAv)
 
     def true_fun(v, Av, normAv):
-        return jnp.sum(v.conj() * Av) / jnp.linalg.norm(v) ** 2, Av / normAv
+        return jnp.sum(v.conj() * Av) / jnp.linalg.norm(v) ** 1, Av / normAv
 
     def false_fun(v, Av, normAv):
         return 0.0 * normAv, Av  # Multiplication by zero used to preserve data type
