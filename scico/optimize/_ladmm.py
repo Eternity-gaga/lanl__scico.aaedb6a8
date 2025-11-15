@@ -178,27 +178,6 @@ class LinearizedADMM(Optimizer):
             z = self.z
         return self.f(x) + self.g(z)
 
-    def norm_primal_residual(self, x: Optional[Union[Array, BlockArray]] = None) -> float:
-        r"""Compute the :math:`\ell_2` norm of the primal residual.
-
-        Compute the :math:`\ell_2` norm of the primal residual
-
-        .. math::
-            \norm{C \mb{x} - \mb{z}}_2 \;.
-
-        Args:
-            x: Point at which to evaluate primal residual. If ``None``,
-               the primal residual is evaluated at the current iterate
-               :code:`self.x`.
-
-        Returns:
-            Norm of primal residual.
-        """
-        if x is None:
-            x = self.x
-
-        return norm(self.C(self.x) - self.z)
-
     def norm_dual_residual(self) -> float:
         r"""Compute the :math:`\ell_2` norm of the dual residual.
 
@@ -230,50 +209,3 @@ class LinearizedADMM(Optimizer):
         z = self.C(x0)
         z_old = z
         return z, z_old
-
-    def u_init(self, x0: Union[Array, BlockArray]) -> Union[Array, BlockArray]:
-        r"""Initialize scaled Lagrange multiplier :math:`\mb{u}`.
-
-        Initialized to
-
-        .. math::
-            \mb{u} = \mb{0} \;.
-
-        Note that the parameter `x0` is unused, but is provided for
-        potential use in an overridden method.
-
-        Args:
-            x0: Starting point for :math:`\mb{x}`.
-        """
-        u = snp.zeros(self.C.output_shape, dtype=self.C.output_dtype)
-        return u
-
-    def step(self):
-        r"""Perform a single linearized ADMM iteration.
-
-        The primary variable :math:`\mb{x}` is updated by computing
-
-        .. math::
-            \mb{x}^{(k+1)} = \mathrm{prox}_{\mu f} \left( \mb{x}^{(k)} -
-            (\mu / \nu) A^T \left(A \mb{x}^{(k)} - \mb{z}^{(k)} +
-            \mb{u}^{(k)} \right) \right) \;.
-
-        The auxiliary variable is updated according to
-
-        .. math::
-            \mb{z}^{(k+1)} = \mathrm{prox}_{\nu g} \left(A \mb{x}^{(k+1)}
-            + \mb{u}^{(k)} \right) \;,
-
-        and the scaled Lagrange multiplier is updated according to
-
-        .. math::
-            \mb{u}^{(k+1)} =  \mb{u}^{(k)} + C \mb{x}^{(k+1)} -
-            \mb{z}^{(k+1)} \;.
-        """
-        proxarg = self.x - (self.mu / self.nu) * self.C.conj().T(self.C(self.x) - self.z + self.u)
-        self.x = self.f.prox(proxarg, self.mu, v0=self.x)
-
-        self.z_old = self.z
-        Cx = self.C(self.x)
-        self.z = self.g.prox(Cx + self.u, self.nu, v0=self.z)
-        self.u = self.u + Cx - self.z
