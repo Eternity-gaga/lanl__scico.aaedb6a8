@@ -132,8 +132,8 @@ class PGM(Optimizer):
             + 0.5 * L * snp.linalg.norm(diff_xy) ** 2
         )
 
-    def norm_residual(self) -> float:
-        r"""Return the fixed point residual.
+    def norm_residual(self) ->float:
+        """Return the fixed point residual.
 
         Return the fixed point residual (see Sec. 4.3 of
         :cite:`liu-2018-first`).
