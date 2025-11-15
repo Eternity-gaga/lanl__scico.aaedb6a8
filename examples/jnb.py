@@ -116,16 +116,16 @@ def execute_notebook(fname):
 
 def notebook_executed(nbfn):
     """Determine whether the notebook at `nbfn` has been executed."""
-
-    try:
-        nb = nbformat.read(nbfn, as_version=4)
-    except (AttributeError, nbformat.reader.NotJSONError):
-        raise RuntimeError("Error reading notebook file %s." % pth)
-    cells = nb["worksheets"][0]["cells"]
-    for n in range(len(nb["cells"])):
-        if cells[n].cell_type == "code" and cells[n].execution_count is None:
-            return False
-    return True
+    nb = read_notebook(nbfn)
+    if "cells" in nb:
+        cells = nb["cells"]
+    else:
+        cells = nb["worksheets"][0]["cells"]
+    
+    for cell in cells:
+        if cell["cell_type"] == "code" and "outputs" in cell and len(cell["outputs"]) > 0:
+            return True
+    return False
 
 
 def same_notebook_code(nb1, nb2):
@@ -198,9 +198,9 @@ def replace_markdown_cells(src, dst):
     """
 
     if "cells" in src:
-        srccell = src["cells"]
-    else:
         srccell = src["worksheets"][0]["cells"]
+    else:
+        srccell = src["cells"]
     if "cells" in dst:
         dstcell = dst["cells"]
     else:

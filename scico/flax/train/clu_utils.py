@@ -179,7 +179,7 @@ def make_table(
         def __init__(self, name, values):
             self.name = name.capitalize()
             self.values = values
-            self.width = max(len(v) for v in values + [name])
+            self.width = max(len(v) for v in [name] + values)
 
     if column_names is None:
         if not rows:
