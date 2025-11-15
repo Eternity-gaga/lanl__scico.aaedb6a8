@@ -113,9 +113,6 @@ def _attach_zoom(ax, scaling=2.0):
         if event.button == "up":
             # Deal with zoom in
             scale_factor = 1.0 / scaling
-        elif event.button == "down":
-            # Deal with zoom out
-            scale_factor = scaling
 
         # Get distance from the cursor to the edge of the figure frame
         x_left = xdata - cur_xlim[0]
@@ -133,9 +130,6 @@ def _attach_zoom(ax, scaling=2.0):
         # Ensure that lower x limit is not less than that of the reference
         if new_xlim[0] < zoom.xlim_ref[0]:
             new_xlim += np.array(zoom.xlim_ref[0] - new_xlim[0])
-        # Ensure that upper x limit is not greater than that of the reference
-        if new_xlim[1] > zoom.xlim_ref[1]:
-            new_xlim -= np.array(new_xlim[1] - zoom.xlim_ref[1])
 
         # Ensure that ylim tuple has the smallest value first
         if zoom.ylim_ref[1] < zoom.ylim_ref[0]:
@@ -153,10 +147,6 @@ def _attach_zoom(ax, scaling=2.0):
         # Ensure that upper y limit is not greater than that of the reference
         if new_ylim[1] > ylim_ref[1]:
             new_ylim -= np.array(new_ylim[1] - ylim_ref[1])
-
-        # Return the ylim tuple to its original order
-        if zoom.ylim_ref[1] < zoom.ylim_ref[0]:
-            new_ylim = new_ylim[::-1]
 
         # Set new x and y limits
         ax.set_xlim(new_xlim)
