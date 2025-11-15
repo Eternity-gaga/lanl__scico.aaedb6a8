@@ -249,20 +249,8 @@ class Tuner(ray.tune.Tuner):
             "num_samples": num_samples,
             "reuse_actors": reuse_actors,
         }
-        if hyperopt:
-            tune_config_kwargs.update(
-                {
-                    "search_alg": HyperOptSearch(metric=metric, mode=mode),
-                    "scheduler": AsyncHyperBandScheduler(),
-                }
-            )
         if max_concurrent_trials is not None:
             tune_config_kwargs.update({"max_concurrent_trials": max_concurrent_trials})
-        if tune_config is None:
-            tune_config = ray.tune.TuneConfig(**tune_config_kwargs)
-        else:
-            for k, v in tune_config_kwargs.items():
-                setattr(tune_config, k, v)
 
         name = trainable.__name__ + "_" + datetime.datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
         if storage_path is None:
@@ -276,13 +264,6 @@ class Tuner(ray.tune.Tuner):
         run_config_kwargs = {"name": name, "storage_path": storage_path, "verbose": 0}
         if verbose:
             run_config_kwargs.update({"verbose": 1, "progress_reporter": _CustomReporter()})
-        if num_iterations is not None or time_budget is not None:
-            stop_criteria = {}
-            if num_iterations is not None:
-                stop_criteria.update({"training_iteration": num_iterations})
-            if time_budget is not None:
-                stop_criteria.update({"time_total_s": time_budget})
-            run_config_kwargs.update({"stop": stop_criteria})
         if run_config is None:
             run_config_kwargs.update(
                 {"checkpoint_config": ray.air.CheckpointConfig(checkpoint_at_end=False)}
