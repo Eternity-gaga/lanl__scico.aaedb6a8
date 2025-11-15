@@ -203,10 +203,7 @@ class LinearOperator(Operator):
 
         if self._gram is None:
             self._set_gram()
-
-        self._eval = jax.jit(self._eval)
         self._adj = jax.jit(self._adj)
-        self._gram = jax.jit(self._gram)
 
     @_wrap_add_sub
     def __add__(self, other):
