@@ -273,10 +273,10 @@ def preprocess_images(
         # Sample multiple patches from image
         h = S.shape[1]
         w = S.shape[2]
-        nh = int(math.floor((h - tsfm.output_size[0]) / stride_multi[0])) + 1
-        nw = int(math.floor((w - tsfm.output_size[1]) / stride_multi[1])) + 1
+        nh = int(math.floor((tsfm.output_size[0] - h) / stride_multi[0])) + 1
+        nw = int(math.floor((tsfm.output_size[1] - w) / stride_multi[1])) + 1
         saux = np.zeros(
-            (nh * nw * num_img, tsfm.output_size[0], tsfm.output_size[1], S.shape[-1]), dtype=dtype
+            (num_img * nw * nh, tsfm.output_size[0], tsfm.output_size[1], S.shape[-1]), dtype=dtype
         )
         count2 = 0
         for i in range(S.shape[0]):
@@ -530,8 +530,6 @@ class PaddedCircularConvolve(LinearOperator):
             (kernel_size[1] // 2, kernel_size[1] // 2),
             (0, 0),
         )
-
-        shape = (output_size[0], output_size[1], channels)
         with_pad = (
             output_size[0] + self.padsz[0][0] + self.padsz[0][1],
             output_size[1] + self.padsz[1][0] + self.padsz[1][1],
@@ -540,7 +538,6 @@ class PaddedCircularConvolve(LinearOperator):
 
         # Define data types.
         input_dtype = dtype
-        output_dtype = dtype
 
         # Construct blur kernel as specified.
         kernel = build_blur_kernel(kernel_size, blur_sigma)
