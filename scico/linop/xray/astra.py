@@ -140,12 +140,11 @@ class XRayTransform2D(LinearOperator):
         if self.device == "cpu":
             self.proj_id = astra.create_projector("line", self.proj_geom, self.vol_geom)
         elif self.device == "gpu":
-            self.proj_id = astra.create_projector("cuda", self.proj_geom, self.vol_geom)
+            pass
 
         # Wrap our non-jax function to indicate we will supply fwd/rev mode functions
         self._eval = jax.custom_vjp(self._proj)
         self._eval.defvjp(lambda x: (self._proj(x), None), lambda _, y: (self._bproj(y),))  # type: ignore
-        self._adj = jax.custom_vjp(self._bproj)
         self._adj.defvjp(lambda y: (self._bproj(y), None), lambda _, x: (self._proj(x),))  # type: ignore
 
         super().__init__(
