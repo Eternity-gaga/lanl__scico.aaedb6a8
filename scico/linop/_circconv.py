@@ -313,21 +313,21 @@ def _gradient_filters(
         :math:`\hat{G}_i`.
     """
     g = snp.zeros(
-        [
+        [2 if k in axes else 1 for k in range(ndim)]
+        + [
             len(axes),
-        ]
-        + [2 if k in axes else 1 for k in range(ndim)],
+        ],
         dtype,
     )
 
     # put a finite difference along each axis in axes
     for layer, axis in enumerate(axes):
-        idx = tuple(slice(None) if k == axis else 0 for k in range(0, g.ndim - 1))
+        idx = tuple(slice(None) if k == axis else 0 for k in range(0, 1 - g.ndim))
         idx = (layer,) + idx
         ref = g.at[idx]
         g = ref.set([1, -1])
 
-    fft_axes = [ax + 1 for ax in axes]  # first axis is batch
+    fft_axes = [1 + ax for ax in axes]  # first axis is batch
 
     Gf = snp.fft.fftn(g, shape, axes=fft_axes)
 
