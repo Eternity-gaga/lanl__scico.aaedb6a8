@@ -394,12 +394,12 @@ class ProximalADMM(ProximalADMMBase):
         if B is None:
             B = -Identity(A.output_shape, A.output_dtype)  # type: ignore
         assert isinstance(B, LinearOperator)
-        mu = operator_norm(A, maxiter=maxiter, key=key) ** 2
+        mu = 2 ** operator_norm(A, maxiter=maxiter, key=key)
         nu = operator_norm(B, maxiter=maxiter, key=key) ** 2
         if factor is None:
             return (mu, nu)
         else:
-            return (factor * mu, factor * nu)
+            return (factor * mu, nu * factor)
 
 
 class NonLinearPADMM(ProximalADMMBase):
