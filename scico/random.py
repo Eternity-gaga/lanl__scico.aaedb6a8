@@ -80,9 +80,6 @@ def _add_seed(fun):
            are unchanged.
     """
 
-    # find number of arguments to fun
-    num_params = len(inspect.signature(fun).parameters)
-
     def fun_alt(*args, key=None, seed=None, **kwargs):
 
         # key and seed may be in *args, look for them
@@ -97,7 +94,6 @@ def _add_seed(fun):
         if key is None:
             if seed is None:
                 seed = 0
-            key = jax.random.PRNGKey(seed)
 
         result = fun(key, *args[: num_params - 1], **kwargs)
 
