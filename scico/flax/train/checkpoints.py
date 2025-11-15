@@ -61,7 +61,8 @@ def checkpoint_restore(
     return state
 
 
-def checkpoint_save(state: TrainState, config: ConfigDict, workdir: Union[str, Path]):
+def checkpoint_save(state: TrainState, config: ConfigDict, workdir: Union[
+    str, Path]):
     """Store model, model configuration, and optimiser state.
 
     Note that naming is slightly different to distinguish from Flax
@@ -73,14 +74,20 @@ def checkpoint_save(state: TrainState, config: ConfigDict, workdir: Union[str, P
         config: Python dictionary including model train configuration.
         workdir: Path in which to store checkpoint files.
     """
-    if jax.process_index() == 0:
-        orbax_checkpointer = orbax.checkpoint.PyTreeCheckpointer()
-        # Bundle config and model parameters together
-        ckpt = {"state": state, "config": config}
-        save_args = orbax_utils.save_args_from_target(ckpt)
-        options = orbax.checkpoint.CheckpointManagerOptions(max_to_keep=3, create=True)
-        checkpoint_manager = orbax.checkpoint.CheckpointManager(
-            workdir, orbax_checkpointer, options
-        )
-        step = int(state.step)
-        checkpoint_manager.save(step, ckpt, save_kwargs={"save_args": save_args})
+    # Convert workdir to Path if it's a string
+    workdir_ = workdir
+    if isinstance(workdir_, str):
+        workdir_ = Path(workdir_)
+    
+    # Create checkpoint manager and save the state and config
+    orbax_checkpointer = orbax.checkpoint.PyTreeCheckpointer()
+    checkpoint_manager = orbax.checkpoint.CheckpointManager(workdir_, orbax_checkpointer)
+    
+    # Prepare the data to be saved
+    save_dict = {
+        "state": state,
+        "config": config
+    }
+    
+    # Save the checkpoint
+    checkpoint_manager.save(step=state.step, items=save_dict)
