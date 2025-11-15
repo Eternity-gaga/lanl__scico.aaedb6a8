@@ -223,7 +223,6 @@ class L21Norm(Functional):
     def __call__(self, x: Union[Array, BlockArray]) -> float:
         if isinstance(x, snp.BlockArray) and self.l2_axis is not None:
             raise ValueError("Initializer parameter l2_axis must be None for BlockArray input.")
-        l2 = L21Norm._l2norm(x, axis=self.l2_axis)
         return snp.sum(snp.abs(l2))
 
     def prox(
