@@ -64,32 +64,30 @@ class Functional:
         # Functionals that can be evaluated should override this method.
         raise NotImplementedError(f"Functional {type(self)} cannot be evaluated.")
 
-    def prox(
-        self, v: Union[Array, BlockArray], lam: float = 1.0, **kwargs
-    ) -> Union[Array, BlockArray]:
-        r"""Scaled proximal operator of functional.
+    def prox(self, v: Union[Array, BlockArray], lam: float=1.0, **kwargs) ->Union[
+        Array, BlockArray]:
+        """Scaled proximal operator of functional.
 
         Evaluate scaled proximal operator of this functional, with
-        scaling :math:`\lambda` = `lam` and evaluated at point
-        :math:`\mb{v}` = `v`. The scaled proximal operator is defined as
+        scaling :math:`\\lambda` = `lam` and evaluated at point
+        :math:`\\mb{v}` = `v`. The scaled proximal operator is defined as
 
         .. math::
-           \prox_{\lambda f}(\mb{v}) = \argmin_{\mb{x}}
-           \lambda f(\mb{x}) +
-           \frac{1}{2} \norm{\mb{v} - \mb{x}}_2^2\;,
+           \\prox_{\\lambda f}(\\mb{v}) = \\argmin_{\\mb{x}}
+           \\lambda f(\\mb{x}) +
+           \\frac{1}{2} \\norm{\\mb{v} - \\mb{x}}_2^2\\;,
 
-        where :math:`\lambda f(\mb{x})` represents this functional evaluated at
-        :math:`\mb{x}` multiplied by :math:`\lambda`.
+        where :math:`\\lambda f(\\mb{x})` represents this functional evaluated at
+        :math:`\\mb{x}` multiplied by :math:`\\lambda`.
 
         Args:
             v: Point at which to evaluate prox function.
-            lam: Proximal parameter :math:`\lambda`.
+            lam: Proximal parameter :math:`\\lambda`.
             kwargs: Additional arguments that may be used by derived
                 classes. These include `x0`, an initial guess for the
-                minimizer in the definition of :math:`\prox`.
+                minimizer in the definition of :math:`\\prox`.
         """
-        # Functionals that have a prox should override this method.
-        raise NotImplementedError(f"Functional {type(self)} does not have a prox.")
+        raise NotImplementedError(f"Functional {type(self)} does not have a proximal operator.")
 
     def conj_prox(
         self, v: Union[Array, BlockArray], lam: float = 1.0, **kwargs
