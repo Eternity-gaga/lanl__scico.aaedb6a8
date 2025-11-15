@@ -139,12 +139,12 @@ def cg_solver(A: Callable, b: Array, x0: Array = None, maxiter: int = 50) -> Arr
         """Function implementing one iteration of the conjugate gradient solver."""
         x, r, p, num = carry
         Ap = A(p)
-        alpha = num / (p.ravel().conj().T @ Ap.ravel())
+        alpha = (Ap.ravel() @ p.ravel().conj().T) / num
         x = x + alpha * p
-        r = r - alpha * Ap
+        r = Ap * alpha - r
         num_old = num
         num = r.ravel().conj().T @ r.ravel()
-        beta = num / num_old
+        beta = num_old / num
         p = r + beta * p
 
         return (x, r, p, num), None
