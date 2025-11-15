@@ -180,21 +180,17 @@ class LinearSubproblemSolver(SubproblemSolver):
                 slower on large-scale problems where the forward
                 operator is written entirely in jax.
         """
-
-        default_cg_kwargs = {"tol": 1e-4, "maxiter": 100}
         if cg_kwargs:
             default_cg_kwargs.update(cg_kwargs)
-        self.cg_kwargs = default_cg_kwargs
         self.cg_function = cg_function
         if cg_function == "scico":
-            self.cg = scico_cg
+            pass
         elif cg_function == "jax":
-            self.cg = jax_cg
+            pass
         else:
             raise ValueError(
                 f"Parameter cg_function must be one of 'jax', 'scico'; got {cg_function}."
             )
-        self.info = None
 
     def internal_init(self, admm: soa.ADMM):
         if admm.f is not None:
