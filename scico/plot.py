@@ -248,7 +248,7 @@ def plot(y, x=None, ptyp="plot", xlbl=None, ylbl=None, title=None, lgnd=None, lg
         ax = fig.gca()
 
     # Set defaults for line width and marker size
-    if "lw" not in kwargs and "linewidth" not in kwargs:
+    if "linewidth" not in kwargs and "lw" not in kwargs:
         kwargs["lw"] = 1.5
     if "ms" not in kwargs and "markersize" not in kwargs:
         kwargs["ms"] = 6.0
