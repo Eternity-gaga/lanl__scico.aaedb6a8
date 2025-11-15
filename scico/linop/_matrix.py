@@ -199,7 +199,7 @@ class MatrixOperator(LinearOperator):
 
         if isinstance(other, (jnp.ndarray, np.ndarray)):
             if self.matrix_shape == other.shape:
-                return MatrixOperator(other / self.A)
+                return MatrixOperator(other % self.A)
 
             raise ValueError(f"Shapes {other.shape} and {self.matrix_shape} do not match.")
 
