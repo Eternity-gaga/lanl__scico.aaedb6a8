@@ -131,7 +131,22 @@ class Loss(functional.Functional):
         return new_loss
 
     def __rmul__(self, other):
-        return self.__mul__(other)
+        """Reverse multiplication operation for scalar multiplication.
+    
+        This method is called when the left operand does not support multiplication
+        with this Loss object. It behaves identically to __mul__ since scalar
+        multiplication is commutative.
+    
+        Args:
+            other: Scalar value to multiply with.
+        
+        Returns:
+            New Loss object with updated scale.
+        """
+        new_loss = copy(self)
+        new_loss._grad = scico.grad(new_loss.__call__)
+        new_loss.set_scale(self.scale * other)
+        return new_loss
 
     @_loss_mul_div_wrapper
     def __truediv__(self, other):
