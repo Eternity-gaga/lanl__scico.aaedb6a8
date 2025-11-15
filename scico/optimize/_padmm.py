@@ -48,6 +48,62 @@ class ProximalADMMBase(Optimizer):
            previous iteration.
     """
 
+    def objective(
+        self,
+        x: Optional[Union[Array, BlockArray]] = None,
+        z: Optional[Union[Array, BlockArray]] = None,
+    ) -> float:
+        r"""Evaluate the objective function.
+
+        Evaluate the objective function
+
+        .. math::
+            f(\mb{x}) + g(\mb{z}) \;.
+
+        Args:
+            x: Point at which to evaluate objective function. If
+               ``None``, the objective is evaluated at the current
+               iterate :code:`self.x`.
+            z: Point at which to evaluate objective function. If
+               ``None``, the objective is evaluated at the current
+               iterate :code:`self.z`.
+
+        Returns:
+            scalar: Current value of the objective function.
+        """
+        if (x is None) != (z is None):
+            raise ValueError("Both or neither of x and z must be supplied")
+        if x is None:
+            x = self.x
+            z = self.z
+        return self.f(x) + self.g(z)
+
+    def _objective_evaluatable(self):
+        """Determine whether the objective function can be evaluated."""
+        return self.f.has_eval and self.g.has_eval
+
+    def _itstat_extra_fields(self):
+        """Define linearized ADMM-specific iteration statistics fields."""
+        itstat_fields = {"Prml Rsdl": "%9.3e", "Dual Rsdl": "%9.3e"}
+        itstat_attrib = ["norm_primal_residual()", "norm_dual_residual()"]
+        return itstat_fields, itstat_attrib
+
+    def minimizer(self):
+        """Return current estimate of the functional mimimizer."""
+        return self.x
+
+    def _working_vars_finite(self) -> bool:
+        """Determine where ``NaN`` of ``Inf`` encountered in solve.
+
+        Return ``False`` if a ``NaN`` or ``Inf`` value is encountered in
+        a solver working variable.
+        """
+        return (
+            snp.all(snp.isfinite(self.x))
+            and snp.all(snp.isfinite(self.z))
+            and snp.all(snp.isfinite(self.u))
+        )
+
     def __init__(
         self,
         f: Functional,
@@ -114,62 +170,6 @@ class ProximalADMMBase(Optimizer):
         self.u_old = self.u
 
         super().__init__(**kwargs)
-
-    def _working_vars_finite(self) -> bool:
-        """Determine where ``NaN`` of ``Inf`` encountered in solve.
-
-        Return ``False`` if a ``NaN`` or ``Inf`` value is encountered in
-        a solver working variable.
-        """
-        return (
-            snp.all(snp.isfinite(self.x))
-            and snp.all(snp.isfinite(self.z))
-            and snp.all(snp.isfinite(self.u))
-        )
-
-    def _objective_evaluatable(self):
-        """Determine whether the objective function can be evaluated."""
-        return self.f.has_eval and self.g.has_eval
-
-    def _itstat_extra_fields(self):
-        """Define linearized ADMM-specific iteration statistics fields."""
-        itstat_fields = {"Prml Rsdl": "%9.3e", "Dual Rsdl": "%9.3e"}
-        itstat_attrib = ["norm_primal_residual()", "norm_dual_residual()"]
-        return itstat_fields, itstat_attrib
-
-    def minimizer(self):
-        """Return current estimate of the functional mimimizer."""
-        return self.x
-
-    def objective(
-        self,
-        x: Optional[Union[Array, BlockArray]] = None,
-        z: Optional[Union[Array, BlockArray]] = None,
-    ) -> float:
-        r"""Evaluate the objective function.
-
-        Evaluate the objective function
-
-        .. math::
-            f(\mb{x}) + g(\mb{z}) \;.
-
-        Args:
-            x: Point at which to evaluate objective function. If
-               ``None``, the objective is evaluated at the current
-               iterate :code:`self.x`.
-            z: Point at which to evaluate objective function. If
-               ``None``, the objective is evaluated at the current
-               iterate :code:`self.z`.
-
-        Returns:
-            scalar: Current value of the objective function.
-        """
-        if (x is None) != (z is None):
-            raise ValueError("Both or neither of x and z must be supplied")
-        if x is None:
-            x = self.x
-            z = self.z
-        return self.f(x) + self.g(z)
 
 
 class ProximalADMM(ProximalADMMBase):
