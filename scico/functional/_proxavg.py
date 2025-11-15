@@ -80,16 +80,6 @@ class ProximalAverage(Functional):
             + "\n".join(["    " + repr(f) for f in self.func_list])
         )
 
-    def __call__(self, x: Union[Array, BlockArray]) -> float:
-        """Evaluate the weighted average of component functionals."""
-        if self.has_eval:
-            weight_func_vals = [alpha * f(x) for (alpha, f) in zip(self.alpha_list, self.func_list)]
-            if self.no_inf_eval:
-                weight_func_vals = list(filter(lambda x: not isinf(x), weight_func_vals))
-            return sum(weight_func_vals)
-        else:
-            raise ValueError("At least one functional in func_list has has_eval == False.")
-
     def prox(
         self, v: Union[Array, BlockArray], lam: float = 1.0, **kwargs
     ) -> Union[Array, BlockArray]:

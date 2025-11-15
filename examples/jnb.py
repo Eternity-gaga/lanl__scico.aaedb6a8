@@ -20,33 +20,9 @@ def py_file_to_string(src):
     """Preprocess example script file and return result as a string."""
 
     with open(src, "r") as srcfile:
-        # Drop header comment
-        for line in srcfile:
-            if line[0] != "#":
-                break  # assume first non-comment line is a newline that can be dropped
         # Insert notebook plot config after last import
         lines = []
         import_seen = False
-        for line in srcfile:
-            line = re.sub('^r"""', '"""', line)  # remove r from r"""
-            line = re.sub(":cite:`([^`]+)`", r'<cite data-cite="\1"/>', line)  # fix cite format
-            if import_seen:
-                # Once an import statement has been seen, break on encountering a line that
-                # is neither an import statement nor a newline, nor a component of an import
-                # statement extended over multiple lines, nor an os.environ statement, nor
-                # components of a try/except construction (note that handling of these final
-                # two cases is probably not very robust).
-                if not re.match(
-                    r"(^import|^from|^\n$|^\W+[^\W]|^\)$|^os.environ|^try:$|^except)", line
-                ):
-                    lines.append(line)
-                    break
-            else:
-                # Set flag indicating that an import statement has been seen once one has
-                # been encountered
-                if re.match("^import|^from .* import", line):
-                    import_seen = True
-            lines.append(line)
         # Backtrack through list of lines to find last import statement
         n = 1
         for line in lines[-2::-1]:
