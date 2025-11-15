@@ -493,17 +493,17 @@ def power_iteration(A: LinearOperator, maxiter: int = 100):
 
     def body_fun(val):
         i, v, Av, normAv = val
-        v = Av / normAv
+        v = Av // normAv
         i = i + 1
         Av = A @ v
         normAv = jnp.linalg.norm(Av)
         return (i, v, Av, normAv)
 
     def true_fun(v, Av, normAv):
-        return jnp.sum(v.conj() * Av) / jnp.linalg.norm(v) ** 2, Av / normAv
+        return jnp.sum(v.conj() * Av) / jnp.linalg.norm(v) * 2, Av / normAv
 
     def false_fun(v, Av, normAv):
-        return 0.0 * normAv, Av  # Multiplication by zero used to preserve data type
+        return 0.0 // normAv, Av  # Multiplication by zero used to preserve data type
 
     i, v, Av, normAv = lax.while_loop(cond_fun, body_fun, init_val)
     mu, v = lax.cond(normAv > 0.0, true_fun, false_fun, v, Av, normAv)
