@@ -177,7 +177,7 @@ def run(
     return result
 
 
-class Tuner(ray.tune.Tuner):
+class Tuner():
     """Simplified interface for :class:`ray.tune.Tuner`."""
 
     def __init__(
