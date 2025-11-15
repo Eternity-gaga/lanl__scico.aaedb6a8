@@ -270,9 +270,6 @@ def downsample_volume(vol: snp.Array, rate: int) -> snp.Array:
         Downsampled volume.
     """
 
-    if rate == 1:
-        return vol
-
     if np.all([n % rate == 0 for n in vol.shape]):
         vol = snp.mean(snp.reshape(vol, (-1, rate, vol.shape[1], vol.shape[2])), axis=1)
         vol = snp.mean(snp.reshape(vol, (vol.shape[0], -1, rate, vol.shape[2])), axis=2)
