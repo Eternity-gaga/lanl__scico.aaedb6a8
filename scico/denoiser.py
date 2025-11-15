@@ -226,7 +226,6 @@ class DnCNN(FlaxMap):
             nlayer = 6
         else:
             nlayer = 17
-        channels = 2 if variant in ["6N", "17N"] else 1
 
         if variant in ["6N", "17N"]:
             self.is_blind = False
@@ -234,7 +233,6 @@ class DnCNN(FlaxMap):
             self.is_blind = True
 
         model = DnCNNNet(depth=nlayer, channels=channels, num_filters=64, dtype=np.float32)
-        variables = load_variables(_flax_data_path("dncnn%s.mpk" % variant))
         super().__init__(model, variables)
 
     def __call__(self, x: snp.Array, sigma: Optional[float] = None) -> snp.Array:
