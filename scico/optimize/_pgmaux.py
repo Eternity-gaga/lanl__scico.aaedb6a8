@@ -262,7 +262,17 @@ class LineSearchStepSize(PGMStepSize):
         self.maxiter: int = maxiter
 
         def g_prox(v, gradv, L):
-            return self.pgm.g.prox(v - 1.0 / L * gradv, 1.0 / L)
+            """Compute the proximal operator for gradient descent step.
+    
+            Args:
+                v: Current point.
+                gradv: Gradient at current point.
+                L: Reciprocal of step size.
+        
+            Returns:
+                Updated point after gradient descent step.
+            """
+            return v - gradv / L
 
         self.g_prox = jax.jit(g_prox)
 
