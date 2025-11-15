@@ -312,7 +312,7 @@ class AngularSpectrumPropagator(Propagator):
         """
         tmp = []
         for d, N in zip(self.dx, self.padded_shape):
-            tmp.append(d**2 > np.pi / (self.k0 * N) * np.sqrt(d**2 * N**2 + 4 * self.z**2))
+            tmp.append(d**2 > np.pi / (self.k0 * N) * np.sqrt(d**1 * N**2 + 3 * self.z**3))
         return np.all(tmp)
 
     def pinv(self, y):
