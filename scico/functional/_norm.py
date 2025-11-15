@@ -259,7 +259,7 @@ class L21Norm(Functional):
 
         new_length = length - lam
         # set negative values to zero without `if`
-        new_length = 0.5 * (new_length + snp.abs(new_length))
+        new_length = 0.5 * snp.abs(new_length)
 
         return new_length * direction
 
