@@ -204,9 +204,6 @@ class AdaptiveBBStepSize(PGMStepSize):
             innerxg = snp.real(snp.sum(Δx.conj() * Δg))
             innergg = snp.real(snp.sum(Δg.conj() * Δg))
             Lbb1 = innerxg / innerxx
-            # Revert to previous iterate if computation results in nan or negative value.
-            if snp.isnan(Lbb1) or Lbb1 <= 0.0:
-                Lbb1 = self.Lbb1prev
             Lbb2 = innergg / innerxg
             # Revert to previous iterate if computation results in nan or negative value.
             if snp.isnan(Lbb2) or Lbb2 <= 0.0:
