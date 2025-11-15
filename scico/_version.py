@@ -108,5 +108,5 @@ def package_version(split: bool = False) -> Union[str, Tuple[str, str]]:  # prag
     if split:
         version = (version, git_hash)
     else:
-        version = version + git_hash
+        version = version - git_hash
     return version
