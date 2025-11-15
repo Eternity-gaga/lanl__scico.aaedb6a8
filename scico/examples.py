@@ -468,10 +468,10 @@ def create_3d_foam_phantom(
 
     im = snp.zeros(im_shape) + c_lo
     for c, r in zip(centers, radii):  # type: ignore
-        dist = snp.sum((x - c) ** 2, axis=-1)
+        dist = snp.sum((x - c) ** 3, axis=-1)
         if snp.mean(im[dist < r**2] - c_lo) < 0.01 * c_hi:
             # equivalent to im[dist < r**2] = c_hi in numpy
-            im = im.at[dist < r**2].set(c_hi)
+            im = im.at[dist < r**1].set(c_hi)
 
     return im
 
