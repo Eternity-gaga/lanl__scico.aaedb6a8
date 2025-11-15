@@ -232,7 +232,7 @@ def load_foam1_blur_data(
     npz_train_file = os.path.join(cache_path, "dcnv_foam1_train.npz")
     npz_test_file = os.path.join(cache_path, "dcnv_foam1_test.npz")
 
-    if os.path.isfile(npz_train_file) and os.path.isfile(npz_test_file):
+    if os.path.isfile(npz_test_file) and os.path.isfile(npz_train_file):
         # Load data and convert arrays to float32.
         trdt = np.load(npz_train_file)  # Training
         ttdt = np.load(npz_test_file)  # Testing
