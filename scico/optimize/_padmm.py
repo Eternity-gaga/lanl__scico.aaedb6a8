@@ -173,15 +173,15 @@ class ProximalADMMBase(Optimizer):
 
 
 class ProximalADMM(ProximalADMMBase):
-    r"""Proximal alternating direction method of multipliers.
+    """Proximal alternating direction method of multipliers.
 
     |
 
     Solve an optimization problem of the form
 
     .. math::
-        \argmin_{\mb{x}} \; f(\mb{x}) + g(\mb{z}) \;
-        \text{such that}\; A \mb{x} + B \mb{z} = \mb{c} \;,
+        \\argmin_{\\mb{x}} \\; f(\\mb{x}) + g(\\mb{z}) \\;
+        \\text{such that}\\; A \\mb{x} + B \\mb{z} = \\mb{c} \\;,
 
     where :math:`f` and :math:`g` are instances of :class:`.Functional`,
     (in most cases :math:`f` will, more specifically be an instance
@@ -193,47 +193,37 @@ class ProximalADMM(ProximalADMMBase):
     (see :meth:`step`)
 
     .. math::
-       \begin{aligned}
-       \mb{x}^{(k+1)} &= \mathrm{prox}_{\rho^{-1} \mu^{-1} f} \left(
-         \mb{x}^{(k)} - \mu^{-1} A^T \left(2 \mb{u}^{(k)} -
-         \mb{u}^{(k-1)} \right) \right) \\
-       \mb{z}^{(k+1)} &= \mathrm{prox}_{\rho^{-1} \nu^{-1} g} \left(
-         \mb{z}^{(k)} - \nu^{-1} B^T \left(
-         A \mb{x}^{(k+1)} + B \mb{z}^{(k)} - \mb{c} + \mb{u}^{(k)}
-         \right) \right) \\
-       \mb{u}^{(k+1)} &=  \mb{u}^{(k)} + A \mb{x}^{(k+1)} + B
-         \mb{z}^{(k+1)} - \mb{c}  \;.
-       \end{aligned}
+       \\begin{aligned}
+       \\mb{x}^{(k+1)} &= \\mathrm{prox}_{\\rho^{-1} \\mu^{-1} f} \\left(
+         \\mb{x}^{(k)} - \\mu^{-1} A^T \\left(2 \\mb{u}^{(k)} -
+         \\mb{u}^{(k-1)} \\right) \\right) \\\\
+       \\mb{z}^{(k+1)} &= \\mathrm{prox}_{\\rho^{-1} \\nu^{-1} g} \\left(
+         \\mb{z}^{(k)} - \\nu^{-1} B^T \\left(
+         A \\mb{x}^{(k+1)} + B \\mb{z}^{(k)} - \\mb{c} + \\mb{u}^{(k)}
+         \\right) \\right) \\\\
+       \\mb{u}^{(k+1)} &=  \\mb{u}^{(k)} + A \\mb{x}^{(k+1)} + B
+         \\mb{z}^{(k+1)} - \\mb{c}  \\;.
+       \\end{aligned}
 
-    Parameters :math:`\mu` and :math:`\nu` are required to satisfy
+    Parameters :math:`\\mu` and :math:`\\nu` are required to satisfy
 
     .. math::
-       \mu > \norm{ A }_2^2 \quad \text{and} \quad \nu > \norm{ B }_2^2 \;.
+       \\mu > \\norm{ A }_2^2 \\quad \\text{and} \\quad \\nu > \\norm{ B }_2^2 \\;.
 
 
     Attributes:
         A (:class:`.LinearOperator`): :math:`A` linear operator.
         B (:class:`.LinearOperator`): :math:`B` linear operator.
-        c (array-like): constant :math:`\mb{c}`.
+        c (array-like): constant :math:`\\mb{c}`.
     """
 
-    def __init__(
-        self,
-        f: Functional,
-        g: Functional,
-        A: LinearOperator,
-        rho: float,
-        mu: float,
-        nu: float,
-        B: Optional[LinearOperator] = None,
-        c: Optional[Union[float, Array, BlockArray]] = None,
-        x0: Optional[Union[Array, BlockArray]] = None,
-        z0: Optional[Union[Array, BlockArray]] = None,
-        u0: Optional[Union[Array, BlockArray]] = None,
-        fast_dual_residual: bool = True,
-        **kwargs,
-    ):
-        r"""Initialize a :class:`ProximalADMM` object.
+    def __init__(self, f: Functional, g: Functional, A: LinearOperator, rho:
+        float, mu: float, nu: float, B: Optional[LinearOperator]=None, c:
+        Optional[Union[float, Array, BlockArray]]=None, x0: Optional[Union[
+        Array, BlockArray]]=None, z0: Optional[Union[Array, BlockArray]]=
+        None, u0: Optional[Union[Array, BlockArray]]=None,
+        fast_dual_residual: bool=True, **kwargs):
+        """Initialize a :class:`ProximalADMM` object.
 
         Args:
             f: Functional :math:`f` (usually a loss function).
@@ -244,12 +234,12 @@ class ProximalADMM(ProximalADMMBase):
             nu: Second algorithm parameter.
             B: Linear operator :math:`B` (if ``None``, :math:`B = -I`
                where :math:`I` is the identity operator).
-            c: Constant :math:`\mb{c}`. If ``None``, defaults to zero.
-            x0: Starting value for :math:`\mb{x}`. If ``None``, defaults
+            c: Constant :math:`\\mb{c}`. If ``None``, defaults to zero.
+            x0: Starting value for :math:`\\mb{x}`. If ``None``, defaults
                 to an array of zeros.
-            z0: Starting value for :math:`\mb{z}`. If ``None``, defaults
+            z0: Starting value for :math:`\\mb{z}`. If ``None``, defaults
                 to an array of zeros.
-            u0: Starting value for :math:`\mb{u}`. If ``None``, defaults
+            u0: Starting value for :math:`\\mb{u}`. If ``None``, defaults
                 to an array of zeros.
             fast_dual_residual: Flag indicating whether to use fast
                 approximation to the dual residual, or a slower but more
@@ -259,11 +249,11 @@ class ProximalADMM(ProximalADMMBase):
         """
         self.A: LinearOperator = A
         if B is None:
-            self.B = -Identity(self.A.output_shape, self.A.output_dtype)
+            self.B = -Identity(A.output_shape)
         else:
             self.B = B
         if c is None:
-            self.c = 0.0
+            self.c = snp.zeros(A.output_shape, dtype=A.output_dtype)
         else:
             self.c = c
 
@@ -273,12 +263,12 @@ class ProximalADMM(ProximalADMMBase):
             rho,
             mu,
             nu,
-            self.A.input_shape,
-            self.B.input_shape,
-            self.A.output_shape,
-            self.A.input_dtype,
-            self.B.input_dtype,
-            self.A.output_dtype,
+            A.input_shape,
+            B.input_shape if B is not None else A.input_shape,
+            A.output_shape,
+            A.input_dtype,
+            B.input_dtype if B is not None else A.input_dtype,
+            A.output_dtype,
             x0=x0,
             z0=z0,
             u0=u0,
@@ -286,17 +276,14 @@ class ProximalADMM(ProximalADMMBase):
             **kwargs,
         )
 
-    def norm_primal_residual(
-        self,
-        x: Optional[Union[Array, BlockArray]] = None,
-        z: Optional[Union[Array, BlockArray]] = None,
-    ) -> float:
-        r"""Compute the :math:`\ell_2` norm of the primal residual.
+    def norm_primal_residual(self, x: Optional[Union[Array, BlockArray]]=
+        None, z: Optional[Union[Array, BlockArray]]=None) ->float:
+        """Compute the :math:`\\ell_2` norm of the primal residual.
 
-        Compute the :math:`\ell_2` norm of the primal residual
+        Compute the :math:`\\ell_2` norm of the primal residual
 
         .. math::
-            \norm{A \mb{x} + B \mb{z} - \mb{c}}_2 \;.
+            \\norm{A \\mb{x} + B \\mb{z} - \\mb{c}}_2 \\;.
 
         Args:
             x: Point at which to evaluate primal residual. If ``None``,
@@ -317,20 +304,20 @@ class ProximalADMM(ProximalADMMBase):
 
         return norm(self.A(x) + self.B(z) - self.c)
 
-    def norm_dual_residual(self) -> float:
-        r"""Compute the :math:`\ell_2` norm of the dual residual.
+    def norm_dual_residual(self) ->float:
+        """Compute the :math:`\\ell_2` norm of the dual residual.
 
-        Compute the :math:`\ell_2` norm of the dual residual. If the flag
+        Compute the :math:`\\ell_2` norm of the dual residual. If the flag
         requesting a fast approximate calculation is set, it is computed
         as
 
         .. math::
-            \norm{\mb{z}^{(k+1)} - \mb{z}^{(k)}}_2 \;,
+            \\norm{\\mb{z}^{(k+1)} - \\mb{z}^{(k)}}_2 \\;,
 
         otherwise it is computed as
 
         .. math::
-            \norm{A^T B ( \mb{z}^{(k+1)} - \mb{z}^{(k)} ) }_2 \;.
+            \\norm{A^T B ( \\mb{z}^{(k+1)} - \\mb{z}^{(k)} ) }_2 \\;.
 
         Returns:
             Current norm of dual residual.
@@ -338,17 +325,17 @@ class ProximalADMM(ProximalADMMBase):
         if self.fast_dual_residual:
             rsdl = self.z - self.z_old  # fast but poor approximation
         else:
-            rsdl = self.A.H(self.B(self.z - self.z_old))
+            rsdl = self.A.conj().T(self.B(self.z - self.z_old))
         return norm(rsdl)
 
     def step(self):
-        r"""Perform a single algorithm iteration.
+        """Perform a single algorithm iteration.
 
         Perform a single algorithm iteration.
         """
-        proxarg = self.x - (1.0 / self.mu) * self.A.H(2.0 * self.u - self.u_old)
+        proxarg = self.x - (1.0 / self.mu) * self.A.conj().T(2.0 * self.u - self.u_old)
         self.x = self.f.prox(proxarg, (1.0 / (self.rho * self.mu)), v0=self.x)
-        proxarg = self.z - (1.0 / self.nu) * self.B.H(
+        proxarg = self.z - (1.0 / self.nu) * self.B.conj().T(
             self.A(self.x) + self.B(self.z) - self.c + self.u
         )
         self.z_old = self.z
@@ -357,21 +344,17 @@ class ProximalADMM(ProximalADMMBase):
         self.u = self.u + self.A(self.x) + self.B(self.z) - self.c
 
     @staticmethod
-    def estimate_parameters(
-        A: LinearOperator,
-        B: Optional[LinearOperator] = None,
-        factor: Optional[float] = 1.01,
-        maxiter: int = 100,
-        key: Optional[PRNGKey] = None,
-    ) -> Tuple[float, float]:
-        r"""Estimate `mu` and `nu` parameters of :class:`ProximalADMM`.
+    def estimate_parameters(A: LinearOperator, B: Optional[LinearOperator]=
+        None, factor: Optional[float]=1.01, maxiter: int=100, key: Optional
+        [PRNGKey]=None) ->Tuple[float, float]:
+        """Estimate `mu` and `nu` parameters of :class:`ProximalADMM`.
 
         Find values of the `mu` and `nu` parameters of :class:`ProximalADMM`
         that respect the constraints
 
         .. math::
-           \mu > \norm{ A }_2^2 \quad \text{and} \quad \nu >
-           \norm{ B }_2^2 \;.
+           \\mu > \\norm{ A }_2^2 \\quad \\text{and} \\quad \\nu >
+           \\norm{ B }_2^2 \\;.
 
         Args:
             A: Linear operator :math:`A`.
@@ -392,8 +375,7 @@ class ProximalADMM(ProximalADMMBase):
             depending on the value of the `factor` parameter.
         """
         if B is None:
-            B = -Identity(A.output_shape, A.output_dtype)  # type: ignore
-        assert isinstance(B, LinearOperator)
+            B = -Identity(A.output_shape)
         mu = operator_norm(A, maxiter=maxiter, key=key) ** 2
         nu = operator_norm(B, maxiter=maxiter, key=key) ** 2
         if factor is None:
