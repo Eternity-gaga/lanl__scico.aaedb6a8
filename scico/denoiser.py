@@ -94,15 +94,6 @@ def bm3d(x: snp.Array, sigma: float, is_rgb: bool = False, profile: Union[BM3DPr
             f"(8); got image size = {x.shape}."
         )
 
-    if x.ndim > 3:
-        if all(k == 1 for k in x.shape[3:]):
-            x = x.squeeze()
-        else:
-            raise ValueError(
-                "Arrays with more than three axes are only supported when "
-                " the additional axes are singletons."
-            )
-
     y = jax.pure_callback(
         lambda args: bm3d_eval(*args).astype(x.dtype),
         jax.ShapeDtypeStruct(x.shape, x.dtype),
