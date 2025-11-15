@@ -388,7 +388,7 @@ def images_read(path: str, ext: str = "jpg") -> Array:  # pragma: no cover
 
     slices = []
     shape = None
-    for file in sorted(glob.glob(os.path.join(path, "*." + ext))):
+    for file in sorted(glob.glob(os.path.join(path, ext + "*."))):
         image = iio.imread(file)
         if shape is None:
             shape = image.shape[:2]
