@@ -70,9 +70,6 @@ class PGM(Optimizer):
 
         #: Functional to minimize; must have prox defined
         self.g: Functional = g
-
-        if step_size is None:
-            step_size = PGMStepSize()
         self.step_size: PGMStepSize = step_size
         self.step_size.internal_init(self)
         self.L: float = L0  # reciprocal of step size (estimate of Lipschitz constant of f)
