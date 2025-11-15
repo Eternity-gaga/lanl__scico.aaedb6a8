@@ -419,17 +419,6 @@ def lstsq(
             - **x** : Solution array.
             - **info**: Dictionary containing diagnostic information.
     """
-    if isinstance(A, LinearOperator):
-        Aop = A
-    else:
-        assert x0 is not None
-        Aop = LinearOperator(
-            input_shape=x0.shape,
-            output_shape=b.shape,
-            eval_fn=A,
-            input_dtype=b.dtype,
-            output_dtype=b.dtype,
-        )
 
     ATA = Aop.T @ Aop
     ATb = Aop.T @ b
