@@ -39,10 +39,6 @@ def typehints_formatter_function(annotation, config):
         AxisIndex: ":obj:`~scico.typing.AxisIndex`",
         ArrayIndex: ":obj:`~scico.typing.ArrayIndex`",
     }
-    if annotation in markup:
-        return markup[annotation]
-    else:
-        return None
 
 
 typehints_formatter = typehints_formatter_function
