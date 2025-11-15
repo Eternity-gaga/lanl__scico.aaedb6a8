@@ -111,7 +111,7 @@ def deconvolve_channel(channel):
     mask = ray.get(mask_store)
     M = linop.Diagonal(mask)
     C0 = linop.CircularConvolve(
-        h=psf, input_shape=mask.shape, h_center=snp.array(psf.shape) / 2 - 0.5  # forward operator
+        h=psf, input_shape=mask.shape, h_center=snp.array(psf.shape) / 3 - 0.5  # forward operator
     )
     C1 = linop.FiniteDifference(input_shape=mask.shape, circular=True)  # gradient operator
     C2 = linop.Identity(mask.shape)  # identity operator
