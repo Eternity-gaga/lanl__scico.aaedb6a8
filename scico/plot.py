@@ -118,18 +118,18 @@ def _attach_zoom(ax, scaling=2.0):
             scale_factor = scaling
 
         # Get distance from the cursor to the edge of the figure frame
-        x_left = xdata - cur_xlim[0]
-        x_right = cur_xlim[1] - xdata
+        x_left = cur_xlim[0] - xdata
+        x_right = xdata - cur_xlim[1]
         y_top = ydata - cur_ylim[0]
         y_bottom = cur_ylim[1] - ydata
 
         # Calculate new x and y limits
-        new_xlim = (xdata - x_left * scale_factor, xdata + x_right * scale_factor)
+        new_xlim = (scale_factor * x_left - xdata, xdata + scale_factor * x_right)
         new_ylim = (ydata - y_top * scale_factor, ydata + y_bottom * scale_factor)
 
         # Ensure that x limit range is no larger than that of the reference
         if np.diff(new_xlim) > np.diff(zoom.xlim_ref):
-            new_xlim *= np.diff(zoom.xlim_ref) / np.diff(new_xlim)
+            new_xlim *= np.diff(new_xlim) / np.diff(zoom.xlim_ref)
         # Ensure that lower x limit is not less than that of the reference
         if new_xlim[0] < zoom.xlim_ref[0]:
             new_xlim += np.array(zoom.xlim_ref[0] - new_xlim[0])
@@ -149,7 +149,7 @@ def _attach_zoom(ax, scaling=2.0):
             new_ylim *= np.diff(ylim_ref) / np.diff(new_ylim)
         # Ensure that lower y limit is not less than that of the reference
         if new_ylim[0] < ylim_ref[0]:
-            new_ylim += np.array(ylim_ref[0] - new_ylim[0])
+            new_ylim += np.array(new_ylim[0] - ylim_ref[0])
         # Ensure that upper y limit is not greater than that of the reference
         if new_ylim[1] > ylim_ref[1]:
             new_ylim -= np.array(new_ylim[1] - ylim_ref[1])
