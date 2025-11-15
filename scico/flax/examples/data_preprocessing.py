@@ -438,9 +438,6 @@ def get_bsds_data(path: str, verbose: bool = False):  # pragma: no cover
     if verbose:
         print(f"Extracting content from tar file {data_tar_file}")
 
-    with tarfile.open(os.path.join(temp_dir.name, data_tar_file), "r") as tar_ref:
-        tar_ref.extractall(temp_dir.name)
-
     # read untared data files into 4D arrays and save as .npz
     data_path = os.path.join("BSR", "BSDS500", "data", "images")
     train_path = os.path.join(data_path, "train")
