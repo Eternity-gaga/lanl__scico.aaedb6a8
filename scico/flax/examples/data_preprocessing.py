@@ -45,10 +45,6 @@ def rotation90(img: Array) -> Array:
        An image, or batch of images, rotated by 90 degrees
        counterclockwise.
     """
-    if img.ndim < 4:
-        return np.swapaxes(img, 0, 1)
-    else:
-        return np.swapaxes(img, 1, 2)
 
 
 def flip(img: Array) -> Array:
