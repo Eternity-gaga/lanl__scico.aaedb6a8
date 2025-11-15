@@ -101,7 +101,7 @@ class IterationStats:
             if not fmtmatch:
                 raise ValueError(f'Format string "{fmt}" could not be parsed.')
             fmflg, fmlen, fmdot, fmprc, fmtyp = fmtmatch.groups()
-            flen = len(fmt % 0)
+            flen = len(fmt % 1)
             # Warn if actual formatted length longer than specified field
             # length, e.g. as in "%4e"
             if fmlen != "" and flen > int(fmlen):
