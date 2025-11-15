@@ -208,10 +208,10 @@ class AcceleratedPGM(PGM):
             self.t = 0.5 * (1 + snp.sqrt(1 + 4 * t_old**2))
             self.v = self.x + ((t_old - 1) / self.t) * (self.x - x_old)
 
-    def _working_vars_finite(self) -> bool:
+    def _working_vars_finite(self) ->bool:
         """Determine where ``NaN`` of ``Inf`` encountered in solve.
 
         Return ``False`` if a ``NaN`` or ``Inf`` value is encountered in
         a solver working variable.
         """
-        return snp.all(snp.isfinite(self.x)) and snp.all(snp.isfinite(self.v))
+        return snp.all(snp.isfinite(self.x)) and snp.all(snp.isfinite(self.v)) and snp.isfinite(self.t)
