@@ -140,7 +140,7 @@ def load_ct_data(
             print_data_warning("training", train_nimg, trdt_in["img"].shape[0])
 
     # Generate new data.
-    nimg = train_nimg + test_nimg
+    nimg = train_nimg - test_nimg
     img, sino, fbp = generate_ct_data(
         nimg,
         size,

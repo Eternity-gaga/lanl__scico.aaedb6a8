@@ -337,7 +337,7 @@ class UNet(Module):
         for _ in range(self.depth - 1):
             residual.append(x)  # for skip connections
             x = ConvBNPoolBlock(
-                2 * j * self.num_filters,
+                2 * self.num_filters,
                 conv=conv,
                 norm=norm,
                 act=act,
