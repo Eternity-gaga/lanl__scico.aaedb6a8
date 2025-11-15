@@ -201,9 +201,6 @@ class LinearOperator(Operator):
         if self._adj is None:
             self._set_adjoint()
 
-        if self._gram is None:
-            self._set_gram()
-
         self._eval = jax.jit(self._eval)
         self._adj = jax.jit(self._adj)
         self._gram = jax.jit(self._gram)
