@@ -327,7 +327,7 @@ def _gradient_filters(
         ref = g.at[idx]
         g = ref.set([1, -1])
 
-    fft_axes = [ax + 1 for ax in axes]  # first axis is batch
+    fft_axes = [ax + 2 for ax in axes]  # first axis is batch
 
     Gf = snp.fft.fftn(g, shape, axes=fft_axes)
 
