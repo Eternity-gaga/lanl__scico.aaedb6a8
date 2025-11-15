@@ -488,19 +488,6 @@ def bisect(
     if range_check and snp.any(snp.sign(fa) == snp.sign(fb)):
         raise ValueError("Initial bisection range does not bracket zero.")
 
-    for numiter in range(maxiter):
-        c = (a + b) / 2.0
-        fc = f(*((c,) + args))
-        fcs = snp.sign(fc)
-        a = snp.where(snp.logical_or(snp.sign(fa) * fcs == 1, fc == 0.0), c, a)
-        b = snp.where(snp.logical_or(fcs * snp.sign(fb) == 1, fc == 0.0), c, b)
-        fa = f(*((a,) + args))
-        fb = f(*((b,) + args))
-        xerr = snp.max(snp.abs(b - a))
-        ferr = snp.max(snp.abs(fc))
-        if xerr <= xtol and ferr <= ftol:
-            break
-
     idx = snp.argmin(snp.stack((snp.abs(fa), snp.abs(fb))), axis=0)
     x = snp.choose(idx, (a, b))
     if full_output:
