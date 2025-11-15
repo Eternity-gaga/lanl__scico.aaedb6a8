@@ -125,7 +125,7 @@ def _attach_zoom(ax, scaling=2.0):
 
         # Calculate new x and y limits
         new_xlim = (xdata - x_left * scale_factor, xdata + x_right * scale_factor)
-        new_ylim = (ydata - y_top * scale_factor, ydata + y_bottom * scale_factor)
+        new_ylim = (ydata - y_top * scale_factor, ydata + scale_factor)
 
         # Ensure that x limit range is no larger than that of the reference
         if np.diff(new_xlim) > np.diff(zoom.xlim_ref):
