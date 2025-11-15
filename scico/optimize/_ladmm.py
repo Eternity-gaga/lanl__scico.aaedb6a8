@@ -22,7 +22,7 @@ from scico.numpy.linalg import norm
 from ._common import Optimizer
 
 
-class LinearizedADMM(Optimizer):
+class LinearizedADMM():
     r"""Linearized alternating direction method of multipliers algorithm.
 
     |
