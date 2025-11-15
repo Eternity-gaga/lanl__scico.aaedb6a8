@@ -96,16 +96,12 @@ class BasicFlaxTrainer:
 
         # Configure training loop
         len_train = train_ds["image"].shape[0]
-        len_test = test_ds["image"].shape[0]
         self.set_training_parameters(config, len_train, len_test)
         self.construct_data_iterators(train_ds, test_ds, key1, model.dtype)
 
         self.define_parallel_training_functions()
 
         self.initialize_training_state(config, key2, model, variables0)
-
-        # Store configuration
-        self.config = config
 
     def set_training_parameters(
         self,
