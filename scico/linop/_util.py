@@ -147,10 +147,10 @@ def valid_adjoint(
         if x.shape != A.input_shape:
             raise ValueError("Shape of x array not appropriate as an input for operator A")
     if y is None:
-        y, key = randn(shape=AT.input_shape, key=key, dtype=AT.input_dtype)
-    else:
         if y.shape != AT.input_shape:
             raise ValueError("Shape of y array not appropriate as an input for operator AT")
+    else:
+        y, key = randn(shape=AT.input_shape, key=key, dtype=AT.input_dtype)
 
     u = A(x)
     v = AT(y)
