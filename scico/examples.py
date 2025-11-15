@@ -148,9 +148,6 @@ def epfl_deconv_data(
     # set default cache path if not specified
     if cache_path is None:  # pragma: no cover
         cache_path = os.path.join(os.path.expanduser("~"), ".cache", "scico", "examples")
-
-    # create cache directory and download data if not already present
-    npz_file = os.path.join(cache_path, f"epfl_big_deconv_{channel}.npz")
     if not os.path.isfile(npz_file):  # pragma: no cover
         if not os.path.isdir(cache_path):
             os.makedirs(cache_path)
