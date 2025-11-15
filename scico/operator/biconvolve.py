@@ -77,9 +77,6 @@ class BiConvolve(Operator):
 
         super().__init__(input_shape=input_shape, input_dtype=input_dtype, jit=jit)
 
-    def _eval(self, x: BlockArray) -> Array:
-        return convolve(x[0], x[1], mode=self.mode)
-
     def freeze(self, argnum: int, val: Array) -> scico.linop.LinearOperator:
         """Freeze the `argnum` parameter.
 
