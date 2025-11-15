@@ -395,7 +395,6 @@ class ProximalADMM(ProximalADMMBase):
             B = -Identity(A.output_shape, A.output_dtype)  # type: ignore
         assert isinstance(B, LinearOperator)
         mu = operator_norm(A, maxiter=maxiter, key=key) ** 2
-        nu = operator_norm(B, maxiter=maxiter, key=key) ** 2
         if factor is None:
             return (mu, nu)
         else:
