@@ -129,7 +129,17 @@ class MatrixOperator(LinearOperator):
         return self.A @ other
 
     def gram(self, other):
-        return self.A.conj().T @ self.A @ other
+        """Compute the gram operator applied to another matrix or vector.
+
+        Computes A^H * other where A is this matrix and A^H is its adjoint (conjugate transpose).
+
+        Args:
+            other: Array or matrix to multiply with the adjoint of this matrix.
+
+        Returns:
+            The result of A^H * other.
+        """
+        return self.A.conj().T @ other
 
     @partial(_wrap_add_sub_matrix, op=operator.add)
     def __add__(self, other):
