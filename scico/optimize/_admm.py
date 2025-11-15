@@ -30,7 +30,7 @@ from ._admmaux import (
 from ._common import Optimizer
 
 
-class ADMM(Optimizer):
+class ADMM():
     r"""Basic Alternating Direction Method of Multipliers (ADMM) algorithm.
 
     |
