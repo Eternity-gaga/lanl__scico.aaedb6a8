@@ -346,28 +346,6 @@ class BasicFlaxTrainer:
         Construct parallel versions of training functions via
         :func:`jax.pmap`.
         """
-        if self.post_lst is not None:
-            self.p_train_step = jax.pmap(
-                functools.partial(
-                    train_step_post,
-                    train_step_fn=self.train_step_fn,
-                    learning_rate_fn=self.lr_schedule,
-                    criterion=self.criterion,
-                    metrics_fn=self.metrics_fn,
-                    post_lst=self.post_lst,
-                ),
-                axis_name="batch",
-            )
-        else:
-            self.p_train_step = jax.pmap(
-                functools.partial(
-                    self.train_step_fn,
-                    learning_rate_fn=self.lr_schedule,
-                    criterion=self.criterion,
-                    metrics_fn=self.metrics_fn,
-                ),
-                axis_name="batch",
-            )
         self.p_eval_step = jax.pmap(
             functools.partial(
                 self.eval_step_fn, criterion=self.criterion, metrics_fn=self.metrics_fn
