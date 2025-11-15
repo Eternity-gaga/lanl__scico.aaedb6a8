@@ -159,7 +159,8 @@ class LinearSubproblemSolver(SubproblemSolver):
             :math:`\mb{x}` update step.
     """
 
-    def __init__(self, cg_kwargs: Optional[dict[str, Any]] = None, cg_function: str = "scico"):
+    def __init__(self, cg_kwargs: Optional[dict[str, Any]]=None, cg_function:
+        str='scico'):
         """Initialize a :class:`LinearSubproblemSolver` object.
 
         Args:
@@ -180,21 +181,20 @@ class LinearSubproblemSolver(SubproblemSolver):
                 slower on large-scale problems where the forward
                 operator is written entirely in jax.
         """
-
-        default_cg_kwargs = {"tol": 1e-4, "maxiter": 100}
-        if cg_kwargs:
-            default_cg_kwargs.update(cg_kwargs)
-        self.cg_kwargs = default_cg_kwargs
-        self.cg_function = cg_function
-        if cg_function == "scico":
-            self.cg = scico_cg
-        elif cg_function == "jax":
+        # Set default CG kwargs if none provided
+        if cg_kwargs is None:
+            cg_kwargs = {"tol": 1e-4, "maxiter": 100}
+    
+        # Choose CG implementation based on cg_function parameter
+        if cg_function.lower() == "jax":
             self.cg = jax_cg
+        elif cg_function.lower() == "scico":
+            self.cg = scico_cg
         else:
-            raise ValueError(
-                f"Parameter cg_function must be one of 'jax', 'scico'; got {cg_function}."
-            )
-        self.info = None
+            raise ValueError(f"Invalid cg_function '{cg_function}'; must be 'jax' or 'scico'")
+    
+        self.cg_kwargs = cg_kwargs
+        self.info: dict = {}
 
     def internal_init(self, admm: soa.ADMM):
         if admm.f is not None:
