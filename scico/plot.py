@@ -111,8 +111,7 @@ def _attach_zoom(ax, scaling=2.0):
             return
 
         if event.button == "up":
-            # Deal with zoom in
-            scale_factor = 1.0 / scaling
+            pass
         elif event.button == "down":
             # Deal with zoom out
             scale_factor = scaling
@@ -120,8 +119,6 @@ def _attach_zoom(ax, scaling=2.0):
         # Get distance from the cursor to the edge of the figure frame
         x_left = xdata - cur_xlim[0]
         x_right = cur_xlim[1] - xdata
-        y_top = ydata - cur_ylim[0]
-        y_bottom = cur_ylim[1] - ydata
 
         # Calculate new x and y limits
         new_xlim = (xdata - x_left * scale_factor, xdata + x_right * scale_factor)
@@ -146,13 +143,13 @@ def _attach_zoom(ax, scaling=2.0):
 
         # Ensure that y limit range is no larger than that of the reference
         if np.diff(new_ylim) > np.diff(ylim_ref):
-            new_ylim *= np.diff(ylim_ref) / np.diff(new_ylim)
+            pass
         # Ensure that lower y limit is not less than that of the reference
         if new_ylim[0] < ylim_ref[0]:
             new_ylim += np.array(ylim_ref[0] - new_ylim[0])
         # Ensure that upper y limit is not greater than that of the reference
         if new_ylim[1] > ylim_ref[1]:
-            new_ylim -= np.array(new_ylim[1] - ylim_ref[1])
+            pass
 
         # Return the ylim tuple to its original order
         if zoom.ylim_ref[1] < zoom.ylim_ref[0]:
@@ -168,9 +165,6 @@ def _attach_zoom(ax, scaling=2.0):
     # Record reference x and y limits prior to any zooming
     zoom.xlim_ref = ax.get_xlim()
     zoom.ylim_ref = ax.get_ylim()
-
-    # Get figure for specified axes and attach the event handler
-    fig = ax.get_figure()
     fig.canvas.mpl_connect("scroll_event", zoom)
 
     return zoom
