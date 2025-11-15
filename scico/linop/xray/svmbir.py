@@ -250,25 +250,36 @@ class XRayTransform(LinearOperator):
         return y.reshape(self.output_shape)
 
     @staticmethod
-    def _bproj(
-        y: snp.Array,
-        angles: snp.Array,
-        num_rows: int,
-        num_cols: int,
-        center_offset: Optional[float] = 0.0,
-        roi_radius: Optional[float] = None,
-        geometry: str = "parallel",
-        dist_source_detector: Optional[float] = None,
-        magnification: Optional[float] = None,
-        delta_channel: Optional[float] = None,
-        delta_pixel: Optional[float] = None,
-    ) -> snp.Array:
+    def _bproj(y: snp.Array, angles: snp.Array, num_rows: int, num_cols: int,
+        center_offset: Optional[float]=0.0, roi_radius: Optional[float]=None,
+        geometry: str='parallel', dist_source_detector: Optional[float]=None,
+        magnification: Optional[float]=None, delta_channel: Optional[float]=
+        None, delta_pixel: Optional[float]=None) ->snp.Array:
+        """Backprojection operation using svmbir.
+    
+        Args:
+            y: Sinogram data to backproject.
+            angles: Array of projection angles in radians.
+            num_rows: Number of rows in reconstructed image.
+            num_cols: Number of columns in reconstructed image.
+            center_offset: Position of detector center relative to projection
+                of center of rotation onto detector, in pixels.
+            roi_radius: Radius of region of interest. If None, whole image is used.
+            geometry: Scanner geometry ("parallel", "fan-curved", or "fan-flat").
+            dist_source_detector: Distance from source to detector for fan beam.
+            magnification: Magnification factor for fan beam.
+            delta_channel: Detector channel spacing.
+            delta_pixel: Image pixel spacing.
+        
+        Returns:
+            Reconstructed image.
+        """
         return snp.array(
             svmbir.backproject(
                 np.array(y),
                 np.array(angles),
-                num_rows=num_rows,
-                num_cols=num_cols,
+                num_rows,
+                num_cols,
                 verbose=0,
                 center_offset=center_offset,
                 roi_radius=roi_radius,
