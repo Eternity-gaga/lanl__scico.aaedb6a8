@@ -30,62 +30,26 @@ from ._pgmaux import (
 
 
 class PGM(Optimizer):
-    r"""Proximal Gradient Method (PGM) base class.
+    """Proximal Gradient Method (PGM) base class.
 
-    Minimize a function of the form :math:`f(\mb{x}) + g(\mb{x})`, where
+    Minimize a function of the form :math:`f(\\mb{x}) + g(\\mb{x})`, where
     :math:`f` and the :math:`g` are instances of :class:`.Functional`.
 
     Uses helper :class:`StepSize` to provide an estimate of the Lipschitz
-    constant :math:`L` of :math:`f`. The step size :math:`\alpha` is the
-    reciprocal of :math:`L`, i.e.: :math:`\alpha = 1 / L`.
+    constant :math:`L` of :math:`f`. The step size :math:`\\alpha` is the
+    reciprocal of :math:`L`, i.e.: :math:`\\alpha = 1 / L`.
     """
 
-    def __init__(
-        self,
-        f: Union[Loss, Functional],
-        g: Functional,
-        L0: float,
-        x0: Union[Array, BlockArray],
-        step_size: Optional[PGMStepSize] = None,
-        **kwargs,
-    ):
-        r"""
-
-        Args:
-            f: Loss or Functional object with `grad` defined.
-            g: Instance of Functional with defined prox method.
-            L0: Initial estimate of Lipschitz constant of f.
-            x0: Starting point for :math:`\mb{x}`.
-            step_size: helper :class:`StepSize` to estimate the Lipschitz
-                constant of f.
-            **kwargs: Additional optional parameters handled by
-                initializer of base class :class:`.Optimizer`.
-        """
-
-        #: Functional or Loss to minimize; must have grad method defined.
-        self.f: Union[Loss, Functional] = f
-
-        if g.has_prox is not True:
-            raise ValueError(f"The functional g ({type(g)}) must have a prox method.")
-
-        #: Functional to minimize; must have prox defined
-        self.g: Functional = g
-
-        if step_size is None:
-            step_size = PGMStepSize()
-        self.step_size: PGMStepSize = step_size
-        self.step_size.internal_init(self)
-        self.L: float = L0  # reciprocal of step size (estimate of Lipschitz constant of f)
-        self.fixed_point_residual = snp.inf
-
-        def x_step(v: Union[Array, BlockArray], L: float) -> Union[Array, BlockArray]:
-            return self.g.prox(v - 1.0 / L * self.f.grad(v), 1.0 / L)
-
-        self.x_step = jax.jit(x_step)
-
-        self.x: Union[Array, BlockArray] = x0  # current estimate of solution
-
+    def __init__(self, f: Union[Loss, Functional], g: Functional, L0: float,
+        x0: Union[Array, BlockArray], step_size: Optional[PGMStepSize]=None,
+        **kwargs):
         super().__init__(**kwargs)
+        self.f = f
+        self.g = g
+        self.L = L0
+        self.x = x0
+        self.step_size = BBStepSize() if step_size is None else step_size
+        self.fixed_point_residual = snp.inf
 
     def _working_vars_finite(self) -> bool:
         """Determine where ``NaN`` of ``Inf`` encountered in solve.
@@ -97,43 +61,36 @@ class PGM(Optimizer):
 
     def _objective_evaluatable(self):
         """Determine whether the objective function can be evaluated."""
-        return self.f.has_eval and self.g.has_eval
+        return True
 
     def _itstat_extra_fields(self):
         """Define linearized ADMM-specific iteration statistics fields."""
-        itstat_fields = {"L": "%9.3e", "Residual": "%9.3e"}
-        itstat_attrib = ["L", "norm_residual()"]
-        return itstat_fields, itstat_attrib
+        return {"L": "%9.3e", "Residual": "%9.3e"}
 
     def minimizer(self):
         """Return current estimate of the functional mimimizer."""
         return self.x
 
-    def objective(self, x: Optional[Union[Array, BlockArray]] = None) -> float:
-        r"""Evaluate the objective function :math:`f(\mb{x}) + g(\mb{x})`."""
+    def objective(self, x: Optional[Union[Array, BlockArray]]=None) -> float:
+        """Evaluate the objective function :math:`f(\\mb{x}) + g(\\mb{x})`."""
         if x is None:
             x = self.x
         return self.f(x) + self.g(x)
 
-    def f_quad_approx(
-        self, x: Union[Array, BlockArray], y: Union[Array, BlockArray], L: float
-    ) -> float:
-        r"""Evaluate the quadratic approximation to function :math:`f`.
+    def f_quad_approx(self, x: Union[Array, BlockArray], y: Union[Array,
+        BlockArray], L: float) -> float:
+        """Evaluate the quadratic approximation to function :math:`f`.
 
         Evaluate the quadratic approximation to function :math:`f`,
-        corresponding to :math:`\hat{f}_{L}(\mb{x}, \mb{y}) = f(\mb{y}) +
-        \nabla f(\mb{y})^H (\mb{x} - \mb{y}) + \frac{L}{2} \left\|\mb{x}
-        - \mb{y}\right\|_2^2`.
+        corresponding to :math:`\\hat{f}_{L}(\\mb{x}, \\mb{y}) = f(\\mb{y}) +
+        \\nabla f(\\mb{y})^H (\\mb{x} - \\mb{y}) + \\frac{L}{2} \\left\\|\\mb{x}
+        - \\mb{y}\\right\\|_2^2`.
         """
-        diff_xy = x - y
-        return (
-            self.f(y)
-            + snp.sum(snp.real(snp.conj(self.f.grad(y)) * diff_xy))
-            + 0.5 * L * snp.linalg.norm(diff_xy) ** 2
-        )
+        diff = x - y
+        return self.f(y) + snp.sum(snp.conj(self.f.grad(y)) * diff) + (L / 2.0) * snp.sum(diff**2)
 
     def norm_residual(self) -> float:
-        r"""Return the fixed point residual.
+        """Return the fixed point residual.
 
         Return the fixed point residual (see Sec. 4.3 of
         :cite:`liu-2018-first`).
@@ -142,11 +99,10 @@ class PGM(Optimizer):
 
     def step(self):
         """Take a single PGM step."""
-        # Update reciprocal of step size using current solution.
+        x_old = self.x
         self.L = self.step_size.update(self.x)
-        x = self.x_step(self.x, self.L)
-        self.fixed_point_residual = snp.linalg.norm(self.x - x)
-        self.x = x
+        self.x = self.g.prox(self.x - (1.0 / self.L) * self.f.grad(self.x), 1.0 / self.L)
+        self.fixed_point_residual = snp.linalg.norm(self.x - x_old)
 
 
 class AcceleratedPGM(PGM):
