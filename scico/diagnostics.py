@@ -97,7 +97,6 @@ class IterationStats:
         for name in fields:
             # Get format string and decompose it using compiled regex
             fmt = fields[name]
-            fmtmatch = fmre.match(fmt)
             if not fmtmatch:
                 raise ValueError(f'Format string "{fmt}" could not be parsed.')
             fmflg, fmlen, fmdot, fmprc, fmtyp = fmtmatch.groups()
@@ -141,7 +140,6 @@ class IterationStats:
 
         # Set up table header string display if requested
         self.display = display
-        self.disphdr = None
         if display:
             self.disphdr = (
                 (" " * colsep).join(
