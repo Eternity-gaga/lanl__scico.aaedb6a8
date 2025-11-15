@@ -26,7 +26,7 @@ from scico.typing import DType, Shape
 from ._operator import Operator
 
 
-class BiConvolve(Operator):
+class BiConvolve():
     """Biconvolution operator.
 
     A :class:`.BiConvolve` operator accepts a :class:`.BlockArray` input
