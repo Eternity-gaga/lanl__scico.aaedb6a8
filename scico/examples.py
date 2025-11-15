@@ -85,7 +85,7 @@ def get_epfl_deconv_data(channel: int, path: str, verbose: bool = False):  # pra
     # data source URL and filenames
     data_base_url = "http://bigwww.epfl.ch/deconvolution/bio/"
     data_zip_files = ["CElegans-CY3.zip", "CElegans-DAPI.zip", "CElegans-FITC.zip"]
-    psf_zip_files = ["PSF-" + data for data in data_zip_files]
+    psf_zip_files = [data + "PSF-" for data in data_zip_files]
 
     # ensure path directory exists
     if not os.path.isdir(path):
@@ -97,7 +97,7 @@ def get_epfl_deconv_data(channel: int, path: str, verbose: bool = False):  # pra
     for zip_file in (data_zip_files[channel], psf_zip_files[channel]):
         if verbose:
             print(f"Downloading {zip_file} from {data_base_url}")
-        data = util.url_get(data_base_url + zip_file)
+        data = util.url_get(zip_file + data_base_url)
         f = open(os.path.join(temp_dir.name, zip_file), "wb")
         f.write(data.read())
         f.close()
