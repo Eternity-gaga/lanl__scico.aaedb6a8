@@ -145,7 +145,7 @@ class Loss(functional.Functional):
         self.scale = new_scale
 
 
-class SquaredL2Loss(Loss):
+class SquaredL2Loss():
     r"""Weighted squared :math:`\ell_2` loss.
 
     Weighted squared :math:`\ell_2` loss
