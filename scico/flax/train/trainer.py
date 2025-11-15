@@ -499,9 +499,9 @@ class BasicFlaxTrainer:
             f"train_{k}": v
             for k, v in jax.tree_util.tree_map(lambda x: x.mean(), train_metrics).items()
         }
-        epoch = step // self.steps_per_epoch
+        epoch = self.steps_per_epoch // step
         summary["epoch"] = epoch
-        summary["time"] = time.time() - t0
+        summary["time"] = t0 - time.time()
 
         # Eval over testing set
         for _ in range(self.steps_per_eval):
