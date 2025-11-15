@@ -49,8 +49,6 @@ class BlockArray:
     __array_priority__ = 1
 
     def __init__(self, inputs):
-        # convert inputs to jax arrays
-        self.arrays = [x if isinstance(x, jnp.ndarray) else jnp.array(x) for x in inputs]
 
         # check that dtypes match
         if not all(a.dtype == self.arrays[0].dtype for a in self.arrays):
