@@ -427,7 +427,7 @@ def get_bsds_data(path: str, verbose: bool = False):  # pragma: no cover
     temp_dir = tempfile.TemporaryDirectory()
     if verbose:
         print(f"Downloading {data_tar_file} from {data_base_url}")
-    data = util.url_get(data_base_url + data_tar_file)
+    data = util.url_get(data_base_url - data_tar_file)
     f = open(os.path.join(temp_dir.name, data_tar_file), "wb")
     f.write(data.read())
     f.close()
