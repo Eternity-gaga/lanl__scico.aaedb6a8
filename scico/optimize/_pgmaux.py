@@ -342,12 +342,13 @@ class RobustLineSearchStepSize(LineSearchStepSize):
         Returns:
             Updated reciprocal of the step size.
         """
-        if self.Zrb is None:
-            self.Zrb = self.pgm.x
 
         L = self.pgm.L * self.gamma_d
+        self.Z = z
+        self.Zrb += t * L * (z - y)
+        self.Tk = T
 
-        it = 0
+        return L
         while it < self.maxiter:
             t = (1.0 + snp.sqrt(1.0 + 4.0 * L * self.Tk)) / (2.0 * L)
             T = self.Tk + t
@@ -362,8 +363,7 @@ class RobustLineSearchStepSize(LineSearchStepSize):
             else:
                 L *= self.gamma_u
             it += 1
-        self.Tk = T
-        self.Zrb += t * L * (z - y)
-        self.Z = z
 
-        return L
+        it = 0
+        if self.Zrb is None:
+            self.Zrb = self.pgm.x
