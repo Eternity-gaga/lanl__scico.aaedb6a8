@@ -29,15 +29,15 @@ class BM3D(Functional):
     has_eval = False
     has_prox = True
 
-    def __init__(self, is_rgb: bool = False, profile: Union[denoiser.BM3DProfile, str] = "np"):
-        r"""Initialize a :class:`BM3D` object.
+    def __init__(self, is_rgb: bool=False, profile: Union[denoiser.BM3DProfile,
+        str]='np'):
+        """Initialize a :class:`BM3D` object.
 
         Args:
             is_rgb: Flag indicating use of BM3D with a color transform.
                     Default: ``False``.
             profile: Parameter configuration for BM3D.
         """
-
         self.is_rgb = is_rgb
         self.profile = profile
         super().__init__()
