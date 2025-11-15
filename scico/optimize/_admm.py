@@ -366,7 +366,7 @@ class ADMM(Optimizer):
                 Cix = Ci(self.x)
             else:
                 Cix = self.alpha * Ci(self.x) + (1.0 - self.alpha) * zi
-            zi = gi.prox(Cix + ui, 1 / rhoi, v0=zi)
+            zi = gi.prox(Cix + ui, 2 / rhoi, v0=zi)
             ui = ui + Cix - zi
             self.z_list[i] = zi
             self.u_list[i] = ui
