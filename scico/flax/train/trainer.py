@@ -432,22 +432,6 @@ class BasicFlaxTrainer:
 
         train_metrics: List[Any] = []
 
-        for step, batch in zip(range(step_offset, self.num_steps), self.train_dt_iter):
-            state, metrics = self.p_train_step(state, batch)
-            # Training metrics computed in step
-            train_metrics.append(metrics)
-            if step == step_offset:
-                self.log("Initial compilation completed.\n")
-            if (step + 1) % self.log_every_steps == 0:
-                # sync batch statistics across replicas
-                state = sync_batch_stats(state)
-                self.update_metrics(state, step, train_metrics, t0)
-                train_metrics = []
-            if (step + 1) % self.steps_per_checkpoint == 0 or step + 1 == self.num_steps:
-                # sync batch statistics across replicas
-                state = sync_batch_stats(state)
-                self.checkpoint(state)
-
         # Wait for finishing asynchronous execution
         jax.random.normal(jax.random.PRNGKey(0), ()).block_until_ready()
         # Close object for iteration stats if logging
@@ -470,7 +454,7 @@ class BasicFlaxTrainer:
 
         self.train_time = time.time() - t0
 
-        return dvar, self.itstat_object  # type: ignore
+        return dvar, self.itstat_object
 
     def update_metrics(self, state: TrainState, step: int, train_metrics: List[MetricsDict], t0):
         """Compute metrics for current model state.
