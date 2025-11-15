@@ -217,23 +217,13 @@ class ProximalADMM(ProximalADMMBase):
         c (array-like): constant :math:`\mb{c}`.
     """
 
-    def __init__(
-        self,
-        f: Functional,
-        g: Functional,
-        A: LinearOperator,
-        rho: float,
-        mu: float,
-        nu: float,
-        B: Optional[LinearOperator] = None,
-        c: Optional[Union[float, Array, BlockArray]] = None,
-        x0: Optional[Union[Array, BlockArray]] = None,
-        z0: Optional[Union[Array, BlockArray]] = None,
-        u0: Optional[Union[Array, BlockArray]] = None,
-        fast_dual_residual: bool = True,
-        **kwargs,
-    ):
-        r"""Initialize a :class:`ProximalADMM` object.
+    def __init__(self, f: Functional, g: Functional, A: LinearOperator, rho:
+        float, mu: float, nu: float, B: Optional[LinearOperator]=None, c:
+        Optional[Union[float, Array, BlockArray]]=None, x0: Optional[Union[
+        Array, BlockArray]]=None, z0: Optional[Union[Array, BlockArray]]=None,
+        u0: Optional[Union[Array, BlockArray]]=None, fast_dual_residual: bool=
+        True, **kwargs):
+        """Initialize a :class:`ProximalADMM` object.
 
         Args:
             f: Functional :math:`f` (usually a loss function).
@@ -244,12 +234,12 @@ class ProximalADMM(ProximalADMMBase):
             nu: Second algorithm parameter.
             B: Linear operator :math:`B` (if ``None``, :math:`B = -I`
                where :math:`I` is the identity operator).
-            c: Constant :math:`\mb{c}`. If ``None``, defaults to zero.
-            x0: Starting value for :math:`\mb{x}`. If ``None``, defaults
+            c: Constant :math:`\\mb{c}`. If ``None``, defaults to zero.
+            x0: Starting value for :math:`\\mb{x}`. If ``None``, defaults
                 to an array of zeros.
-            z0: Starting value for :math:`\mb{z}`. If ``None``, defaults
+            z0: Starting value for :math:`\\mb{z}`. If ``None``, defaults
                 to an array of zeros.
-            u0: Starting value for :math:`\mb{u}`. If ``None``, defaults
+            u0: Starting value for :math:`\\mb{u}`. If ``None``, defaults
                 to an array of zeros.
             fast_dual_residual: Flag indicating whether to use fast
                 approximation to the dual residual, or a slower but more
@@ -259,13 +249,11 @@ class ProximalADMM(ProximalADMMBase):
         """
         self.A: LinearOperator = A
         if B is None:
-            self.B = -Identity(self.A.output_shape, self.A.output_dtype)
-        else:
-            self.B = B
+            B = -Identity(A.output_shape, A.output_dtype)
+        self.B: LinearOperator = B
         if c is None:
-            self.c = 0.0
-        else:
-            self.c = c
+            c = snp.zeros(A.output_shape, dtype=A.output_dtype)
+        self.c: Union[float, Array, BlockArray] = c
 
         super().__init__(
             f,
@@ -273,12 +261,12 @@ class ProximalADMM(ProximalADMMBase):
             rho,
             mu,
             nu,
-            self.A.input_shape,
-            self.B.input_shape,
-            self.A.output_shape,
-            self.A.input_dtype,
-            self.B.input_dtype,
-            self.A.output_dtype,
+            A.input_shape,
+            B.input_shape,
+            A.output_shape,
+            A.input_dtype,
+            B.input_dtype,
+            A.output_dtype,
             x0=x0,
             z0=z0,
             u0=u0,
