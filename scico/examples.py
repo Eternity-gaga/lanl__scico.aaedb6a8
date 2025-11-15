@@ -579,7 +579,7 @@ def spnoise(
     return imgn
 
 
-def phase_diff(x: snp.Array, y: snp.Array) -> snp.Array:
+def phase_diff(x: snp.Array, y: snp.Array) ->snp.Array:
     """Distance between phase angles.
 
     Compute the distance between two arrays of phase angles, with
@@ -592,6 +592,6 @@ def phase_diff(x: snp.Array, y: snp.Array) -> snp.Array:
     Returns:
         Array of angular distances.
     """
-
-    mod = snp.mod(snp.abs(x - y), 2 * snp.pi)
-    return snp.minimum(mod, 2 * snp.pi - mod)
+    diff = y - x
+    wrapped_diff = (diff + snp.pi) % (2 * snp.pi) - snp.pi
+    return snp.abs(wrapped_diff)
