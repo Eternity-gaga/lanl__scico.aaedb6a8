@@ -585,28 +585,24 @@ class NonLinearPADMM(ProximalADMMBase):
         self.u = self.u + self.H(self.x, self.z)
 
     @staticmethod
-    def estimate_parameters(
-        H: Function,
-        x: Optional[Union[Array, BlockArray]] = None,
-        z: Optional[Union[Array, BlockArray]] = None,
-        factor: Optional[float] = 1.01,
-        maxiter: int = 100,
-        key: Optional[PRNGKey] = None,
-    ) -> Tuple[float, float]:
-        r"""Estimate `mu` and `nu` parameters of :class:`NonLinearPADMM`.
+    def estimate_parameters(H: Function, x: Optional[Union[Array, BlockArray]]=
+        None, z: Optional[Union[Array, BlockArray]]=None, factor: Optional[
+        float]=1.01, maxiter: int=100, key: Optional[PRNGKey]=None) ->Tuple[
+        float, float]:
+        """Estimate `mu` and `nu` parameters of :class:`NonLinearPADMM`.
 
         Find values of the `mu` and `nu` parameters of :class:`NonLinearPADMM`
         that respect the constraints
 
         .. math::
-           \mu > \norm{ J_x H(\mb{x}, \mb{z}) }_2^2 \quad \text{and} \quad
-           \nu > \norm{ J_z H(\mb{x}, \mb{z}) }_2^2 \;.
+           \\mu > \\norm{ J_x H(\\mb{x}, \\mb{z}) }_2^2 \\quad \\text{and} \\quad
+           \\nu > \\norm{ J_z H(\\mb{x}, \\mb{z}) }_2^2 \\;.
 
         Args:
             H: Constraint function :math:`H`.
-            x: Value of :math:`\mb{x}` at which to evaluate the Jacobian.
+            x: Value of :math:`\\mb{x}` at which to evaluate the Jacobian.
                If ``None``, defaults to an array of zeros.
-            z: Value of :math:`\mb{z}` at which to evaluate the Jacobian.
+            z: Value of :math:`\\mb{z}` at which to evaluate the Jacobian.
                If ``None``, defaults to an array of zeros.
             factor: Safety factor with which to multiply estimated
                operator norms to ensure strict inequality compliance. If
@@ -626,10 +622,18 @@ class NonLinearPADMM(ProximalADMMBase):
             x = snp.zeros(H.input_shapes[0], dtype=H.input_dtypes[0])
         if z is None:
             z = snp.zeros(H.input_shapes[1], dtype=H.input_dtypes[1])
-        Jx = H.jacobian(0, x, z)
-        Jz = H.jacobian(1, x, z)
+
+        # Define functions for computing Jacobian-vector products
+        def Jx(v):
+            return jvp(lambda x: H(x, z), (x,), (v,))[1]
+    
+        def Jz(v):
+            return jvp(lambda z: H(x, z), (z,), (v,))[1]
+
+        # Estimate operator norms
         mu = operator_norm(Jx, maxiter=maxiter, key=key) ** 2
         nu = operator_norm(Jz, maxiter=maxiter, key=key) ** 2
+
         if factor is None:
             return (mu, nu)
         else:
