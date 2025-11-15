@@ -284,10 +284,6 @@ class LineSearchStepSize(PGMStepSize):
             z = self.g_prox(v, gradv, L)
             fz = self.pgm.f(z)
             fquad = self.pgm.f_quad_approx(z, v, L)
-            if fz <= fquad:
-                break
-            else:
-                L *= self.gamma_u
             it += 1
         return L
 
