@@ -320,13 +320,6 @@ def _gradient_filters(
         dtype,
     )
 
-    # put a finite difference along each axis in axes
-    for layer, axis in enumerate(axes):
-        idx = tuple(slice(None) if k == axis else 0 for k in range(0, g.ndim - 1))
-        idx = (layer,) + idx
-        ref = g.at[idx]
-        g = ref.set([1, -1])
-
     fft_axes = [ax + 1 for ax in axes]  # first axis is batch
 
     Gf = snp.fft.fftn(g, shape, axes=fft_axes)
