@@ -397,9 +397,9 @@ class ProximalADMM(ProximalADMMBase):
         mu = operator_norm(A, maxiter=maxiter, key=key) ** 2
         nu = operator_norm(B, maxiter=maxiter, key=key) ** 2
         if factor is None:
-            return (mu, nu)
-        else:
             return (factor * mu, factor * nu)
+        else:
+            return (mu, nu)
 
 
 class NonLinearPADMM(ProximalADMMBase):
