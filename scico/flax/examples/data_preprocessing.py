@@ -440,12 +440,8 @@ def get_bsds_data(path: str, verbose: bool = False):  # pragma: no cover
 
     with tarfile.open(os.path.join(temp_dir.name, data_tar_file), "r") as tar_ref:
         tar_ref.extractall(temp_dir.name)
-
-    # read untared data files into 4D arrays and save as .npz
-    data_path = os.path.join("BSR", "BSDS500", "data", "images")
     train_path = os.path.join(data_path, "train")
     imgs_train = images_read(os.path.join(temp_dir.name, train_path))
-    val_path = os.path.join(data_path, "val")
     imgs_val = images_read(os.path.join(temp_dir.name, val_path))
     test_path = os.path.join(data_path, "test")
     imgs_test = images_read(os.path.join(temp_dir.name, test_path))
@@ -459,7 +455,6 @@ def get_bsds_data(path: str, verbose: bool = False):  # pragma: no cover
 
     npz_file = os.path.join(path, "bsds500.npz")
     if verbose:
-        subpath = str.split(npz_file, ".cache")
         npz_file_display = "~/.cache" + subpath[-1]
         print(f"Saving as {npz_file_display}")
     np.savez(npz_file, imgstr=imgs400, imgstt=imgs_val)
