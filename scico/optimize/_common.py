@@ -18,9 +18,8 @@ from scico.numpy import Array, BlockArray
 from scico.util import Timer
 
 
-def itstat_func_and_object(
-    itstat_fields: dict, itstat_attrib: List, itstat_options: Optional[dict] = None
-) -> Tuple[Callable, IterationStats]:
+def itstat_func_and_object(itstat_fields: dict, itstat_attrib: List,
+    itstat_options: Optional[dict]=None) ->Tuple[Callable, IterationStats]:
     """Iteration statistics initialization.
 
     Iteration statistics initialization steps common to all optimizer
@@ -47,24 +46,46 @@ def itstat_func_and_object(
         A tuple consisting of the statistics insertion function and the
         :class:`.diagnostics.IterationStats` object.
     """
-    # dynamically create itstat_func; see https://stackoverflow.com/questions/24733831
-    itstat_return = "return(" + ", ".join(["obj." + attr for attr in itstat_attrib]) + ")"
-    scope: Dict[str, Callable] = {}
-    exec("def itstat_func(obj): " + itstat_return, scope)
-
-    # determine itstat options and initialize IterationStats object
-    default_itstat_options: Dict[str, Union[dict, Callable, bool]] = {
+    # Default options for IterationStats
+    default_options = {
         "fields": itstat_fields,
-        "itstat_func": scope["itstat_func"],
-        "display": False,
+        "display": True,
     }
-    if itstat_options:
-        default_itstat_options.update(itstat_options)
-
-    itstat_insert_func: Callable = default_itstat_options.pop("itstat_func", None)  # type: ignore
-    itstat_object = IterationStats(**default_itstat_options)  # type: ignore
-
-    return itstat_insert_func, itstat_object
+    
+    # Update default options with any provided custom options
+    if itstat_options is not None:
+        default_options.update(itstat_options)
+    
+    # Create IterationStats object
+    itstat_object = IterationStats(**default_options)
+    
+    # Check if a custom itstat_func was provided in options
+    if itstat_options is not None and "itstat_func" in itstat_options:
+        itstat_func = itstat_options["itstat_func"]
+    else:
+        # Default function to collect statistics
+        def itstat_func(opt: Optimizer) -> tuple:
+            """Default iteration statistics function.
+            
+            Args:
+                opt: Optimizer object to collect statistics from.
+                
+            Returns:
+                Tuple of statistics values.
+            """
+            stats = []
+            for attr in itstat_attrib:
+                # Evaluate each attribute expression on the optimizer object
+                if attr.endswith('()'):
+                    # Handle method calls
+                    val = eval(f"opt.{attr[:-2]}()")
+                else:
+                    # Handle regular attributes
+                    val = eval(f"opt.{attr}")
+                stats.append(val)
+            return tuple(stats)
+    
+    return itstat_func, itstat_object
 
 
 class Optimizer:
