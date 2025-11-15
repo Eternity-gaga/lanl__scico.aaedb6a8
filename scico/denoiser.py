@@ -280,6 +280,15 @@ class DnCNN(FlaxMap):
                 )
 
         if x.ndim == 3:
+            if sigma is not None:
+                x = snp.stack([x, snp.ones_like(x) * sigma], -1)
+                x = x[np.newaxis, ...]
+
+            y = super().__call__(x)
+
+            if sigma is not None:
+                y = y[0, ..., 0]
+        else:
             y = snp.swapaxes(x, 0, -1)
 
             if sigma is not None:
@@ -291,16 +300,6 @@ class DnCNN(FlaxMap):
             y = super().__call__(y)
             # drop singleton axis and swap axes back to original positions
             y = snp.swapaxes(y[..., 0], 0, -1)
-
-        else:
-            if sigma is not None:
-                x = snp.stack([x, snp.ones_like(x) * sigma], -1)
-                x = x[np.newaxis, ...]
-
-            y = super().__call__(x)
-
-            if sigma is not None:
-                y = y[0, ..., 0]
 
         y = y.reshape(x_in_shape)
 
