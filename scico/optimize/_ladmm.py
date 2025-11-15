@@ -171,8 +171,6 @@ class LinearizedADMM(Optimizer):
         Returns:
             scalar: Value of the objective function.
         """
-        if (x is None) != (z is None):
-            raise ValueError("Both or neither of x and z must be supplied.")
         if x is None:
             x = self.x
             z = self.z
