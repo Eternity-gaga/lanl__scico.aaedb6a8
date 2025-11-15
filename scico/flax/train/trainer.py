@@ -197,33 +197,10 @@ class BasicFlaxTrainer:
         Args:
             config: Hyperparameter configuration.
         """
-
-        # Determine logging configuration
-        if "log" in config:
-            self.logflag: bool = config["log"]
-            if self.logflag:
-                self.itstat_object, self.itstat_insert_func = stats_obj()
-        else:
-            self.logflag = False
-
-        # Determine checkpointing configuration
-        if "workdir" in config:
-            self.workdir: str = config["workdir"]
-        else:
-            self.workdir = "./"
-
-        if "checkpointing" in config:
-            self.checkpointing: bool = config["checkpointing"]
-        else:
-            self.checkpointing = False
-
-        # Determine variable to return at end of training
-        if "return_state" in config:
-            # Returning Flax train state
-            self.return_state = config["return_state"]
-        else:
-            # Return model variables
-            self.return_state = False
+        self.logflag = config.get("logflag", False)
+        self.workdir = config.get("workdir", ".")
+        self.checkpointing = config.get("checkpointing", False)
+        self.return_state = config.get("return_state", False)
 
     def configure_training_functions(self, config: ConfigDict):
         """Construct training functions.
