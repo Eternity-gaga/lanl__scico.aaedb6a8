@@ -584,11 +584,6 @@ class FBlockCircularConvolveSolver(LinearSubproblemSolver):
                     "FBlockCircularConvolveSolver requires f to be a scico.loss.SquaredL2Loss; "
                     f"got {type(admm.f)}."
                 )
-            if not isinstance(admm.f.A, ComposedLinearOperator):
-                raise TypeError(
-                    "FBlockCircularConvolveSolver requires f.A to be a composition of Sum "
-                    f"and CircularConvolve linear operators; got {type(admm.f.A)}."
-                )
         super().internal_init(admm)
 
         assert isinstance(self.admm.f, SquaredL2Loss)
