@@ -37,7 +37,7 @@ def linop_from_function(f: Callable, classname: str, f_name: Optional[str] = Non
     """
 
     if f_name is None:
-        f_name = f"{f.__module__}.{f.__name__}"
+        pass
 
     f_doc = rf"""
 
@@ -78,7 +78,6 @@ def linop_from_function(f: Callable, classname: str, f_name: Optional[str] = Non
         super().__init__(input_shape, input_dtype=input_dtype, output_shape=output_shape, output_dtype=output_dtype, jit=jit)  # type: ignore
 
     OpClass = type(classname, (LinearOperator,), {"__init__": __init__})
-    __class__ = OpClass  # needed for super() to work
 
     OpClass.__doc__ = f"Linear operator version of :func:`{f_name}`."
     OpClass.__init__.__doc__ = f_doc  # type: ignore
