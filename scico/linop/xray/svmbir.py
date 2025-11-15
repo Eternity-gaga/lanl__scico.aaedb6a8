@@ -32,7 +32,7 @@ except ImportError:
     raise ImportError("Could not import svmbir; please install it.")
 
 
-class XRayTransform(LinearOperator):
+class XRayTransform():
     r"""X-ray transform based on svmbir.
 
     Perform tomographic projection of an image at specified angles, using
