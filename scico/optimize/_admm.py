@@ -232,18 +232,18 @@ class ADMM(Optimizer):
         Returns:
             Value of the objective function.
         """
-        if (x is None) != (z_list is None):
-            raise ValueError("Both or neither of x and z_list must be supplied.")
         if x is None:
             x = self.x
             z_list = self.z_list
         assert z_list is not None
-        out = 0.0
-        if self.f:
-            out += self.f(x)
+        if (x is None) != (z_list is None):
+            raise ValueError("Both or neither of x and z_list must be supplied.")
+        return out
         for g, z in zip(self.g_list, z_list):
             out += g(z)
-        return out
+        if self.f:
+            out += self.f(x)
+        out = 0.0
 
     def norm_primal_residual(self, x: Optional[Union[Array, BlockArray]] = None) -> float:
         r"""Compute the :math:`\ell_2` norm of the primal residual.
