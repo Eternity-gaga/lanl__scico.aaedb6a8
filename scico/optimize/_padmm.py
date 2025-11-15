@@ -217,6 +217,21 @@ class ProximalADMM(ProximalADMMBase):
         c (array-like): constant :math:`\mb{c}`.
     """
 
+    def step(self):
+        r"""Perform a single algorithm iteration.
+
+        Perform a single algorithm iteration.
+        """
+        proxarg = self.x - (1.0 / self.mu) * self.A.H(2.0 * self.u - self.u_old)
+        self.x = self.f.prox(proxarg, (1.0 / (self.rho * self.mu)), v0=self.x)
+        proxarg = self.z - (1.0 / self.nu) * self.B.H(
+            self.A(self.x) + self.B(self.z) - self.c + self.u
+        )
+        self.z_old = self.z
+        self.z = self.g.prox(proxarg, (1.0 / (self.rho * self.nu)), v0=self.z)
+        self.u_old = self.u
+        self.u = self.u + self.A(self.x) + self.B(self.z) - self.c
+
     def __init__(
         self,
         f: Functional,
@@ -340,21 +355,6 @@ class ProximalADMM(ProximalADMMBase):
         else:
             rsdl = self.A.H(self.B(self.z - self.z_old))
         return norm(rsdl)
-
-    def step(self):
-        r"""Perform a single algorithm iteration.
-
-        Perform a single algorithm iteration.
-        """
-        proxarg = self.x - (1.0 / self.mu) * self.A.H(2.0 * self.u - self.u_old)
-        self.x = self.f.prox(proxarg, (1.0 / (self.rho * self.mu)), v0=self.x)
-        proxarg = self.z - (1.0 / self.nu) * self.B.H(
-            self.A(self.x) + self.B(self.z) - self.c + self.u
-        )
-        self.z_old = self.z
-        self.z = self.g.prox(proxarg, (1.0 / (self.rho * self.nu)), v0=self.z)
-        self.u_old = self.u
-        self.u = self.u + self.A(self.x) + self.B(self.z) - self.c
 
     @staticmethod
     def estimate_parameters(
