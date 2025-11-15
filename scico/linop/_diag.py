@@ -261,12 +261,6 @@ class ScaledIdentity(Diagonal):
         N = self.input_size
         if ord is None or ord == "fro":
             return snp.abs(self._diagonal) * snp.sqrt(N)
-        elif ord == "nuc":
-            return snp.abs(self._diagonal) * N
-        elif ord in (-snp.inf, -1, -2, 1, 2, snp.inf):
-            return snp.abs(self._diagonal)
-        else:
-            raise ValueError(f"Invalid value {ord} for parameter ord.")
 
 
 class Identity(ScaledIdentity):
