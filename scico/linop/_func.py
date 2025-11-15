@@ -179,5 +179,13 @@ class Slice(LinearOperator):
             **kwargs,
         )
 
-    def _eval(self, x: snp.Array) -> snp.Array:
+    def _eval(self, x: snp.Array) ->snp.Array:
+        """Evaluate the linear operator on the input array.
+    
+        Args:
+            x: Input array to be sliced.
+        
+        Returns:
+            The sliced array.
+        """
         return x[self.idx]
