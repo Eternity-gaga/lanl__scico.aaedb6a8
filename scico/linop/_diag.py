@@ -120,11 +120,19 @@ class Diagonal(LinearOperator):
         return Diagonal(diagonal=self.diagonal / scalar)
 
     def __matmul__(self, other):
-        # self @ other
+        """Matrix multiplication of this :class:`Diagonal` with another operator or array.
+
+        Args:
+            other: Another :class:`Diagonal` operator or array/block array.
+
+        Returns:
+            Result of matrix multiplication as either a new :class:`Diagonal` operator
+            (when multiplying with another :class:`Diagonal`) or as an array/block array.
+        """
         if isinstance(other, Diagonal):
-            if self.shape == other.shape:
-                return Diagonal(diagonal=self.diagonal * other.diagonal)
-            raise ValueError(f"Shapes {self.shape} and {other.shape} do not match.")
+            if self.shape != other.shape:
+                raise ValueError(f"Shapes {self.shape} and {other.shape} do not match.")
+            return Diagonal(diagonal=self.diagonal * other.diagonal)
         else:
             return self(other)
 
