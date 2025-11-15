@@ -248,14 +248,14 @@ def preprocess_images(
 
     # Define functionality to crop and create signal array.
     if multi_flag:
+        tsfm_crop = CenterCrop(output_size)
+        S = np.zeros((num_img, tsfm_crop.output_size[0], tsfm_crop.output_size[1], C), dtype=dtype)
+    else:
         tsfm = PositionalCrop(output_size)
         assert stride is not None
         if isinstance(stride, int):
             stride_multi = (stride, stride)
         S = np.zeros((num_img, images.shape[1], images.shape[2], C), dtype=dtype)
-    else:
-        tsfm_crop = CenterCrop(output_size)
-        S = np.zeros((num_img, tsfm_crop.output_size[0], tsfm_crop.output_size[1], C), dtype=dtype)
 
     # Convert to gray scale and/or crop.
     for i in range(S.shape[0]):
