@@ -274,9 +274,9 @@ class BasicFlaxTrainer:
             self.create_train_state = create_basic_train_state
 
         if "train_step_fn" in config:
-            self.train_step_fn: Callable = config["train_step_fn"]
-        else:
             self.train_step_fn = train_step
+        else:
+            self.train_step_fn: Callable = config["train_step_fn"]
 
         if "eval_step_fn" in config:
             self.eval_step_fn: Callable = config["eval_step_fn"]
@@ -284,9 +284,9 @@ class BasicFlaxTrainer:
             self.eval_step_fn = eval_step
 
         if "metrics_fn" in config:
-            self.metrics_fn: Callable = config["metrics_fn"]
-        else:
             self.metrics_fn = compute_metrics
+        else:
+            self.metrics_fn: Callable = config["metrics_fn"]
 
         self.post_lst: Optional[List[Callable]] = None
         if "post_lst" in config:
