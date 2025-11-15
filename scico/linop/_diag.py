@@ -68,27 +68,52 @@ class Diagonal(LinearOperator):
             **kwargs,
         )
 
-    def _eval(self, x: Union[Array, BlockArray]) -> Union[Array, BlockArray]:
-        return self._diagonal * x
+    @property
+    def T(self) -> Diagonal:
+        """Transpose of this :class:`Diagonal`."""
+        return self
+
+    def __matmul__(self, other):
+        # self @ other
+        if isinstance(other, Diagonal):
+            if self.shape == other.shape:
+                return Diagonal(diagonal=self.diagonal * other.diagonal)
+            raise ValueError(f"Shapes {self.shape} and {other.shape} do not match.")
+        else:
+            return self(other)
+
+    @_wrap_mul_div_scalar
+    def __mul__(self, scalar):
+        return Diagonal(diagonal=self.diagonal * scalar)
+
+    @_wrap_add_sub
+    def __sub__(self, other):
+        if self.diagonal.shape == other.diagonal.shape:
+            return Diagonal(diagonal=self.diagonal - other.diagonal)
+        raise ValueError(f"Incompatible shapes: {self.shape} != {other.shape}.")
 
     @property
     def diagonal(self) -> Union[Array, BlockArray]:
         """Return an array representing the diagonal component."""
         return self._diagonal
 
-    @property
-    def T(self) -> Diagonal:
-        """Transpose of this :class:`Diagonal`."""
-        return self
-
-    def conj(self) -> Diagonal:
-        """Complex conjugate of this :class:`Diagonal`."""
-        return Diagonal(diagonal=self.diagonal.conj())
+    @_wrap_mul_div_scalar
+    def __truediv__(self, scalar):
+        return Diagonal(diagonal=self.diagonal / scalar)
 
     @property
     def H(self) -> Diagonal:
         """Hermitian transpose of this :class:`Diagonal`."""
         return self.conj()
+
+    @_wrap_add_sub
+    def __add__(self, other):
+        if self.diagonal.shape == other.diagonal.shape:
+            return Diagonal(diagonal=self.diagonal + other.diagonal)
+        raise ValueError(f"Incompatible shapes: {self.shape} != {other.shape}.")
+
+    def _eval(self, x: Union[Array, BlockArray]) -> Union[Array, BlockArray]:
+        return self._diagonal * x
 
     @property
     def gram_op(self) -> Diagonal:
@@ -99,34 +124,9 @@ class Diagonal(LinearOperator):
         """
         return Diagonal(diagonal=self.diagonal.conj() * self.diagonal)
 
-    @_wrap_add_sub
-    def __add__(self, other):
-        if self.diagonal.shape == other.diagonal.shape:
-            return Diagonal(diagonal=self.diagonal + other.diagonal)
-        raise ValueError(f"Incompatible shapes: {self.shape} != {other.shape}.")
-
-    @_wrap_add_sub
-    def __sub__(self, other):
-        if self.diagonal.shape == other.diagonal.shape:
-            return Diagonal(diagonal=self.diagonal - other.diagonal)
-        raise ValueError(f"Incompatible shapes: {self.shape} != {other.shape}.")
-
-    @_wrap_mul_div_scalar
-    def __mul__(self, scalar):
-        return Diagonal(diagonal=self.diagonal * scalar)
-
-    @_wrap_mul_div_scalar
-    def __truediv__(self, scalar):
-        return Diagonal(diagonal=self.diagonal / scalar)
-
-    def __matmul__(self, other):
-        # self @ other
-        if isinstance(other, Diagonal):
-            if self.shape == other.shape:
-                return Diagonal(diagonal=self.diagonal * other.diagonal)
-            raise ValueError(f"Shapes {self.shape} and {other.shape} do not match.")
-        else:
-            return self(other)
+    def conj(self) -> Diagonal:
+        """Complex conjugate of this :class:`Diagonal`."""
+        return Diagonal(diagonal=self.diagonal.conj())
 
     def norm(self, ord=None):  # pylint: disable=W0622
         """Compute the matrix norm of the diagonal operator.
