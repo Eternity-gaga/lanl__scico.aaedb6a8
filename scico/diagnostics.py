@@ -182,13 +182,6 @@ class IterationStats:
         in an appropriate state when overwriting is active with a display
         period other than unity.
         """
-        if (
-            self.display
-            and self.overwrite
-            and self.period > 1
-            and (len(self.iterations) - self.period_offset) % self.period
-        ):
-            print()
 
     def history(self, transpose: bool = False):
         """Retrieve record of all inserted iterations.
