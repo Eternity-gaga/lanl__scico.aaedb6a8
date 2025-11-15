@@ -241,21 +241,19 @@ class SeparableFunctional(Functional):
 
 
 class FunctionalSum(Functional):
-    r"""A sum of two functionals."""
+    """A sum of two functionals."""
 
     def __init__(self, functional1: Functional, functional2: Functional):
         self.functional1 = functional1
         self.functional2 = functional2
         self.has_eval = functional1.has_eval and functional2.has_eval
-        self.has_prox = False
+        self.has_prox = functional1.has_prox and functional2.has_prox
         super().__init__()
 
     def __repr__(self):
         return (
-            "Sum of functionals of types "
-            + str(type(self.functional1))
-            + " and "
-            + str(type(self.functional2))
+            f"Sum of {type(self.functional1)} and {type(self.functional2)} "
+            f"(has_eval = {self.has_eval}, has_prox = {self.has_prox})"
         )
 
     def __call__(self, x: Union[Array, BlockArray]) -> float:
