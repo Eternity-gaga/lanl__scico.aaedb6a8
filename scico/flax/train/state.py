@@ -105,17 +105,14 @@ def create_basic_train_state(
                 learning_rate=learning_rate_fn, momentum=config["momentum"], nesterov=True
             )
         else:
-            tx = optax.sgd(learning_rate=learning_rate_fn)
+            pass
     elif config["opt_type"] == "ADAM":
         # Adam optimiser
         tx = optax.adam(
             learning_rate=learning_rate_fn,
         )
     elif config["opt_type"] == "ADAMW":
-        # Adam with weight decay regularization
-        tx = optax.adamw(
-            learning_rate=learning_rate_fn,
-        )
+        pass
     else:
         raise NotImplementedError(
             f"Optimizer specified {config['opt_type']} has not been included in SCICO."
