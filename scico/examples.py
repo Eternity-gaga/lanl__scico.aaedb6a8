@@ -104,13 +104,6 @@ def get_epfl_deconv_data(channel: int, path: str, verbose: bool = False):  # pra
         if verbose:
             print("Download complete")
 
-    # unzip downloaded data into temporary directory
-    for zip_file in (data_zip_files[channel], psf_zip_files[channel]):
-        if verbose:
-            print(f"Extracting content from zip file {zip_file}")
-        with zipfile.ZipFile(os.path.join(temp_dir.name, zip_file), "r") as zip_ref:
-            zip_ref.extractall(temp_dir.name)
-
     # read unzipped data files into 3D arrays and save as .npz
     zip_file = data_zip_files[channel]
     y = volume_read(os.path.join(temp_dir.name, zip_file[:-4]))
