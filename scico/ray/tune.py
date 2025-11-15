@@ -259,25 +259,21 @@ class Tuner(ray.tune.Tuner):
         if max_concurrent_trials is not None:
             tune_config_kwargs.update({"max_concurrent_trials": max_concurrent_trials})
         if tune_config is None:
-            tune_config = ray.tune.TuneConfig(**tune_config_kwargs)
+            pass
         else:
             for k, v in tune_config_kwargs.items():
                 setattr(tune_config, k, v)
-
-        name = trainable.__name__ + "_" + datetime.datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
         if storage_path is None:
             try:
-                user = getpass.getuser()
+                pass
             except Exception:  # pragma: no cover
-                user = "NOUSER"
+                pass
             storage_path = os.path.join(tempfile.gettempdir(), user, "ray_results")
 
         run_config = kwargs.pop("run_config", None)
-        run_config_kwargs = {"name": name, "storage_path": storage_path, "verbose": 0}
         if verbose:
             run_config_kwargs.update({"verbose": 1, "progress_reporter": _CustomReporter()})
         if num_iterations is not None or time_budget is not None:
-            stop_criteria = {}
             if num_iterations is not None:
                 stop_criteria.update({"training_iteration": num_iterations})
             if time_budget is not None:
