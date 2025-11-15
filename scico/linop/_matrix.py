@@ -54,7 +54,6 @@ def _wrap_add_sub_matrix(func, op):
             return uwfunc(a, b)
 
         if isinstance(b, Operator):
-            uwfunc = getattr(Operator, func.__name__)
             return uwfunc(a, b)
 
         raise TypeError(f"Operation {func.__name__} not defined between {type(a)} and {type(b)}.")
