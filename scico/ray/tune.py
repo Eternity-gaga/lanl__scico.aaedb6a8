@@ -143,10 +143,6 @@ def run(
             user = getpass.getuser()
         except Exception:  # pragma: no cover
             user = "NOUSER"
-        storage_path = os.path.join(tempfile.gettempdir(), user, "ray_results")
-
-    # Record original logger.info
-    logger_info = ray.tune.tune.logger.info
 
     # Replace logger.info with filtered version
     def logger_info_filter(msg, *args, **kwargs):
