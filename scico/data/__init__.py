@@ -52,7 +52,7 @@ def kodim23(asfloat: bool = False) -> snp.Array:
     return _imread("kodim23.png", asfloat=asfloat)
 
 
-def _flax_data_path(filename: str) -> str:
+def _flax_data_path(filename: str) ->str:
     """Get the full filename of a flax data file.
 
     Args:
@@ -61,5 +61,4 @@ def _flax_data_path(filename: str) -> str:
     Returns:
        Full filename, with path, of data file.
     """
-
-    return os.path.join(os.path.dirname(__file__), "flax", filename)
+    return os.path.join(os.path.dirname(__file__), "flax_data", filename)
