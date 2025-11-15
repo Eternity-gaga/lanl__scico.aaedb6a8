@@ -89,9 +89,9 @@ class DualTVLoss(loss.Loss):
         super().__init__(y=y, A=A, scale=1.0)
         self.lmbda = lmbda
 
-    def __call__(self, x: Union[Array, BlockArray]) -> float:
-        xint = self.y - self.lmbda * self.A(x)
-        return -1.0 * self.functional(xint - jnp.clip(xint, 0.0, 1.0)) + self.functional(xint)
+    def __call__(self, x: Union[Array, BlockArray]) ->float:
+        """TODO: Implement this function"""
+        return self.functional(self.y - self.lmbda * self.A(x))
 
 
 """
