@@ -114,8 +114,6 @@ def linear_adjoint(fun: Callable, *primals) -> Callable:
         _primals = tree_map(jax.numpy.conj, primals)
         _fun = conj_fun
     elif jnp.iscomplexobj(fun(*primals)):
-        # fun is from R -> C
-        _primals = primals
         _fun = conj_fun
     else:
         # fun is R->R
