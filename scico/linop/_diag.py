@@ -247,7 +247,7 @@ class ScaledIdentity(Diagonal):
                     input_dtype=self.input_dtype,
                 )
             else:
-                return Diagonal(diagonal=self._diagonal * other.diagonal)
+                return Diagonal(diagonal=other.diagonal * self._diagonal)
         else:
             return self(other)
 
