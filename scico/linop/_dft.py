@@ -22,7 +22,7 @@ from scico.typing import Shape
 from ._linop import LinearOperator
 
 
-class DFT(LinearOperator):
+class DFT():
     r"""Multi-dimensional discrete Fourier transform."""
 
     def __init__(
