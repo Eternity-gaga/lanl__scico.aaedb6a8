@@ -255,7 +255,7 @@ class Timer:
             if self.t0[lbl] is None:
                 self.t0[lbl] = t
 
-    def stop(self, labels: Optional[Union[str, List[str]]] = None):
+    def stop(self, labels: Optional[Union[str, List[str]]]=None):
         """Stop specified timer(s).
 
         Args:
@@ -265,9 +265,6 @@ class Timer:
                is equal to the string specified by the `all_label`
                parameter of :meth:`__init__`, stop all timers.
         """
-
-        # Get current time
-        t = timer()
         # Default label is self.default_label
         if labels is None:
             labels = self.default_label
@@ -276,20 +273,20 @@ class Timer:
         if labels == self.all_label:
             labels = list(self.t0.keys())
         elif not isinstance(labels, (list, tuple)):
-            labels = [
-                labels,
-            ]
+            labels = [labels]
+    
+        # Get current time
+        t = timer()
+    
         # Iterate over specified label(s)
         for lbl in labels:
             if lbl not in self.t0:
                 raise KeyError(f"Unrecognized timer key {lbl}.")
-            # If self.t0[lbl] is None, the corresponding timer is
-            # already stopped, so no action is required
+            # If timer is running (start time is not None)
             if self.t0[lbl] is not None:
-                # Increment time accumulator from the elapsed time
-                # since most recent start call
-                self.td[lbl] += t - self.t0[lbl]  # type: ignore
-                # Set start time to None to indicate timer is not running
+                # Add elapsed time to accumulated time
+                self.td[lbl] += t - self.t0[lbl]
+                # Set start time to None to indicate timer is stopped
                 self.t0[lbl] = None
 
     def reset(self, labels: Optional[Union[str, List[str]]] = None):
