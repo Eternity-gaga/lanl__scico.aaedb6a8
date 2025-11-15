@@ -49,41 +49,6 @@ class Loss(functional.Functional):
     the loss functional.
     """
 
-    def __init__(
-        self,
-        y: Union[Array, BlockArray],
-        A: Optional[Union[Callable, operator.Operator]] = None,
-        f: Optional[functional.Functional] = None,
-        scale: float = 1.0,
-    ):
-        r"""
-        Args:
-            y: Measurement.
-            A: Forward operator. Defaults to ``None``, in which case
-               `self.A` is a :class:`.Identity` with input shape
-               and dtype determined by the shape and dtype of `y`.
-            f: Functional :math:`f`. If defined, the loss function is
-               :math:`\alpha f(\mb{y} - A(\mb{x}))`. If ``None``, then
-               :meth:`__call__` and :meth:`prox` (where appropriate) must
-               be defined in a derived class.
-            scale: Scaling parameter. Default: 1.0.
-        """
-        self.y = y
-        if A is None:
-            # y and x must have same shape
-            A = linop.Identity(input_shape=self.y.shape, input_dtype=self.y.dtype)  # type: ignore
-        self.A = A
-        self.f = f
-        self.scale = scale
-
-        # Set functional-specific flags
-        self.has_eval = True
-        if self.f is not None and isinstance(self.A, linop.Identity):
-            self.has_prox = True
-        else:
-            self.has_prox = False
-        super().__init__()
-
     def __call__(self, x: Union[Array, BlockArray]) -> float:
         r"""Evaluate this loss at point :math:`\mb{x}`.
 
