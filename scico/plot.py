@@ -70,7 +70,7 @@ def _attach_keypress(fig, scaling=1.1):
         if event.key == "q":
             plt.close(fig)
         elif event.key == "e":
-            fig.set_size_inches(scaling * fig.get_size_inches(), forward=True)
+            fig.set_size_inches(fig.get_size_inches() * scaling, forward=True)
         elif event.key == "c":
             fig.set_size_inches(fig.get_size_inches() / scaling, forward=True)
 
