@@ -519,6 +519,26 @@ class SquaredL2SquaredAbsLoss(Loss):
     is non-convex (Sec. 3) :cite:`soulez-2016-proximity`.
     """
 
+    def __call__(self, x: Union[Array, BlockArray]) -> float:
+        return self.scale * snp.sum(
+            self.W.diagonal * snp.abs(self.y - snp.abs(self.A(x)) ** 2) ** 2
+        )
+
+    def prox(
+        self, v: Union[Array, BlockArray], lam: float = 1.0, **kwargs
+    ) -> Union[Array, BlockArray]:
+        if not self.has_prox:
+            raise NotImplementedError(f"Method prox is not implemented.")
+
+        𝛼 = lam * 4.0 * self.scale * self.W.diagonal
+        𝛽 = snp.abs(v)
+        p = no_nan_divide(1.0 - 𝛼 * self.y, 𝛼)
+        q = no_nan_divide(-𝛽, 𝛼)
+        r = _dep_cubic_root(p, q)
+        φ = snp.where(𝛽 > 0, v / snp.abs(v), 1.0)
+        x = snp.where(𝛼 > 0, r * φ, v)
+        return x
+
     def __init__(
         self,
         y: Union[Array, BlockArray],
@@ -548,23 +568,3 @@ class SquaredL2SquaredAbsLoss(Loss):
 
         if isinstance(self.A, linop.Identity) and snp.all(y >= 0):
             self.has_prox = True
-
-    def __call__(self, x: Union[Array, BlockArray]) -> float:
-        return self.scale * snp.sum(
-            self.W.diagonal * snp.abs(self.y - snp.abs(self.A(x)) ** 2) ** 2
-        )
-
-    def prox(
-        self, v: Union[Array, BlockArray], lam: float = 1.0, **kwargs
-    ) -> Union[Array, BlockArray]:
-        if not self.has_prox:
-            raise NotImplementedError(f"Method prox is not implemented.")
-
-        𝛼 = lam * 4.0 * self.scale * self.W.diagonal
-        𝛽 = snp.abs(v)
-        p = no_nan_divide(1.0 - 𝛼 * self.y, 𝛼)
-        q = no_nan_divide(-𝛽, 𝛼)
-        r = _dep_cubic_root(p, q)
-        φ = snp.where(𝛽 > 0, v / snp.abs(v), 1.0)
-        x = snp.where(𝛼 > 0, r * φ, v)
-        return x
