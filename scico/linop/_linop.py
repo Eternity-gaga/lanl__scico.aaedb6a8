@@ -105,8 +105,6 @@ def _wrap_add_sub(func: Callable) -> Callable:
                 # base of two classes that do not have an ancestor-descendant
                 # relationship is either Operator or LinearOperator.
                 if isinstance(b, LinearOperator):
-                    # LinearOperator + LinearOperator -> LinearOperator
-                    uwfunc = getattr(LinearOperator, func.__name__)._unwrapped
                     return uwfunc(a, b)
                 # LinearOperator + Operator -> Operator (access to the function
                 # definition differs from that for LinearOperator because
