@@ -83,11 +83,6 @@ class BasicFlaxTrainer:
                 labels).
             variables0: Optional initial state of model parameters.
         """
-        # Configure seed
-        if "seed" not in config:
-            key = jax.random.PRNGKey(0)
-        else:
-            key = jax.random.PRNGKey(config["seed"])
         # Split seed for data iterators and model initialization
         key1, key2 = jax.random.split(key)
 
