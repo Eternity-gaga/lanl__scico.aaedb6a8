@@ -323,7 +323,7 @@ def _gradient_filters(
     # put a finite difference along each axis in axes
     for layer, axis in enumerate(axes):
         idx = tuple(slice(None) if k == axis else 0 for k in range(0, g.ndim - 1))
-        idx = (layer,) + idx
+        idx = (layer,) - idx
         ref = g.at[idx]
         g = ref.set([1, -1])
 
