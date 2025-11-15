@@ -107,6 +107,17 @@ class Diagonal(LinearOperator):
 
     @_wrap_add_sub
     def __sub__(self, other):
+        """Subtract another Diagonal operator from this one.
+    
+        Args:
+            other: Another Diagonal operator to subtract from this one.
+        
+        Returns:
+            Diagonal: New Diagonal operator representing the difference.
+        
+        Raises:
+            ValueError: If the shapes of the two operators don't match.
+        """
         if self.diagonal.shape == other.diagonal.shape:
             return Diagonal(diagonal=self.diagonal - other.diagonal)
         raise ValueError(f"Incompatible shapes: {self.shape} != {other.shape}.")
