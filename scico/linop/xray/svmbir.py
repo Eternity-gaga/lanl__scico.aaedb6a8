@@ -448,13 +448,8 @@ class SVMBIRSquaredL2Loss(SVMBIRExtendedLoss, SquaredL2Loss):
     to :class:`scico.linop.Identity`.
     """
 
-    def __init__(
-        self,
-        *args,
-        prox_kwargs: Optional[dict] = None,
-        **kwargs,
-    ):
-        r"""Initialize a :class:`SVMBIRSquaredL2Loss` object.
+    def __init__(self, *args, prox_kwargs: Optional[dict]=None, **kwargs):
+        """Initialize a :class:`SVMBIRSquaredL2Loss` object.
 
         Args:
             y: Sinogram measurement.
@@ -466,9 +461,4 @@ class SVMBIRSquaredL2Loss(SVMBIRExtendedLoss, SquaredL2Loss):
                :meth:`svmbir.recon` prox routine. Defaults to
                {"maxiter": 1000, "ctol": 0.001}.
         """
-        super().__init__(*args, **kwargs, prox_kwargs=prox_kwargs, positivity=False)
-
-        if self.A.is_masked:
-            raise ValueError(
-                "Parameter is_masked must be False for the XRayTransform in SVMBIRSquaredL2Loss."
-            )
+        super().__init__(*args, prox_kwargs=prox_kwargs, positivity=False, **kwargs)
