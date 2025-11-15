@@ -359,7 +359,7 @@ class LinearOperator(Operator):
         )
 
     @property
-    def H(self) -> LinearOperator:
+    def H(self) ->LinearOperator:
         """Hermitian transpose of this :class:`LinearOperator`.
 
         Return a new :class:`LinearOperator` that is the Hermitian
@@ -374,14 +374,9 @@ class LinearOperator(Operator):
 
         For the non-conjugate transpose, see :meth:`.T`.
         """
-        return LinearOperator(
-            input_shape=self.output_shape,
-            output_shape=self.input_shape,
-            eval_fn=self.adj,
-            adj_fn=self.__call__,
-            input_dtype=self.output_dtype,
-            output_dtype=self.input_dtype,
-        )
+        if is_complex_dtype(self.input_dtype):
+            return self.conj().T
+        return self.T
 
     def conj(self) -> LinearOperator:
         """Complex conjugate of this :class:`LinearOperator`.
