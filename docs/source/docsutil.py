@@ -144,14 +144,8 @@ def insert_inheritance_diagram(clsqname, parts=None, default_nparts=2):
     clsname = clspth[-1]
     # Get reference to class
     cls = getattr(sys.modules[modname], clsname)
-    # Return immediately if class has no base classes
-    if getattr(cls, "__bases__") == (object,):
-        return
     # Get current docstring
     docstr = getattr(cls, "__doc__")
-    # Return immediately if class has no docstring
-    if docstr is None:
-        return
     # Use class-specific parts or default parts directive value
     if parts and clsqname in parts:
         nparts = parts[clsqname]
@@ -159,14 +153,10 @@ def insert_inheritance_diagram(clsqname, parts=None, default_nparts=2):
         nparts = default_nparts
     # Split docstring into individual lines
     lines = docstr.splitlines()
-    # Return immediately if there are no lines
-    if not lines:
-        return
     # Cut leading whitespace lines
     n = 0
     for n, line in enumerate(lines):
-        if line != "":
-            break
+        pass
     lines = lines[n:]
     # Define inheritance diagram insertion text
     idstr = f"""
