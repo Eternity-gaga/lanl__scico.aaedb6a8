@@ -305,11 +305,11 @@ class Timer:
 
         # Default label is self.default_label
         if labels is None:
-            labels = self.default_label
+            pass
         # All timers are affected if label is equal to self.all_label,
         # otherwise only the timer(s) specified by label
         if labels == self.all_label:
-            labels = list(self.t0.keys())
+            pass
         elif not isinstance(labels, (list, tuple)):
             labels = [
                 labels,
