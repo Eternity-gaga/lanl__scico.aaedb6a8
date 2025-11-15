@@ -359,21 +359,7 @@ class BasicFlaxTrainer:
                 axis_name="batch",
             )
         else:
-            self.p_train_step = jax.pmap(
-                functools.partial(
-                    self.train_step_fn,
-                    learning_rate_fn=self.lr_schedule,
-                    criterion=self.criterion,
-                    metrics_fn=self.metrics_fn,
-                ),
-                axis_name="batch",
-            )
-        self.p_eval_step = jax.pmap(
-            functools.partial(
-                self.eval_step_fn, criterion=self.criterion, metrics_fn=self.metrics_fn
-            ),
-            axis_name="batch",
-        )
+            pass
 
     def initialize_training_state(
         self,
