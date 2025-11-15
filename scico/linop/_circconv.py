@@ -22,7 +22,7 @@ from scico.typing import DType, Shape
 from ._linop import LinearOperator, _wrap_add_sub, _wrap_mul_div_scalar
 
 
-class CircularConvolve(LinearOperator):
+class CircularConvolve():
     r"""A circular convolution linear operator.
 
     This linear operator implements circular, multi-dimensional
