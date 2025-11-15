@@ -386,26 +386,26 @@ class HuberNorm(Functional):
     has_eval = True
     has_prox = True
 
-    def __init__(self, delta: float = 1.0, separable: bool = True):
-        r"""
+    def __init__(self, delta: float=1.0, separable: bool=True):
+        """
         Args:
-            delta: Huber function parameter :math:`\delta`.
+            delta: Huber function parameter :math:`\\delta`.
             separable: Flag indicating whether to compute separable or
                non-separable form.
         """
         self.delta = delta
         self.separable = separable
-
+    
         if separable:
             self._call = self._call_sep
             self._prox = self._prox_sep
+            self._call_lt_branch = lambda x: 0.5 * x**2
+            self._call_gt_branch = lambda x: self.delta * (x - (self.delta / 2.0))
         else:
-            self._call_lt_branch = lambda xl2: 0.5 * xl2**2
-            self._call_gt_branch = lambda xl2: self.delta * (xl2 - self.delta / 2.0)
             self._call = self._call_nonsep
             self._prox = self._prox_nonsep
-
-        super().__init__()
+            self._call_lt_branch = lambda x: 0.5 * x**2
+            self._call_gt_branch = lambda x: self.delta * (x - (self.delta / 2.0))
 
     def _call_sep(self, x: Union[Array, BlockArray]) -> float:
         xabs = snp.abs(x)
