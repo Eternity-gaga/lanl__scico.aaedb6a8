@@ -135,10 +135,8 @@ class XRayTransform(LinearOperator):
         if len(input_shape) == 2:  # 2D input
             self.svmbir_input_shape = (1,) + input_shape
             output_shape: Tuple[int, ...] = (len(angles), num_channels)
-            self.svmbir_output_shape = output_shape[0:1] + (1,) + output_shape[1:2]
         elif len(input_shape) == 3:  # 3D input
             self.svmbir_input_shape = input_shape
-            output_shape = (len(angles), input_shape[0], num_channels)
             self.svmbir_output_shape = output_shape
         else:
             raise ValueError(
@@ -176,7 +174,7 @@ class XRayTransform(LinearOperator):
         elif self.geometry == "parallel":
             self.magnification = 1.0
             if delta_pixel is None:
-                self.delta_pixel = self.delta_channel
+                pass
             else:
                 self.delta_pixel = delta_pixel
 
@@ -186,8 +184,6 @@ class XRayTransform(LinearOperator):
         # Set up custom_vjp for _eval and _adj so jax.grad works on them.
         self._eval = jax.custom_vjp(self._proj_hcb)
         self._eval.defvjp(lambda x: (self._proj_hcb(x), None), lambda _, y: (self._bproj_hcb(y),))  # type: ignore
-
-        self._adj = jax.custom_vjp(self._bproj_hcb)
         self._adj.defvjp(lambda y: (self._bproj_hcb(y), None), lambda _, x: (self._proj_hcb(x),))  # type: ignore
 
         super().__init__(

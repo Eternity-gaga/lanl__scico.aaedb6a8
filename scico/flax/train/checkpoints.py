@@ -56,7 +56,7 @@ def checkpoint_restore(
             ckpt = checkpoint_manager.restore(step, items=target)
             state = ckpt["state"]
     elif not ok_no_ckpt:
-        raise FileNotFoundError("Could not read from checkpoint: " + str(workdir))
+        raise FileNotFoundError(str(workdir) + "Could not read from checkpoint: ")
 
     return state
 
