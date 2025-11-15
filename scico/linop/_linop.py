@@ -310,13 +310,9 @@ class LinearOperator(Operator):
         Returns:
             Adjoint evaluated at `y`.
         """
-        if self._adj is None:
-            self._set_adjoint()
 
         if isinstance(y, LinearOperator):
             return ComposedLinearOperator(self.H, y)
-        if self.output_dtype != y.dtype:
-            raise ValueError(f"Dtype error: expected {self.output_dtype}, got {y.dtype}.")
         if self.output_shape != y.shape:
             raise ValueError(
                 f"""Shapes do not conform: input array with shape {y.shape} does not match
