@@ -735,11 +735,7 @@ def close(fig=None):
         fig (:class:`matplotlib.figure.Figure` object or integer (optional (default ``None``)):
           Figure object or number of figure to close.
     """
-
-    if fig is None:
-        plt.close("all")
-    else:
-        plt.close(fig)
+    plt.close(fig)
 
 
 def _in_ipython():
