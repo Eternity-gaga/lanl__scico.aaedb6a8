@@ -186,9 +186,8 @@ output_dtype   : {self.output_dtype}
         F = self.slice(index, *fix_args)
         return F.jvp(var_arg, v)
 
-    def vjp(
-        self, index: int, *args: Union[Array, BlockArray], conjugate: Optional[bool] = True
-    ) -> Tuple[Tuple[Any, ...], Callable]:
+    def vjp(self, index: int, *args: Union[Array, BlockArray], conjugate:
+        Optional[bool]=True) ->Tuple[Tuple[Any, ...], Callable]:
         """Vector-Jacobian product with respect to a single parameter.
 
         Compute a vector-Jacobian product with respect to a single
@@ -208,7 +207,7 @@ output_dtype   : {self.output_dtype}
            vector-Jacobian product.
         """
         var_arg = args[index]
-        fix_args = args[0:index] + args[(index + 1) :]
+        fix_args = args[0:index] + args[(index + 1):]
         F = self.slice(index, *fix_args)
         return F.vjp(var_arg, conjugate=conjugate)
 
