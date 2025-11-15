@@ -31,77 +31,37 @@ from ._norm import L1Norm, L21Norm
 
 
 class TVNorm(Functional):
-    r"""Generic total variation (TV) norm.
+    """Generic total variation (TV) norm.
 
     Generic total variation (TV) norm with approximation of the scaled
     proximal operator :cite:`kamilov-2016-parallel`
     :cite:`kamilov-2016-minimizing`.
     """
-
     has_eval = True
     has_prox = True
 
-    def __init__(
-        self,
-        norm: Functional,
-        circular: bool = True,
-        axes: Optional[Axes] = None,
-        input_shape: Optional[Shape] = None,
-        input_dtype: DType = snp.float32,
-    ):
-        """
-        While initializers for :class:`.Functional` objects typically do
-        not take `input_shape` and `input_dtype` parameters, they are
-        included here because methods :meth:`__call__` and :meth:`prox`
-        require instantiation of some :class:`.LinearOperator` objects,
-        which do take these parameters. If these parameters are not
-        provided on intialization of a :class:`TVNorm` object, then
-        creation of the required :class:`.LinearOperator` objects is
-        deferred until these methods are called, which can result in
-        `JAX tracer <https://jax.readthedocs.io/en/latest/notebooks/thinking_in_jax.html#jit-mechanics-tracing-and-static-variables>`__
-        errors when they are components of a jitted function.
-
-        Args:
-            norm: Norm functional from which the TV norm is composed.
-            circular: Flag indicating use of circular boundary conditions.
-            axes: Axis or axes over which to apply finite difference
-                operator. If not specified, or ``None``, differences are
-                evaluated along all axes.
-            input_shape: Shape of input arrays of :meth:`__call__` and
-                :meth:`prox`.
-            input_dtype: `dtype` of input arrays of :meth:`__call__` and
-                :meth:`prox`.
-        """
+    def __init__(self, norm: Functional, circular: bool=True, axes:
+        Optional[Axes]=None, input_shape: Optional[Shape]=None, input_dtype:
+        DType=snp.float32):
         self.norm = norm
         self.circular = circular
         self.axes = axes
-        self.G: Optional[LinearOperator] = None
-        self.WP: Optional[LinearOperator] = None
-        self.prox_ndims: Optional[int] = None
-        self.prox_slice: Optional[Tuple] = None
+        self.input_shape = input_shape
+        self.input_dtype = input_dtype
+        self._call_op = None
+        self._prox_ops = None
 
-        if input_shape is not None:
-            self.G = self._call_operator(input_shape, input_dtype)
-            self.WP, self.CWT, self.prox_ndims, self.prox_slice = self._prox_operators(
-                input_shape, input_dtype
-            )
-
-    def _call_operator(self, input_shape: Shape, input_dtype: DType) -> LinearOperator:
+    def _call_operator(self, input_shape: Shape, input_dtype: DType
+        ) ->LinearOperator:
         """Construct operator required by __call__ method."""
-        G = FiniteDifference(
-            input_shape,
+        return FiniteDifference(
+            input_shape=input_shape,
             input_dtype=input_dtype,
-            axes=self.axes,
             circular=self.circular,
-            # For non-circular boundary conditions, zero-pad to the right
-            # for equivalence with boundary conditions implemented in the
-            # prox calculation.
-            append=None if self.circular else 0,
-            jit=True,
+            axes=self.axes,
         )
-        return G
 
-    def __call__(self, x: Array) -> float:
+    def __call__(self, x: Array) ->float:
         """Compute the TV norm of an array.
 
         Args:
@@ -110,122 +70,82 @@ class TVNorm(Functional):
         Returns:
               TV norm of `x`.
         """
-        if self.G is None or self.G.shape[1] != x.shape:
-            self.G = self._call_operator(x.shape, x.dtype)
-        return self.norm(self.G @ x)
+        if self._call_op is None:
+            self._call_op = self._call_operator(x.shape, x.dtype)
+        return self.norm(self._call_op(x))
 
-    def _prox_operators(
-        self, input_shape: Shape, input_dtype: DType
-    ) -> Tuple[LinearOperator, LinearOperator, int, Tuple]:
+    def _prox_operators(self, input_shape: Shape, input_dtype: DType) ->Tuple[
+        LinearOperator, LinearOperator, int, Tuple]:
         """Construct operators required by prox method."""
-        axes = normalize_axes(self.axes, input_shape)
-        ndims = len(axes)
-        w_input_shape = (
-            # circular boundary: shape of input array
-            input_shape
-            if self.circular
-            # non-circular boundary: shape of input array on non-differenced
-            #    axes and one greater for axes that are differenced
-            else tuple([s + 1 if i in axes else s for i, s in enumerate(input_shape)])  # type: ignore
+        C = FiniteDifference(
+            input_shape=input_shape,
+            input_dtype=input_dtype,
+            circular=self.circular,
+            axes=self.axes,
         )
-        W = HaarTransform(w_input_shape, input_dtype=input_dtype, axes=axes, jit=True)
-        if self.circular:
-            # slice selecting highpass component of shift-invariant Haar transform
-            slce = snp.s_[:, 1]
-            # No boundary extension, so fused extend and forward transform, and fused
-            # adjoint transform and crop are just forward and adjoint respectively.
-            WP, CWT = W, W.T
-        else:
-            # slice selecting non-boundary region of highpass component of
-            # shift-invariant Haar transform
-            slce = (
-                snp.s_[:],
-                snp.s_[1],
-            ) + tuple(
-                [snp.s_[:-1] if i in axes else snp.s_[:] for i, s in enumerate(input_shape)]
-            )  # type: ignore
-            # Replicate-pad to the right (resulting in a zero after finite differencing)
-            # on all axes subject to finite differencing.
-            pad_width = [(0, 1) if i in axes else (0, 0) for i, s in enumerate(input_shape)]  # type: ignore
-            P = Pad(input_shape, pad_width=pad_width, mode="edge", jit=True)
-            # fused boundary extend and forward transform linop
-            WP = W @ P
-            # crop operation that is inverse of the padding operation
-            C = Crop(crop_width=pad_width, input_shape=w_input_shape, jit=True)
-            # fused adjoint transform and crop linop
-            CWT = C @ W.T
-        return WP, CWT, ndims, slce
+        W = HaarTransform(
+            input_shape=input_shape,
+            input_dtype=input_dtype,
+            axes=self.axes,
+        )
+        K = W.input_size // C.input_size
+        slce = (slice(None),) + (0,) * (len(input_shape) - len(self.axes))
+        slce_rep = self._slice_tuple_to_tuple(slce)
+        return (W, C, K, slce_rep)
 
     @staticmethod
-    def _slice_tuple_to_tuple(st: Tuple) -> Tuple:
+    def _slice_tuple_to_tuple(st: Tuple) ->Tuple:
         """Convert a tuple of slice or int to a tuple of tuple or int.
 
         Required here as a workaround for the unhashability of slices in
         Python < 3.12, since jax.jit requires static arguments to be
         hashable.
         """
-        return tuple([(s.start, s.stop, s.step) if isinstance(s, slice) else s for s in st])
+        return tuple(
+            (s.start, s.stop, s.step) if isinstance(s, slice) else s for s in st
+        )
 
     @staticmethod
-    def _slice_tuple_from_tuple(st: Tuple) -> Tuple:
+    def _slice_tuple_from_tuple(st: Tuple) ->Tuple:
         """Convert a tuple of tuple or int to a tuple of slice or int.
 
         Required here as a workaround for the unhashability of slices in
         Python < 3.12, since jax.jit requires static arguments to be
         hashable.
         """
-        return tuple([slice(*s) if isinstance(s, tuple) else s for s in st])
+        return tuple(
+            slice(s[0], s[1], s[2]) if isinstance(s, tuple) else s for s in st
+        )
 
     @staticmethod
     @partial(jax.jit, static_argnums=(0, 1, 2, 4))
-    def _prox_core(
-        WP: LinearOperator,
-        CWT: LinearOperator,
-        norm: Functional,
-        K: int,
-        slce_rep: Tuple,
-        v: Array,
-        lam: float = 1.0,
-    ) -> Array:
+    def _prox_core(WP: LinearOperator, CWT: LinearOperator, norm:
+        Functional, K: int, slce_rep: Tuple, v: Array, lam: float=1.0) ->Array:
         """Core component of prox calculation."""
-        # Apply boundary extension (when circular==False) and single-level Haar
-        # transform to input array.
-        WPv: Array = WP(v)
-        # Convert tuple of slices/ints to tuple of tuples/ints to avoid jax.jit
-        # complaints about unhashability of slices.
         slce = TVNorm._slice_tuple_from_tuple(slce_rep)
-        # Apply shrinkage to highpass component of shift-invariant Haar transform
-        # of padded input (or to non-boundary region thereof when circular==False).
-        WPv = WPv.at[slce].set(norm.prox(WPv[slce], snp.sqrt(2) * K * lam))
-        # Apply adjoint of single-level Haar transform and crop extended
-        # part of array (when circular==False).
-        return (1.0 / K) * CWT(WPv)
+        w = WP(v)
+        w = w.at[slce].set(norm.prox(w[slce], lam))
+        return CWT(w)
 
-    def prox(self, v: Array, lam: float = 1.0, **kwargs) -> Array:
-        r"""Approximate proximal operator of the TV norm.
+    def prox(self, v: Array, lam: float=1.0, **kwargs) ->Array:
+        """Approximate proximal operator of the TV norm.
 
         Approximation of the proximal operator of the TV norm, computed
         via the methods described in :cite:`kamilov-2016-parallel`
         :cite:`kamilov-2016-minimizing`.
 
         Args:
-            v: Input array :math:`\mb{v}`.
-            lam: Proximal parameter :math:`\lam`.
+            v: Input array :math:`\\mb{v}`.
+            lam: Proximal parameter :math:`\\lam`.
             kwargs: Additional arguments that may be used by derived
                 classes.
         """
-        if self.WP is None or self.WP.shape[1] != v.shape:
-            self.WP, self.CWT, self.prox_ndims, self.prox_slice = self._prox_operators(
-                v.shape, v.dtype
-            )
-        assert self.prox_ndims is not None
-        assert self.prox_slice is not None
-        K = 2 * self.prox_ndims
-        u = TVNorm._prox_core(
-            self.WP, self.CWT, self.norm, K, TVNorm._slice_tuple_to_tuple(self.prox_slice), v, lam
-        )
-
-        return u
+        if self._prox_ops is None:
+            self._prox_ops = self._prox_operators(v.shape, v.dtype)
+        W, C, K, slce_rep = self._prox_ops
+        WP = W.T / K  # WP is adjoint of W divided by K
+        CWT = C.T @ W.T  # CWT is adjoint of C composed with adjoint of W
+        return self._prox_core(WP, CWT, self.norm, K, slce_rep, v, lam)
 
 
 class AnisotropicTVNorm(TVNorm):
