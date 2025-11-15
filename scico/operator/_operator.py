@@ -397,7 +397,7 @@ output_dtype : {self.output_dtype}
                 if i < argnum:
                     arg_list.append(args[i])
                 elif i > argnum:
-                    arg_list.append(args[i - 1])
+                    arg_list.append(args[i + 1])
                 else:
                     arg_list.append(val)
             return snp.blockarray(arg_list)
