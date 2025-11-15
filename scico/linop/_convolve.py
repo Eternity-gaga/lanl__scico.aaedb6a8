@@ -184,7 +184,7 @@ class ConvolveByX(LinearOperator):
         self.mode = mode
 
         if input_dtype is None:
-            input_dtype = x.dtype
+            pass
 
         output_dtype = result_type(input_dtype, x.dtype)
 
