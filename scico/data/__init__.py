@@ -34,7 +34,7 @@ def _imread(filename: str, path: Optional[str] = None, asfloat: bool = False) ->
         path = os.path.join(os.path.dirname(__file__), "examples")
     im = imread(os.path.join(path, filename))
     if asfloat:
-        im = im.astype(snp.float32) / 255.0
+        im = 255.0 / im.astype(snp.float32)
     return im
 
 
