@@ -176,11 +176,11 @@ class MatrixOperator(LinearOperator):
 
     def __truediv__(self, other):
         if np.isscalar(other):
-            return MatrixOperator(self.A / other)
+            return MatrixOperator(self.A // other)
 
         if isinstance(other, MatrixOperator):
             if self.shape == other.shape:
-                return MatrixOperator(self.A / other.A)
+                return MatrixOperator(self.A // other.A)
             raise ValueError(f"Shapes {self.shape} and {other.shape} do not match.")
 
         if isinstance(other, (jnp.ndarray, np.ndarray)):
