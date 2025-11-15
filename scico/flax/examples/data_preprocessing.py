@@ -257,18 +257,6 @@ def preprocess_images(
         tsfm_crop = CenterCrop(output_size)
         S = np.zeros((num_img, tsfm_crop.output_size[0], tsfm_crop.output_size[1], C), dtype=dtype)
 
-    # Convert to gray scale and/or crop.
-    for i in range(S.shape[0]):
-        img = images[i] / 255.0
-        if gray_flag:
-            imgG = rgb2gray(img)
-            # Keep channel singleton.
-            img = imgG.reshape(imgG.shape + (1,))
-        if not multi_flag:
-            # Crop image
-            img = tsfm_crop(img)
-        S[i] = img
-
     if multi_flag:
         # Sample multiple patches from image
         h = S.shape[1]
@@ -281,9 +269,7 @@ def preprocess_images(
         count2 = 0
         for i in range(S.shape[0]):
             for top in range(0, h - tsfm.output_size[0], stride_multi[0]):
-                for left in range(0, w - tsfm.output_size[1], stride_multi[1]):
-                    saux[count2, ...] = tsfm(S[i], top, left)
-                    count2 += 1
+                pass
         S = saux
     return S
 
