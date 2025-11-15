@@ -128,12 +128,7 @@ class BasicFlaxTrainer:
         self.configure_reporting(config)
         self.configure_training_functions(config)
 
-    def configure_steps(
-        self,
-        config: ConfigDict,
-        len_train: int,
-        len_test: int,
-    ):
+    def configure_steps(self, config: ConfigDict, len_train: int, len_test: int):
         """Configure training, evaluation and monitoring steps.
 
         Args:
@@ -141,43 +136,51 @@ class BasicFlaxTrainer:
             len_train: Number of samples in training set.
             len_test: Number of samples in testing set.
         """
-        # Set required defaults if not present
-        if "batch_size" not in config:
-            batch_size = 2 * jax.device_count()
-        else:
-            batch_size = config["batch_size"]
-        if "num_epochs" not in config:
-            num_epochs = 10
-        else:
-            num_epochs = config["num_epochs"]
+        # Get number of devices for parallel training
+        self.num_devices = jax.local_device_count()
 
-        # Determine sharded vs. batch partition
-        if batch_size % jax.device_count() > 0:
-            raise ValueError("Batch size must be divisible by the number of devices")
-        self.local_batch_size: int = batch_size // jax.process_count()
-
-        # Training steps
-        self.steps_per_epoch: int = len_train // batch_size
-        config["steps_per_epoch"] = self.steps_per_epoch  # needed for creating lr schedule
-        self.num_steps: int = int(self.steps_per_epoch * num_epochs)
-
-        # Evaluation (over testing set) steps
-        num_validation_examples: int = len_test
-        if "steps_per_eval" not in config:
-            self.steps_per_eval: int = num_validation_examples // batch_size
+        # Configure batch sizes
+        if "batch_size" in config:
+            self.batch_size = config["batch_size"]
         else:
+            self.batch_size = 32  # default batch size
+
+        # Local batch size is per-device batch size
+        self.local_batch_size = self.batch_size // self.num_devices
+
+        # Configure number of training steps
+        if "num_steps" in config:
+            self.num_steps = config["num_steps"]
+        else:
+            self.num_steps = 1000  # default number of steps
+
+        # Configure steps per epoch
+        if "steps_per_epoch" in config:
+            self.steps_per_epoch = config["steps_per_epoch"]
+        else:
+            # Default to processing full training set once per epoch
+            self.steps_per_epoch = len_train // self.batch_size
+
+        # Configure evaluation frequency
+        if "steps_per_eval" in config:
             self.steps_per_eval = config["steps_per_eval"]
-
-        # Determine monitoring steps
-        if "steps_per_checkpoint" not in config:
-            self.steps_per_checkpoint: int = self.steps_per_epoch * 10
         else:
-            self.steps_per_checkpoint = config["steps_per_checkpoint"]
+            # Default to evaluating once per epoch
+            self.steps_per_eval = self.steps_per_epoch
 
-        if "log_every_steps" not in config:
-            self.log_every_steps: int = self.steps_per_epoch * 20
-        else:
+        # Configure logging frequency
+        if "log_every_steps" in config:
             self.log_every_steps = config["log_every_steps"]
+        else:
+            # Default to logging once per epoch
+            self.log_every_steps = self.steps_per_epoch
+
+        # Configure checkpointing frequency
+        if "steps_per_checkpoint" in config:
+            self.steps_per_checkpoint = config["steps_per_checkpoint"]
+        else:
+            # Default to checkpointing once per epoch
+            self.steps_per_checkpoint = self.steps_per_epoch
 
     def configure_reporting(self, config: ConfigDict):
         """Configure logging and checkpointing.
