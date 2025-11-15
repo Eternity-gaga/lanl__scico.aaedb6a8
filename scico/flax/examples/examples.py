@@ -556,10 +556,6 @@ def check_img_data_requirements(
         runtime_error_scalar("size", "training", size, train_in_shp[1])
     if test_in_shp[1] != size:
         runtime_error_scalar("size", "testing ", size, test_in_shp[1])
-
-    # Check gray scale or color images.
-    C_train = train_in_shp[-1]
-    C_test = test_in_shp[-1]
     if gray_flag:
         C = 1
     else:
