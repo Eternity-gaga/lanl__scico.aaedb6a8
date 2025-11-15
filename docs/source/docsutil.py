@@ -137,50 +137,43 @@ def insert_inheritance_diagram(clsqname, parts=None, default_nparts=2):
           the ":parts:" directive.
         default_nparts: Default value for the ":parts:" directive.
     """
-
-    # Extract module name and class name from qualified class name
-    clspth = clsqname.split(".")
-    modname = ".".join(clspth[0:-1])
-    clsname = clspth[-1]
-    # Get reference to class
-    cls = getattr(sys.modules[modname], clsname)
-    # Return immediately if class has no base classes
-    if getattr(cls, "__bases__") == (object,):
+    # Split the qualified name into module and class name
+    module_name, class_name = clsqname.rsplit('.', 1)
+    
+    try:
+        # Import the module and get the class
+        module = importlib.import_module(module_name)
+        cls = getattr(module, class_name)
+        
+        # Skip if no base classes or no docstring
+        if not cls.__bases__ or cls.__doc__ is None:
+            return
+            
+        # Determine the parts value
+        nparts = parts.get(clsqname, default_nparts) if parts else default_nparts
+        
+        # Create the inheritance diagram directive
+        directive = f".. inheritance-diagram:: {clsqname}\n"
+        directive += f"   :parts: {nparts}\n"
+        
+        # Get the existing docstring indentation
+        indent = get_text_indentation(cls.__doc__, skiplines=0)
+        if indent is None:
+            indent = 0
+            
+        # Add proper indentation to the directive
+        directive = add_text_indentation(directive, indent)
+        
+        # Insert the directive into the docstring
+        if cls.__doc__.strip():
+            # If docstring is not empty, add a newline before the directive
+            new_docstring = cls.__doc__.rstrip() + "\n\n" + directive + "\n"
+        else:
+            new_docstring = directive + "\n"
+            
+        # Update the class docstring
+        cls.__doc__ = new_docstring
+        
+    except (ImportError, AttributeError):
+        # Skip if there's any error importing or accessing the class
         return
-    # Get current docstring
-    docstr = getattr(cls, "__doc__")
-    # Return immediately if class has no docstring
-    if docstr is None:
-        return
-    # Use class-specific parts or default parts directive value
-    if parts and clsqname in parts:
-        nparts = parts[clsqname]
-    else:
-        nparts = default_nparts
-    # Split docstring into individual lines
-    lines = docstr.splitlines()
-    # Return immediately if there are no lines
-    if not lines:
-        return
-    # Cut leading whitespace lines
-    n = 0
-    for n, line in enumerate(lines):
-        if line != "":
-            break
-    lines = lines[n:]
-    # Define inheritance diagram insertion text
-    idstr = f"""
-
-    .. inheritance-diagram:: {clsname}
-       :parts: {nparts}
-
-
-    """
-    docstr_indent = get_text_indentation(docstr, skiplines=1)
-    if docstr_indent is not None and docstr_indent > 4:
-        idstr = add_text_indentation(idstr, docstr_indent - 4)
-    # Insert inheritance diagram after summary line and whitespace line following it
-    lines.insert(2, idstr)
-    # Construct new docstring and attach it to the class
-    extdocstr = "\n".join(lines)
-    setattr(cls, "__doc__", extdocstr)
