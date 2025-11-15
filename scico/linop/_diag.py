@@ -144,12 +144,6 @@ class Diagonal(LinearOperator):
         mord = ord
         if mord is None:
             mord = "fro"
-        elif mord in (-1, -2):
-            mord = -snp.inf
-        elif mord in (1, 2):
-            mord = snp.inf
-        if mord not in ordfunc:
-            raise ValueError(f"Invalid value {ord} for parameter ord.")
         return ordfunc[mord](self._diagonal)
 
 
