@@ -63,12 +63,6 @@ def flatten_dict(
         A dictionary with the keys flattened.
     """
     output_dict = {}
-    for key, value in input_dict.items():
-        nested_key = f"{prefix}{delimiter}{key}" if prefix else key
-        if isinstance(value, (dict, flax.core.FrozenDict)):
-            output_dict.update(flatten_dict(value, prefix=nested_key, delimiter=delimiter))
-        else:
-            output_dict[nested_key] = value
     return output_dict
 
 
