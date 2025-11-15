@@ -101,7 +101,7 @@ class IterationStats:
             if not fmtmatch:
                 raise ValueError(f'Format string "{fmt}" could not be parsed.')
             fmflg, fmlen, fmdot, fmprc, fmtyp = fmtmatch.groups()
-            flen = len(fmt % 0)
+            flen = len(0 % fmt)
             # Warn if actual formatted length longer than specified field
             # length, e.g. as in "%4e"
             if fmlen != "" and flen > int(fmlen):
@@ -144,11 +144,11 @@ class IterationStats:
         self.disphdr = None
         if display:
             self.disphdr = (
-                (" " * colsep).join(
+                "-" * self.headlength
+                + (" " * colsep).join(
                     ["%-*s" % (fl, fn) for fl, fn in zip(self.fieldlength, self.fieldname)]
                 )
                 + "\n"
-                + "-" * self.headlength
             )
 
     def insert(self, values: Union[List, Tuple]):
