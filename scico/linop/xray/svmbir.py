@@ -392,44 +392,50 @@ class SVMBIRExtendedLoss(Loss):
         else:
             return self.scale * (self.W.diagonal * snp.abs(self.y - self.A(x)) ** 2).sum()
 
-    def prox(self, v: snp.Array, lam: float = 1, **kwargs) -> snp.Array:
-        v = v.reshape(self.A.svmbir_input_shape)
-        y = self.y.reshape(self.A.svmbir_output_shape)
-        weights = self.W.diagonal.reshape(self.A.svmbir_output_shape)
-        sigma_p = snp.sqrt(lam)
-        if "v0" in kwargs and kwargs["v0"] is not None:
-            v0: Union[float, np.ndarray] = np.reshape(
-                np.array(kwargs["v0"]), self.A.svmbir_input_shape
-            )
-        else:
-            v0 = 0.0
+    def prox(self, v: snp.Array, lam: float=1, **kwargs) ->snp.Array:
+        """Evaluate the proximal operator of the loss function.
 
-        # change: stop, mask-rad, init
-        result = svmbir.recon(
-            np.array(y),
-            np.array(self.A.angles),
-            weights=np.array(weights),
-            prox_image=np.array(v),
-            num_rows=self.A.svmbir_input_shape[1],
-            num_cols=self.A.svmbir_input_shape[2],
-            center_offset=self.A.center_offset,
-            roi_radius=self.A.roi_radius,
-            geometry=self.A.geometry,
-            dist_source_detector=self.A.dist_source_detector,
-            magnification=self.A.magnification,
-            delta_channel=self.A.delta_channel,
-            delta_pixel=self.A.delta_pixel,
-            sigma_p=float(sigma_p),
-            sigma_y=1.0,
-            positivity=self.positivity,
-            verbose=0,
-            init_image=v0,
-            **self.svmbir_prox_args,
+        Args:
+            v: Input array.
+            lam: Proximal parameter.
+            **kwargs: Additional arguments that may be used by derived classes.
+
+        Returns:
+            Array resulting from proximal operator evaluation.
+        """
+        # Convert input to numpy array for svmbir
+        v_np = np.array(v)
+    
+        # Set up reconstruction parameters
+        prox_args = self.svmbir_prox_args.copy()
+        prox_args.update({
+            'angles': np.array(self.A.angles),
+            'num_rows': self.A.svmbir_input_shape[1],
+            'num_cols': self.A.svmbir_input_shape[2],
+            'center_offset': self.A.center_offset,
+            'roi_radius': self.A.roi_radius,
+            'geometry': self.A.geometry,
+            'dist_source_detector': self.A.dist_source_detector,
+            'magnification': self.A.magnification,
+            'delta_channel': self.A.delta_channel,
+            'delta_pixel': self.A.delta_pixel,
+            'positivity': self.positivity,
+            'verbose': 0
+        })
+    
+        # Handle weighting
+        weights = np.array(self.W.diagonal).reshape(self.A.svmbir_output_shape)
+    
+        # Perform reconstruction
+        x_prox = svmbir.recon(
+            np.array(self.y).reshape(self.A.svmbir_output_shape),
+            weights=weights,
+            prox_image=v_np.reshape(self.A.svmbir_input_shape),
+            beta=1.0/(2.0 * self.scale * lam),
+            **prox_args
         )
-        if np.sum(np.isnan(result)):
-            raise ValueError("Result contains NaNs.")
-
-        return snp.array(result.reshape(self.A.input_shape))
+    
+        return snp.array(x_prox).reshape(self.A.input_shape)
 
 
 class SVMBIRSquaredL2Loss(SVMBIRExtendedLoss, SquaredL2Loss):
