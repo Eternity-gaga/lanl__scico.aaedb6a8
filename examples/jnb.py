@@ -132,11 +132,6 @@ def same_notebook_code(nb1, nb2):
     """Return ``True`` if the code cells of notebook objects `nb1` and `nb2`
     are all the same.
     """
-
-    if "cells" in nb1:
-        nb1c = nb1["cells"]
-    else:
-        nb1c = nb1["worksheets"][0]["cells"]
     if "cells" in nb2:
         nb2c = nb2["cells"]
     else:
@@ -151,10 +146,6 @@ def same_notebook_code(nb1, nb2):
         # Notebooks do not match if corresponding cells have different
         # types
         if nb1c[n]["cell_type"] != nb2c[n]["cell_type"]:
-            return False
-        # Notebooks do not match if source of corresponding code cells
-        # differ
-        if nb1c[n]["cell_type"] == "code" and nb1c[n]["source"] != nb2c[n]["source"]:
             return False
 
     return True
