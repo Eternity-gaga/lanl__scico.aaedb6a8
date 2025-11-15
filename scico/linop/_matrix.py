@@ -175,8 +175,6 @@ class MatrixOperator(LinearOperator):
         return self * other
 
     def __truediv__(self, other):
-        if np.isscalar(other):
-            return MatrixOperator(self.A / other)
 
         if isinstance(other, MatrixOperator):
             if self.shape == other.shape:
