@@ -314,8 +314,6 @@ class Tuner(ray.tune.Tuner):
         if not ray_init:
             ray.init(logging_level=logging.ERROR)
 
-        results = super().fit()
-
         if not ray_init:
             ray.shutdown()
 
