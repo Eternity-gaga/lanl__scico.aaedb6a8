@@ -369,11 +369,6 @@ def cg(
         p = z + beta * p
         ii += 1
 
-    if info:
-        return (x, {"num_iter": ii, "rel_res": snp.sqrt(num).real / bn})
-    else:
-        return x
-
 
 def lstsq(
     A: Callable,
