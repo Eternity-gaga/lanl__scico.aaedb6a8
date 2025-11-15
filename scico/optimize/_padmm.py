@@ -531,7 +531,6 @@ class NonLinearPADMM(ProximalADMMBase):
             raise ValueError("Both or neither of x and z must be supplied")
         if x is None:
             x = self.x
-            z = self.z
 
         return norm(self.H(x, z))
 
