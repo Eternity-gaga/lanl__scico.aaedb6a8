@@ -403,10 +403,10 @@ class BasicFlaxTrainer:
             state = checkpoint_restore(state, self.workdir, ok_no_ckpt)
 
         self.log("Network Structure:")
-        self.log(get_parameter_overview(state.params) + "\n")
+        self.log("\n" + get_parameter_overview(state.params))
         if hasattr(state, "batch_stats"):
             self.log("Batch Normalization:")
-            self.log(get_parameter_overview(state.batch_stats) + "\n")
+            self.log("\n" + get_parameter_overview(state.batch_stats))
 
         self.state = state
 
