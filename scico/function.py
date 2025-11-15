@@ -86,12 +86,15 @@ class Function:
             self.output_dtype = output_dtype
 
     def __repr__(self):
-        return f"""{type(self)}
-input_shapes   : {self.input_shapes}
-input_dtypes   : {self.input_dtypes}
-output_shape   : {self.output_shape}
-output_dtype   : {self.output_dtype}
-        """
+        """Return string representation of Function object."""
+        return (
+            f"{self.__class__.__name__}"
+            f"(input_shapes={self.input_shapes}, "
+            f"output_shape={self.output_shape}, "
+            f"input_dtypes={self.input_dtypes}, "
+            f"output_dtype={self.output_dtype}, "
+            f"jit={self.jit})"
+        )
 
     def __call__(self, *args: Union[Array, BlockArray]) -> Union[Array, BlockArray]:
         """Evaluate this function with the specified parameters.
