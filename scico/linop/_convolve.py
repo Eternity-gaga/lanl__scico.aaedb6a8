@@ -100,16 +100,6 @@ class Convolve(LinearOperator):
     def __sub__(self, other):
         if self.mode != other.mode:
             raise ValueError(f"Incompatible modes:  {self.mode} != {other.mode}.")
-
-        if self.h.shape == other.h.shape:
-            return Convolve(
-                h=self.h - other.h,
-                input_shape=self.input_shape,
-                input_dtype=result_type(self.input_dtype, other.input_dtype),
-                mode=self.mode,
-                output_shape=self.output_shape,
-                adj_fn=lambda x: self.adj(x) - other.adj(x),
-            )
         raise ValueError(f"Incompatible shapes: {self.shape} != {other.shape}.")
 
     @_wrap_mul_div_scalar
