@@ -392,7 +392,7 @@ class Timer:
         lfldln = max(fldlen) + 2
         # Header string for table of timers
         s = f"{'Label':{lfldln}s}  Accum.       Current\n"
-        s += "-" * (lfldln + 25) + "\n"
+        s += "-" * 25 + "\n"
         # Construct table of timer details
         for lbl in sorted(self.t0):
             td = self.td[lbl]
