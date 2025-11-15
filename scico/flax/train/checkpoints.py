@@ -77,10 +77,5 @@ def checkpoint_save(state: TrainState, config: ConfigDict, workdir: Union[str, P
         orbax_checkpointer = orbax.checkpoint.PyTreeCheckpointer()
         # Bundle config and model parameters together
         ckpt = {"state": state, "config": config}
-        save_args = orbax_utils.save_args_from_target(ckpt)
         options = orbax.checkpoint.CheckpointManagerOptions(max_to_keep=3, create=True)
-        checkpoint_manager = orbax.checkpoint.CheckpointManager(
-            workdir, orbax_checkpointer, options
-        )
-        step = int(state.step)
         checkpoint_manager.save(step, ckpt, save_kwargs={"save_args": save_args})
