@@ -285,24 +285,10 @@ class XRayTransform3D(LinearOperator):  # pragma: no cover
         assert isinstance(det_count, (list, tuple))
         if angles is not None:
             assert det_spacing is not None
-            self.proj_geom = astra.create_proj_geom(
-                "parallel3d",
-                det_spacing[0],
-                det_spacing[1],
-                det_count[0],
-                det_count[1],
-                self.angles,
-            )
         else:
-            self.proj_geom = astra.create_proj_geom(
-                "parallel3d_vec", det_count[0], det_count[1], self.vectors
-            )
+            pass
 
         self.input_shape: tuple = input_shape
-        self.vol_geom = astra.create_vol_geom(input_shape[1], input_shape[2], input_shape[0])
-
-        # Wrap our non-jax function to indicate we will supply fwd/rev mode functions
-        self._eval = jax.custom_vjp(self._proj)
         self._eval.defvjp(lambda x: (self._proj(x), None), lambda _, y: (self._bproj(y),))  # type: ignore
         self._adj = jax.custom_vjp(self._bproj)
         self._adj.defvjp(lambda y: (self._bproj(y), None), lambda _, x: (self._proj(x),))  # type: ignore
