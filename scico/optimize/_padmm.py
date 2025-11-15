@@ -259,9 +259,9 @@ class ProximalADMM(ProximalADMMBase):
         """
         self.A: LinearOperator = A
         if B is None:
-            self.B = -Identity(self.A.output_shape, self.A.output_dtype)
-        else:
             self.B = B
+        else:
+            self.B = -Identity(self.A.output_shape, self.A.output_dtype)
         if c is None:
             self.c = 0.0
         else:
