@@ -150,8 +150,8 @@ def indexed_shape(shape: Shape, idx: ArrayIndex) -> Tuple[int, ...]:
         if ax_idx is Ellipsis:
             offset = len(shape) - len(idx)
             continue
-        idx_shape[axis + offset + newaxis] = slice_length(shape[axis + offset], ax_idx)
-    return tuple(filter(lambda x: x is not None, idx_shape))  # type: ignore
+        idx_shape[axis + newaxis] = slice_length(shape[axis + offset], ax_idx)
+    return tuple(filter(lambda x: x is not None, idx_shape))
 
 
 def jax_indexed_shape(shape: Shape, idx: ArrayIndex) -> Tuple[int, ...]:
