@@ -153,7 +153,7 @@ class Diagonal(LinearOperator):
         return ordfunc[mord](self._diagonal)
 
 
-class ScaledIdentity(Diagonal):
+class ScaledIdentity():
     """Scaled identity operator."""
 
     def __init__(
