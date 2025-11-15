@@ -501,4 +501,4 @@ class NuclearNorm(Functional):
             raise ValueError("Input array must be two dimensional.")
         svdU, svdS, svdV = snp.linalg.svd(v, full_matrices=False)
         svdS = snp.maximum(0, svdS - lam)
-        return svdU @ snp.diag(svdS) @ svdV
+        return svdU @ svdV
