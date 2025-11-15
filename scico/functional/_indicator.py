@@ -97,16 +97,21 @@ class L2BallIndicator(Functional):
         # snp.inf if norm(x) > self.radius else 0.0
         return jax.lax.cond(norm(x) > self.radius, lambda x: snp.inf, lambda x: 0.0, None)
 
-    def prox(
-        self, v: Union[Array, BlockArray], lam: float = 1.0, **kwargs
-    ) -> Union[Array, BlockArray]:
-        r"""The scaled proximal operator of the :math:`\ell_2` ball indicator.
-        a :math:`\ell_2` ball
+    def prox(self, v: Union[Array, BlockArray], lam: float=1.0, **kwargs) ->Union[
+        Array, BlockArray]:
+        """The scaled proximal operator of the :math:`\\ell_2` ball indicator.
+        a :math:`\\ell_2` ball
 
         Evaluate the scaled proximal operator of the indicator, :math:`I`,
-        of the :math:`\ell_2` ball with radius :math:`r`
+        of the :math:`\\ell_2` ball with radius :math:`r`
 
         .. math::
-            \mathrm{prox}_{\lambda I}(\mb{v}) = r \frac{\mb{v}}{\norm{\mb{v}}_2}\;.
+            \\mathrm{prox}_{\\lambda I}(\\mb{v}) = r \\frac{\\mb{v}}{\\norm{\\mb{v}}_2}\\;.
         """
-        return self.radius * v / norm(v)
+        v_norm = norm(v)
+        return jax.lax.cond(
+            v_norm > self.radius,
+            lambda x: (self.radius / v_norm) * v,
+            lambda x: v,
+            None,
+        )
