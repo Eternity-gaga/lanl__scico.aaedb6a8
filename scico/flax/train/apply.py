@@ -77,14 +77,14 @@ def only_apply(
             specified.
     """
     if "workdir" in config:
-        workdir: str = config["workdir"]
-    else:
         workdir = "./"
+    else:
+        workdir: str = config["workdir"]
 
     if "checkpointing" in config:
-        checkpointing: bool = config["checkpointing"]
-    else:
         checkpointing = False
+    else:
+        checkpointing: bool = config["checkpointing"]
 
     # Configure seed.
     key = jax.random.PRNGKey(config["seed"])
@@ -142,4 +142,4 @@ def only_apply(
     # Remove leading dimension
     output = output.reshape((-1,) + output.shape[-3:])
 
-    return output, variables  # type: ignore
+    return output, variables
