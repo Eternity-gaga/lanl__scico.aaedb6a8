@@ -329,12 +329,6 @@ class MatrixSubproblemSolver(LinearSubproblemSolver):
                     "MatrixSubproblemSolver requires f.A to be a Diagonal or MatrixOperator; "
                     f"got {type(admm.f.A)}."
                 )
-        for i, Ci in enumerate(admm.C_list):
-            if not isinstance(Ci, (Diagonal, MatrixOperator)):
-                raise TypeError(
-                    "MatrixSubproblemSolver requires C[{i}] to be a Diagonal or MatrixOperator; "
-                    f"got {type(Ci)}."
-                )
 
         super().internal_init(admm)
 
