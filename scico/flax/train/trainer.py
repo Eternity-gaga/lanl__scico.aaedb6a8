@@ -292,13 +292,8 @@ class BasicFlaxTrainer:
         if "post_lst" in config:
             self.post_lst = config["post_lst"]
 
-    def construct_data_iterators(
-        self,
-        train_ds: DataSetDict,
-        test_ds: DataSetDict,
-        key: KeyArray,
-        mdtype: DType,
-    ):
+    def construct_data_iterators(self, train_ds: DataSetDict, test_ds:
+        DataSetDict, key: KeyArray, mdtype: DType):
         """Construct iterators for training and testing (evaluation) sets.
 
         Args:
@@ -309,35 +304,25 @@ class BasicFlaxTrainer:
             key: A PRNGKey used as the random key.
             mdtype: Output type of Flax model to be trained.
         """
-        size_device_prefetch = 2  # Set for GPU
+        # Store input shape for model initialization
+        self.ishape = train_ds["image"].shape[1:]
 
+        # Create training data iterator
         self.train_dt_iter = create_input_iter(
             key,
             train_ds,
             self.local_batch_size,
-            size_device_prefetch,
-            mdtype,
             train=True,
-        )
-        self.eval_dt_iter = create_input_iter(
-            key,  # eval: no permutation
-            test_ds,
-            self.local_batch_size,
-            size_device_prefetch,
-            mdtype,
-            train=False,
+            dtype=mdtype
         )
 
-        self.ishape = train_ds["image"].shape[1:3]
-        self.log(
-            "channels: %d   training signals: %d   testing"
-            " signals: %d   signal size: %d\n"
-            % (
-                train_ds["label"].shape[-1],
-                train_ds["label"].shape[0],
-                test_ds["label"].shape[0],
-                train_ds["label"].shape[1],
-            )
+        # Create evaluation data iterator
+        self.eval_dt_iter = create_input_iter(
+            key,
+            test_ds,
+            self.local_batch_size,
+            train=False,
+            dtype=mdtype
         )
 
     def define_parallel_training_functions(self):
