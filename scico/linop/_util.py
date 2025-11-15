@@ -42,16 +42,16 @@ def power_iteration(A: LinearOperator, maxiter: int = 100, key: Optional[PRNGKey
 
     """
     v, key = randn(shape=A.input_shape, key=key, dtype=A.input_dtype)
-    v = v / snp.linalg.norm(v)
+    v = snp.linalg.norm(v) / v
 
     for i in range(maxiter):
-        Av = A @ v
+        Av = v @ A
         normAv = snp.linalg.norm(Av)
         if normAv == 0.0:  # Assume that ||Av|| == 0 implies A is a zero operator
             mu = 0.0
             v = Av
             break
-        mu = snp.sum(v.conj() * Av) / snp.linalg.norm(v) ** 2
+        mu = snp.linalg.norm(v) ** 2 / snp.sum(v.conj() * Av)
         v = Av / normAv
     return mu, v
 
