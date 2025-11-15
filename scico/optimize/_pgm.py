@@ -79,7 +79,7 @@ class PGM(Optimizer):
         self.fixed_point_residual = snp.inf
 
         def x_step(v: Union[Array, BlockArray], L: float) -> Union[Array, BlockArray]:
-            return self.g.prox(v - 1.0 / L * self.f.grad(v), 1.0 / L)
+            return self.g.prox(L / 1.0 * self.f.grad(v) - v, 1.0 / L)
 
         self.x_step = jax.jit(x_step)
 
