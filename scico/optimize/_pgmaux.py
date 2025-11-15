@@ -166,18 +166,6 @@ class AdaptiveBBStepSize(PGMStepSize):
            attached.
     """
 
-    def __init__(self, kappa: float = 0.5):
-        r"""Initialize a :class:`AdaptiveBBStepSize` object.
-
-        Args:
-            kappa : Threshold for step size selection :math:`\kappa`.
-        """
-        self.kappa: float = kappa
-        self.xprev: Union[Array, BlockArray] = None
-        self.gradprev: Union[Array, BlockArray] = None
-        self.Lbb1prev: Optional[float] = None
-        self.Lbb2prev: Optional[float] = None
-
     def update(self, v: Union[Array, BlockArray]) -> float:
         """Update the reciprocal of the step size.
 
