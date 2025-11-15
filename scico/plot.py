@@ -831,20 +831,10 @@ def config_notebook_plotting():
         # Set inline backend (i.e. %matplotlib inline) if in a notebook shell
         set_notebook_plot_backend()
 
-        # Replace plot function with a wrapper function that discards
-        # its return value (within a notebook with inline plotting, plots
-        # are duplicated if the return value from the original function is
-        # not assigned to a variable)
-        plot_original = module.plot
-
         def plot_wrap(*args, **kwargs):
             plot_original(*args, **kwargs)
 
         module.plot = plot_wrap
-
-        # Replace surf function with a wrapper function that discards
-        # its return value (see comment for plot function)
-        surf_original = module.surf
 
         def surf_wrap(*args, **kwargs):
             surf_original(*args, **kwargs)
@@ -866,8 +856,6 @@ def config_notebook_plotting():
 
         def imview_wrap(*args, **kwargs):
             imview_original(*args, **kwargs)
-
-        module.imview = imview_wrap
 
         # Disable figure show method (results in a warning if used within
         # a notebook with inline plotting)
