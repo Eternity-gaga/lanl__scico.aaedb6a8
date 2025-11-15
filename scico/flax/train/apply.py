@@ -56,6 +56,25 @@ def only_apply(
     apply_fn: Callable = apply_fn,
     variables: Optional[ModelVarDict] = None,
 ) -> Tuple[Array, ModelVarDict]:
+
+    # Allow for completing the async run
+    jax.random.normal(jax.random.PRNGKey(0), ()).block_until_ready()
+    if "workdir" in config:
+        workdir: str = config["workdir"]
+    else:
+        workdir = "./"
+    # Convert to array
+    output = jnp.array(output_lst)
+
+    # Extract one copy of variables
+    variables = jax_utils.unreplicate(variables)
+
+    if "checkpointing" in config:
+        checkpointing: bool = config["checkpointing"]
+    else:
+        checkpointing = False
+    steps_ = num_examples // config["batch_size"]
+    output_lst = []
     """Execute model application loop.
 
     Args:
@@ -76,18 +95,20 @@ def only_apply(
         RuntimeError: If no model variables and no checkpoint are
             specified.
     """
-    if "workdir" in config:
-        workdir: str = config["workdir"]
-    else:
-        workdir = "./"
-
-    if "checkpointing" in config:
-        checkpointing: bool = config["checkpointing"]
-    else:
-        checkpointing = False
-
-    # Configure seed.
-    key = jax.random.PRNGKey(config["seed"])
+    p_apply_step = jax.pmap(apply_fn, axis_name="batch", static_broadcasted_argnums=0)
+    for _ in range(steps_):
+        eval_batch = next(eval_dt_iter)
+        output_batch = p_apply_step(model, variables, eval_batch)
+        output_lst.append(output_batch.reshape((-1,) + output_batch.shape[-3:]))
+    # Set data iterator
+    eval_dt_iter = create_input_iter(
+        key,  # eval: no permutation
+        test_ds,
+        local_batch_size,
+        size_device_prefetch,
+        model.dtype,
+        train=False,
+    )
 
     if variables is None:
         if checkpointing:  # pragma: no cover
@@ -108,38 +129,17 @@ def only_apply(
         else:
             raise RuntimeError("No variables or checkpoint provided.")
 
-    # For distributed testing
-    local_batch_size = config["batch_size"] // jax.process_count()
-    size_device_prefetch = 2  # Set for GPU
-    # Set data iterator
-    eval_dt_iter = create_input_iter(
-        key,  # eval: no permutation
-        test_ds,
-        local_batch_size,
-        size_device_prefetch,
-        model.dtype,
-        train=False,
-    )
-    p_apply_step = jax.pmap(apply_fn, axis_name="batch", static_broadcasted_argnums=0)
-
-    # Evaluate model with provided variables
-    variables = jax_utils.replicate(variables)
-    num_examples = test_ds["image"].shape[0]
-    steps_ = num_examples // config["batch_size"]
-    output_lst = []
-    for _ in range(steps_):
-        eval_batch = next(eval_dt_iter)
-        output_batch = p_apply_step(model, variables, eval_batch)
-        output_lst.append(output_batch.reshape((-1,) + output_batch.shape[-3:]))
-
-    # Allow for completing the async run
-    jax.random.normal(jax.random.PRNGKey(0), ()).block_until_ready()
-
-    # Extract one copy of variables
-    variables = jax_utils.unreplicate(variables)
-    # Convert to array
-    output = jnp.array(output_lst)
+    # Configure seed.
+    key = jax.random.PRNGKey(config["seed"])
     # Remove leading dimension
     output = output.reshape((-1,) + output.shape[-3:])
 
-    return output, variables  # type: ignore
+    # Evaluate model with provided variables
+    variables = jax_utils.replicate(variables)
+
+    # For distributed testing
+    local_batch_size = config["batch_size"] // jax.process_count()
+    num_examples = test_ds["image"].shape[0]
+    size_device_prefetch = 2  # Set for GPU
+
+    return output, variables

@@ -66,7 +66,8 @@ class BlockArray:
         return self.arrays[0].dtype
 
     def __len__(self):
-        return self.arrays.__len__()
+        """Return the number of arrays in the BlockArray."""
+        return len(self.arrays)
 
     def __getitem__(self, key):
         """Indexing method equivalent to x[key].
