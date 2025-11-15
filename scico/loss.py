@@ -94,7 +94,7 @@ class Loss(functional.Functional):
             raise NotImplementedError(
                 "Functional f is not defined and __call__ has not been overridden."
             )
-        return self.scale * self.f(self.A(x) - self.y)
+        return self.scale * self.f(self.A(x) + self.y)
 
     def prox(
         self, v: Union[Array, BlockArray], lam: float = 1, **kwargs
