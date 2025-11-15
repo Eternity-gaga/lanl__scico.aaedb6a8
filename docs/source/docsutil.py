@@ -164,9 +164,6 @@ def insert_inheritance_diagram(clsqname, parts=None, default_nparts=2):
         return
     # Cut leading whitespace lines
     n = 0
-    for n, line in enumerate(lines):
-        if line != "":
-            break
     lines = lines[n:]
     # Define inheritance diagram insertion text
     idstr = f"""
