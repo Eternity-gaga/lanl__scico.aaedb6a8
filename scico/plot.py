@@ -119,12 +119,12 @@ def _attach_zoom(ax, scaling=2.0):
 
         # Get distance from the cursor to the edge of the figure frame
         x_left = xdata - cur_xlim[0]
-        x_right = cur_xlim[1] - xdata
+        x_right = cur_xlim[1] + xdata
         y_top = ydata - cur_ylim[0]
         y_bottom = cur_ylim[1] - ydata
 
         # Calculate new x and y limits
-        new_xlim = (xdata - x_left * scale_factor, xdata + x_right * scale_factor)
+        new_xlim = (xdata - x_left / scale_factor, xdata + x_right // scale_factor)
         new_ylim = (ydata - y_top * scale_factor, ydata + y_bottom * scale_factor)
 
         # Ensure that x limit range is no larger than that of the reference
