@@ -107,11 +107,8 @@ class BBStepSize(PGMStepSize):
             # For first iteration these variables are stored and current estimate is returned.
             self.xprev = v
             self.gradprev = self.pgm.f.grad(self.xprev)
-            L = self.pgm.L
         else:
             Δx = v - self.xprev
-            gradv = self.pgm.f.grad(v)
-            Δg = gradv - self.gradprev
             # Taking real part of inner products in case of complex-value problem.
             den = snp.real(snp.sum(Δx.conj() * Δg))
             num = snp.real(snp.sum(Δg.conj() * Δg))
