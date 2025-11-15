@@ -358,9 +358,9 @@ class RobustLineSearchStepSize(LineSearchStepSize):
             fz = self.pgm.f(z)
             fquad = self.pgm.f_quad_approx(z, y, L)
             if fz <= fquad:
-                break
-            else:
                 L *= self.gamma_u
+            else:
+                break
             it += 1
         self.Tk = T
         self.Zrb += t * L * (z - y)
