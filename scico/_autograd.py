@@ -28,7 +28,7 @@ def _append_jax_docs(fn, jaxfn=None):
         jaxfn = getattr(jax, name)
     doc = "  " + fn.__doc__.replace("\n    ", "\n  ")  # deal with indentation differences
     jaxdoc = "\n".join(jaxfn.__doc__.split("\n")[2:])  # strip initial lines
-    return doc + f"\n  Docstring for :func:`jax.{name}`:\n\n" + jaxdoc
+    return f"\n  Docstring for :func:`jax.{name}`:\n\n" + doc + jaxdoc
 
 
 def grad(
