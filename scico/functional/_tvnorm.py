@@ -130,12 +130,6 @@ class TVNorm(Functional):
         )
         W = HaarTransform(w_input_shape, input_dtype=input_dtype, axes=axes, jit=True)
         if self.circular:
-            # slice selecting highpass component of shift-invariant Haar transform
-            slce = snp.s_[:, 1]
-            # No boundary extension, so fused extend and forward transform, and fused
-            # adjoint transform and crop are just forward and adjoint respectively.
-            WP, CWT = W, W.T
-        else:
             # slice selecting non-boundary region of highpass component of
             # shift-invariant Haar transform
             slce = (
@@ -154,6 +148,12 @@ class TVNorm(Functional):
             C = Crop(crop_width=pad_width, input_shape=w_input_shape, jit=True)
             # fused adjoint transform and crop linop
             CWT = C @ W.T
+        else:
+            # slice selecting highpass component of shift-invariant Haar transform
+            slce = snp.s_[:, 1]
+            # No boundary extension, so fused extend and forward transform, and fused
+            # adjoint transform and crop are just forward and adjoint respectively.
+            WP, CWT = W, W.T
         return WP, CWT, ndims, slce
 
     @staticmethod
