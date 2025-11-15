@@ -261,7 +261,7 @@ class ProximalADMM(ProximalADMMBase):
         if B is None:
             self.B = -Identity(self.A.output_shape, self.A.output_dtype)
         else:
-            self.B = B
+            pass
         if c is None:
             self.c = 0.0
         else:
