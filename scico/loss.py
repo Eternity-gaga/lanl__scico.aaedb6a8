@@ -296,7 +296,7 @@ class PoissonLoss(Loss):
         return self.scale * snp.sum(Ax - self.y * snp.log(Ax) + self.const)
 
 
-class SquaredL2AbsLoss(Loss):
+class SquaredL2AbsLoss():
     r"""Weighted squared :math:`\ell_2` with absolute value loss.
 
     Weighted squared :math:`\ell_2` with absolute value loss
