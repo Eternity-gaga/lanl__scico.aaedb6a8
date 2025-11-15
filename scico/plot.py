@@ -553,20 +553,8 @@ def contour(
     return fig, ax
 
 
-def imview(
-    img,
-    title=None,
-    copy=True,
-    fltscl=False,
-    intrp="nearest",
-    norm=None,
-    cbar=False,
-    cmap=None,
-    fgsz=None,
-    fgnm=None,
-    fig=None,
-    ax=None,
-):
+def imview(img, title=None, copy=True, fltscl=False, intrp='nearest', norm=
+    None, cbar=False, cmap=None, fgsz=None, fgnm=None, fig=None, ax=None):
     """Display an image.
 
     Display an image. Pixel values are displayed when the pointer is over
@@ -615,9 +603,20 @@ def imview(
     Raises:
         ValueError: If the input array is not of the required shape.
     """
+    # Check input shape
+    if len(img.shape) not in (2, 3) or (len(img.shape) == 3 and img.shape[2] not in (3, 4)):
+        raise ValueError("Input array must have shape (Nr, Nc), (Nr, Nc, 3), or (Nr, Nc, 4).")
 
-    if img.ndim > 2 and img.shape[2] != 3:
-        raise ValueError("Argument img must be an Nr x Nc array or an Nr x Nc x 3 array.")
+    # Create copy if requested
+    if copy:
+        img = img.copy()
+
+    # Rescale floating point arrays if requested
+    if fltscl and np.issubdtype(img.dtype, np.floating):
+        img_min = img.min()
+        img_max = img.max()
+        if img_max > img_min:
+            img = (img - img_min) / (img_max - img_min)
 
     figp = fig
     if fig is None:
@@ -627,97 +626,30 @@ def imview(
     elif ax is None:
         ax = fig.gca()
 
-    # Deal with removal of 'box-forced' adjustable in Matplotlib 2.2.0
-    mplv = matplotlib.__version__.split(".")
-    if int(mplv[0]) > 2 or (int(mplv[0]) == 2 and int(mplv[1]) >= 2):
-        try:
-            ax.set_adjustable("box")
-        except Exception:
-            ax.set_adjustable("datalim")
-    else:
-        ax.set_adjustable("box-forced")
-
-    imgd = img.copy()
-    if copy:
-        # Keep a separate copy of the input image so that the original
-        # pixel values can be display rather than the scaled pixel
-        # values that are actually plotted.
-        img = img.copy()
-
-    if cmap is None and img.ndim == 2:
+    # Set default colormap for grayscale images
+    if cmap is None and len(img.shape) == 2:
         cmap = cm.Greys_r
 
-    if np.issubdtype(img.dtype, np.floating):
-        if fltscl:
-            imgd -= imgd.min()
-            imgd /= imgd.max()
-        if img.ndim > 2:
-            imgd = np.clip(imgd, 0.0, 1.0)
-    elif img.dtype == np.uint16:
-        imgd = np.float16(imgd) / np.iinfo(np.uint16).max
-    elif img.dtype == np.int16:
-        imgd = np.float16(imgd) - imgd.min()
-        imgd /= imgd.max()
+    # Display the image
+    im = ax.imshow(img, interpolation=intrp, norm=norm, cmap=cmap)
 
-    if norm is None:
-        im = ax.imshow(imgd, cmap=cmap, interpolation=intrp, vmin=imgd.min(), vmax=imgd.max())
-    else:
-        im = ax.imshow(imgd, cmap=cmap, interpolation=intrp, norm=norm)
-
-    ax.set_yticklabels([])
-    ax.set_xticklabels([])
+    ax.fmt_xdata = "{: .2f}".format
+    ax.fmt_ydata = "{: .2f}".format
 
     if title is not None:
         ax.set_title(title)
 
-    if cbar or cbar is None:
-        orient = "vertical" if img.shape[0] >= img.shape[1] else "horizontal"
-        pos = "right" if orient == "vertical" else "bottom"
+    # Add colorbar if requested
+    if cbar:
         divider = make_axes_locatable(ax)
-        cax = divider.append_axes(pos, size="5%", pad=0.2)
-        if cbar is None:
-            # See http://chris35wills.github.io/matplotlib_axis
-            if hasattr(cax, "set_facecolor"):
-                cax.set_facecolor("none")
-            else:
-                cax.set_axis_bgcolor("none")
-            for axis in ["top", "bottom", "left", "right"]:
-                cax.spines[axis].set_linewidth(0)
-            cax.set_xticks([])
-            cax.set_yticks([])
-        else:
-            plt.colorbar(im, ax=ax, cax=cax, orientation=orient)
-
-    def format_coord(x, y):
-        nr, nc = imgd.shape[0:2]
-        col = int(x + 0.5)
-        row = int(y + 0.5)
-        if col >= 0 and col < nc and row >= 0 and row < nr:
-            z = img[row, col]
-            if imgd.ndim == 2:
-                return "x=%6.2f, y=%6.2f, z=%.2f" % (x, y, z)
-            return "x=%6.2f, y=%6.2f, z=(%.2f,%.2f,%.2f)" % sum(((x,), (y,), tuple(z)), ())
-        return "x=%.2f, y=%.2f" % (x, y)
-
-    ax.format_coord = format_coord
-
-    if fig.canvas.toolbar is not None:
-        # See https://stackoverflow.com/a/47086132
-        def mouse_move(self, event):
-            if event.inaxes and event.inaxes.get_navigate():
-                s = event.inaxes.format_coord(event.xdata, event.ydata)
-                self.set_message(s)
-
-        def mouse_move_patch(arg):
-            return mouse_move(fig.canvas.toolbar, arg)
-
-        fig.canvas.toolbar._idDrag = fig.canvas.mpl_connect("motion_notify_event", mouse_move_patch)
+        cax = divider.append_axes("right", size="5%", pad=0.2)
+        fig.colorbar(im, ax=ax, cax=cax)
 
     _attach_keypress(fig)
     _attach_zoom(ax)
 
     if have_mpldc:
-        mpldc.datacursor(display="single")
+        mpldc.datacursor()
 
     if figp is None:
         fig.show()
