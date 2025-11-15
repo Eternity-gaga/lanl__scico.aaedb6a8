@@ -345,11 +345,6 @@ class MatrixSubproblemSolver(LinearSubproblemSolver):
             A = admm.f.A
             W = 2.0 * self.admm.f.scale * admm.f.W  # type: ignore
 
-        Csum = reduce(
-            lambda a, b: a + b, [rhoi * Ci.gram_op for rhoi, Ci in zip(admm.rho_list, admm.C_list)]
-        )
-        self.solver = MatrixATADSolver(A, Csum, W, **self.solve_kwargs)
-
     def solve(self, x0: Array) -> Array:
         """Solve the ADMM step.
 
