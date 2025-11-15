@@ -107,12 +107,8 @@ class BasicFlaxTrainer:
         # Store configuration
         self.config = config
 
-    def set_training_parameters(
-        self,
-        config: ConfigDict,
-        len_train: int,
-        len_test: int,
-    ):
+    def set_training_parameters(self, config: ConfigDict, len_train: int,
+        len_test: int):
         """Extract configuration parameters and construct training functions.
 
         Parameters and functions are passed in the configuration
