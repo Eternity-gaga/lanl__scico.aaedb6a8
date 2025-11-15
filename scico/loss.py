@@ -330,15 +330,6 @@ class SquaredL2AbsLoss(Loss):
             W: Weighting diagonal operator. Must be non-negative.
                 If ``None``, defaults to :class:`.Identity`.
         """
-        if W is None:
-            self.W: Union[linop.Diagonal, linop.Identity] = linop.Identity(y.shape)
-        elif isinstance(W, linop.Diagonal):
-            if snp.all(W.diagonal >= 0):
-                self.W = W
-            else:
-                raise ValueError("The weights, W.diagonal, must be non-negative.")
-        else:
-            raise TypeError(f"Parameter W must be None or a linop.Diagonal, got {type(W)}.")
 
         super().__init__(y=y, A=A, scale=scale)
 
