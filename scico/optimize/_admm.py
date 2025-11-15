@@ -91,6 +91,10 @@ class ADMM(Optimizer):
             :math:`\mb{z}_i` at previous iteration.
     """
 
+    def minimizer(self):
+        """Return current estimate of the functional mimimizer."""
+        return self.x
+
     def __init__(
         self,
         f: Functional,
@@ -147,184 +151,6 @@ class ADMM(Optimizer):
 
         super().__init__(**kwargs)
 
-    def _working_vars_finite(self) -> bool:
-        """Determine where ``NaN`` of ``Inf`` encountered in solve.
-
-        Return ``False`` if a ``NaN`` or ``Inf`` value is encountered in
-        a solver working variable.
-        """
-        for v in (
-            [
-                self.x,
-            ]
-            + self.z_list
-            + self.u_list
-        ):
-            if not snp.all(snp.isfinite(v)):
-                return False
-        return True
-
-    def _objective_evaluatable(self):
-        """Determine whether the objective function can be evaluated."""
-        return (not self.f or self.f.has_eval) and all([_.has_eval for _ in self.g_list])
-
-    def _itstat_extra_fields(self):
-        """Define ADMM-specific iteration statistics fields."""
-        itstat_fields = {"Prml Rsdl": "%9.3e", "Dual Rsdl": "%9.3e"}
-        itstat_attrib = ["norm_primal_residual()", "norm_dual_residual()"]
-
-        # subproblem solver info when available
-        if isinstance(self.subproblem_solver, GenericSubproblemSolver):
-            itstat_fields.update({"Num FEv": "%6d", "Num It": "%6d"})
-            itstat_attrib.extend(
-                ["subproblem_solver.info['nfev']", "subproblem_solver.info['nit']"]
-            )
-        elif (
-            type(self.subproblem_solver) == LinearSubproblemSolver
-            and self.subproblem_solver.cg_function == "scico"
-        ):
-            itstat_fields.update({"CG It": "%5d", "CG Res": "%9.3e"})
-            itstat_attrib.extend(
-                ["subproblem_solver.info['num_iter']", "subproblem_solver.info['rel_res']"]
-            )
-        elif (
-            type(self.subproblem_solver)
-            in [MatrixSubproblemSolver, FBlockCircularConvolveSolver, G0BlockCircularConvolveSolver]
-            and self.subproblem_solver.check_solve
-        ):
-            itstat_fields.update({"Slv Res": "%9.3e"})
-            itstat_attrib.extend(["subproblem_solver.accuracy"])
-
-        return itstat_fields, itstat_attrib
-
-    def minimizer(self):
-        """Return current estimate of the functional mimimizer."""
-        return self.x
-
-    def objective(
-        self,
-        x: Optional[Union[Array, BlockArray]] = None,
-        z_list: Optional[List[Union[Array, BlockArray]]] = None,
-    ) -> float:
-        r"""Evaluate the objective function.
-
-        Evaluate the objective function
-
-        .. math::
-            f(\mb{x}) + \sum_{i=1}^N g_i(\mb{z}_i) \;.
-
-        Note that this form is cheaper to compute, but may have very poor
-        accuracy compared with the "true" objective function
-
-        .. math::
-            f(\mb{x}) + \sum_{i=1}^N g_i(C_i \mb{x}) \;.
-
-        when the primal residual is large.
-
-        Args:
-            x: Point at which to evaluate objective function. If ``None``,
-                the objective is  evaluated at the current iterate
-                :code:`self.x`.
-            z_list: Point at which to evaluate objective function. If
-                ``None``, the objective is evaluated at the current iterate
-                :code:`self.z_list`.
-
-        Returns:
-            Value of the objective function.
-        """
-        if (x is None) != (z_list is None):
-            raise ValueError("Both or neither of x and z_list must be supplied.")
-        if x is None:
-            x = self.x
-            z_list = self.z_list
-        assert z_list is not None
-        out = 0.0
-        if self.f:
-            out += self.f(x)
-        for g, z in zip(self.g_list, z_list):
-            out += g(z)
-        return out
-
-    def norm_primal_residual(self, x: Optional[Union[Array, BlockArray]] = None) -> float:
-        r"""Compute the :math:`\ell_2` norm of the primal residual.
-
-        Compute the :math:`\ell_2` norm of the primal residual
-
-        .. math::
-            \left( \sum_{i=1}^N \rho_i \left\| C_i \mb{x} -
-            \mb{z}_i^{(k)} \right\|_2^2\right)^{1/2} \;.
-
-        Args:
-            x: Point at which to evaluate primal residual. If ``None``,
-                the primal residual is evaluated at the current iterate
-                :code:`self.x`.
-
-        Returns:
-            Norm of primal residual.
-        """
-        if x is None:
-            x = self.x
-
-        sum = 0.0
-        for rhoi, Ci, zi in zip(self.rho_list, self.C_list, self.z_list):
-            sum += rhoi * norm(Ci(self.x) - zi) ** 2
-        return snp.sqrt(sum)
-
-    def norm_dual_residual(self) -> float:
-        r"""Compute the :math:`\ell_2` norm of the dual residual.
-
-        Compute the :math:`\ell_2` norm of the dual residual
-
-        .. math::
-            \left\| \sum_{i=1}^N \rho_i C_i^T \left( \mb{z}^{(k)}_i -
-            \mb{z}^{(k-1)}_i \right) \right\|_2 \;.
-
-        Returns:
-            Norm of dual residual.
-
-        """
-        sum = 0.0
-        for rhoi, zi, ziold, Ci in zip(self.rho_list, self.z_list, self.z_list_old, self.C_list):
-            sum += rhoi * Ci.adj(zi - ziold)
-        return norm(sum)
-
-    def z_init(
-        self, x0: Union[Array, BlockArray]
-    ) -> Tuple[List[Union[Array, BlockArray]], List[Union[Array, BlockArray]]]:
-        r"""Initialize auxiliary variables :math:`\mb{z}_i`.
-
-        Initialized to
-
-        .. math::
-            \mb{z}_i = C_i \mb{x}^{(0)} \;.
-
-        :code:`z_list` and :code:`z_list_old` are initialized to the same
-        value.
-
-        Args:
-            x0: Initial value of :math:`\mb{x}`.
-        """
-        z_list: List[Union[Array, BlockArray]] = [Ci(x0) for Ci in self.C_list]
-        z_list_old = z_list.copy()
-        return z_list, z_list_old
-
-    def u_init(self, x0: Union[Array, BlockArray]) -> List[Union[Array, BlockArray]]:
-        r"""Initialize scaled Lagrange multipliers :math:`\mb{u}_i`.
-
-        Initialized to
-
-        .. math::
-            \mb{u}_i = \mb{0} \;.
-
-        Note that the parameter `x0` is unused, but is provided for
-        potential use in an overridden method.
-
-        Args:
-            x0: Initial value of :math:`\mb{x}`.
-        """
-        u_list = [snp.zeros(Ci.output_shape, dtype=Ci.output_dtype) for Ci in self.C_list]
-        return u_list
-
     def step(self):
         r"""Perform a single ADMM iteration.
 
@@ -370,3 +196,177 @@ class ADMM(Optimizer):
             ui = ui + Cix - zi
             self.z_list[i] = zi
             self.u_list[i] = ui
+
+    def norm_dual_residual(self) -> float:
+        r"""Compute the :math:`\ell_2` norm of the dual residual.
+
+        Compute the :math:`\ell_2` norm of the dual residual
+
+        .. math::
+            \left\| \sum_{i=1}^N \rho_i C_i^T \left( \mb{z}^{(k)}_i -
+            \mb{z}^{(k-1)}_i \right) \right\|_2 \;.
+
+        Returns:
+            Norm of dual residual.
+
+        """
+        sum = 0.0
+        for rhoi, zi, ziold, Ci in zip(self.rho_list, self.z_list, self.z_list_old, self.C_list):
+            sum += rhoi * Ci.adj(zi - ziold)
+        return norm(sum)
+
+    def z_init(
+        self, x0: Union[Array, BlockArray]
+    ) -> Tuple[List[Union[Array, BlockArray]], List[Union[Array, BlockArray]]]:
+        r"""Initialize auxiliary variables :math:`\mb{z}_i`.
+
+        Initialized to
+
+        .. math::
+            \mb{z}_i = C_i \mb{x}^{(0)} \;.
+
+        :code:`z_list` and :code:`z_list_old` are initialized to the same
+        value.
+
+        Args:
+            x0: Initial value of :math:`\mb{x}`.
+        """
+        z_list: List[Union[Array, BlockArray]] = [Ci(x0) for Ci in self.C_list]
+        z_list_old = z_list.copy()
+        return z_list, z_list_old
+
+    def norm_primal_residual(self, x: Optional[Union[Array, BlockArray]] = None) -> float:
+        r"""Compute the :math:`\ell_2` norm of the primal residual.
+
+        Compute the :math:`\ell_2` norm of the primal residual
+
+        .. math::
+            \left( \sum_{i=1}^N \rho_i \left\| C_i \mb{x} -
+            \mb{z}_i^{(k)} \right\|_2^2\right)^{1/2} \;.
+
+        Args:
+            x: Point at which to evaluate primal residual. If ``None``,
+                the primal residual is evaluated at the current iterate
+                :code:`self.x`.
+
+        Returns:
+            Norm of primal residual.
+        """
+        if x is None:
+            x = self.x
+
+        sum = 0.0
+        for rhoi, Ci, zi in zip(self.rho_list, self.C_list, self.z_list):
+            sum += rhoi * norm(Ci(self.x) - zi) ** 2
+        return snp.sqrt(sum)
+
+    def u_init(self, x0: Union[Array, BlockArray]) -> List[Union[Array, BlockArray]]:
+        r"""Initialize scaled Lagrange multipliers :math:`\mb{u}_i`.
+
+        Initialized to
+
+        .. math::
+            \mb{u}_i = \mb{0} \;.
+
+        Note that the parameter `x0` is unused, but is provided for
+        potential use in an overridden method.
+
+        Args:
+            x0: Initial value of :math:`\mb{x}`.
+        """
+        u_list = [snp.zeros(Ci.output_shape, dtype=Ci.output_dtype) for Ci in self.C_list]
+        return u_list
+
+    def _objective_evaluatable(self):
+        """Determine whether the objective function can be evaluated."""
+        return (not self.f or self.f.has_eval) and all([_.has_eval for _ in self.g_list])
+
+    def _itstat_extra_fields(self):
+        """Define ADMM-specific iteration statistics fields."""
+        itstat_fields = {"Prml Rsdl": "%9.3e", "Dual Rsdl": "%9.3e"}
+        itstat_attrib = ["norm_primal_residual()", "norm_dual_residual()"]
+
+        # subproblem solver info when available
+        if isinstance(self.subproblem_solver, GenericSubproblemSolver):
+            itstat_fields.update({"Num FEv": "%6d", "Num It": "%6d"})
+            itstat_attrib.extend(
+                ["subproblem_solver.info['nfev']", "subproblem_solver.info['nit']"]
+            )
+        elif (
+            type(self.subproblem_solver) == LinearSubproblemSolver
+            and self.subproblem_solver.cg_function == "scico"
+        ):
+            itstat_fields.update({"CG It": "%5d", "CG Res": "%9.3e"})
+            itstat_attrib.extend(
+                ["subproblem_solver.info['num_iter']", "subproblem_solver.info['rel_res']"]
+            )
+        elif (
+            type(self.subproblem_solver)
+            in [MatrixSubproblemSolver, FBlockCircularConvolveSolver, G0BlockCircularConvolveSolver]
+            and self.subproblem_solver.check_solve
+        ):
+            itstat_fields.update({"Slv Res": "%9.3e"})
+            itstat_attrib.extend(["subproblem_solver.accuracy"])
+
+        return itstat_fields, itstat_attrib
+
+    def _working_vars_finite(self) -> bool:
+        """Determine where ``NaN`` of ``Inf`` encountered in solve.
+
+        Return ``False`` if a ``NaN`` or ``Inf`` value is encountered in
+        a solver working variable.
+        """
+        for v in (
+            [
+                self.x,
+            ]
+            + self.z_list
+            + self.u_list
+        ):
+            if not snp.all(snp.isfinite(v)):
+                return False
+        return True
+
+    def objective(
+        self,
+        x: Optional[Union[Array, BlockArray]] = None,
+        z_list: Optional[List[Union[Array, BlockArray]]] = None,
+    ) -> float:
+        r"""Evaluate the objective function.
+
+        Evaluate the objective function
+
+        .. math::
+            f(\mb{x}) + \sum_{i=1}^N g_i(\mb{z}_i) \;.
+
+        Note that this form is cheaper to compute, but may have very poor
+        accuracy compared with the "true" objective function
+
+        .. math::
+            f(\mb{x}) + \sum_{i=1}^N g_i(C_i \mb{x}) \;.
+
+        when the primal residual is large.
+
+        Args:
+            x: Point at which to evaluate objective function. If ``None``,
+                the objective is  evaluated at the current iterate
+                :code:`self.x`.
+            z_list: Point at which to evaluate objective function. If
+                ``None``, the objective is evaluated at the current iterate
+                :code:`self.z_list`.
+
+        Returns:
+            Value of the objective function.
+        """
+        if (x is None) != (z_list is None):
+            raise ValueError("Both or neither of x and z_list must be supplied.")
+        if x is None:
+            x = self.x
+            z_list = self.z_list
+        assert z_list is not None
+        out = 0.0
+        if self.f:
+            out += self.f(x)
+        for g, z in zip(self.g_list, z_list):
+            out += g(z)
+        return out
