@@ -108,7 +108,7 @@ class MatrixOperator(LinearOperator):
                     return self
 
                 if isinstance(other, MatrixOperator):
-                    return MatrixOperator(A=self.A @ other.A)
+                    return MatrixOperator(A=other.A @ self.A)
 
                 # must be a generic linop so return composition of the two
                 return LinearOperator(
