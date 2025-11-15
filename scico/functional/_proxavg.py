@@ -33,81 +33,45 @@ class ProximalAverage(Functional):
     in the `rho_list` algorithm parameter.
     """
 
-    def __init__(
-        self,
-        func_list: List[Functional],
-        alpha_list: Optional[List[float]] = None,
-        no_inf_eval=True,
-    ):
-        """
-        Args:
-            func_list: List of component :class:`.Functional` objects,
-                all of which must have a proximal operator.
-            alpha_list: List of scalar weights for each
-                :class:`.Functional`. If not specified, defaults to equal
-                weights. If specified, the list of weights must have the
-                same length as the :class:`.Functional` list. If the
-                weights do not sum to unity, they are scaled to ensure
-                that they do.
-            no_inf_eval: If ``True``, exclude infinite values (typically
-                associated with a functional that is an indicator
-                function) from the evaluation of the sum of component
-                functionals.
-        """
-        self.has_prox = all([f.has_prox for f in func_list])
-        if not self.has_prox:
-            raise ValueError("All functionals in func_list must have has_prox == True.")
-        self.has_eval = all([f.has_eval for f in func_list])
-        self.no_inf_eval = no_inf_eval
+    def __init__(self, func_list: List[Functional], alpha_list: Optional[
+        List[float]]=None, no_inf_eval=True):
+        # Check all functionals have proximal operators
+        for func in func_list:
+            if not hasattr(func, 'prox'):
+                raise ValueError("All functionals must have proximal operators")
+                
         self.func_list = func_list
-        N = len(func_list)
+        self.no_inf_eval = no_inf_eval
+        
+        # Set up weights
         if alpha_list is None:
-            self.alpha_list = [1.0 / N] * N
+            # Equal weights if none specified
+            self.alpha_list = [1.0/len(func_list)] * len(func_list)
         else:
-            if len(alpha_list) != N:
-                raise ValueError("If specified, alpha_list must have the same length as func_list")
+            if len(alpha_list) != len(func_list):
+                raise ValueError("alpha_list must have same length as func_list")
+            # Normalize weights to sum to 1
             alpha_sum = sum(alpha_list)
-            if alpha_sum != 1.0:
-                alpha_list = [alpha / alpha_sum for alpha in alpha_list]
-            self.alpha_list = alpha_list
+            self.alpha_list = [a/alpha_sum for a in alpha_list]
 
     def __repr__(self):
-        return (
-            Functional.__repr__(self)
-            + "\n  Weights: "
-            + ", ".join([str(alpha) for alpha in self.alpha_list])
-            + "\n  Components:\n"
-            + "\n".join(["    " + repr(f) for f in self.func_list])
-        )
+        return f"ProximalAverage(weights={self.alpha_list}, functionals={self.func_list})"
 
     def __call__(self, x: Union[Array, BlockArray]) -> float:
-        """Evaluate the weighted average of component functionals."""
-        if self.has_eval:
-            weight_func_vals = [alpha * f(x) for (alpha, f) in zip(self.alpha_list, self.func_list)]
-            if self.no_inf_eval:
-                weight_func_vals = list(filter(lambda x: not isinf(x), weight_func_vals))
-            return sum(weight_func_vals)
-        else:
-            raise ValueError("At least one functional in func_list has has_eval == False.")
+        result = 0.0
+        for alpha, func in zip(self.alpha_list, self.func_list):
+            val = func(x)
+            if not (self.no_inf_eval and isinf(val)):
+                result += alpha * val
+        return result
 
-    def prox(
-        self, v: Union[Array, BlockArray], lam: float = 1.0, **kwargs
-    ) -> Union[Array, BlockArray]:
-        r"""Approximate proximal operator of the average of functionals.
-
-        Approximation of the proximal operator of a weighted average of
-        functionals computed via the proximal average method
-        :cite:`yu-2013-better`.
-
-        Args:
-            v: Input array :math:`\mb{v}`.
-            lam: Proximal parameter :math:`\lam`.
-            kwargs: Additional arguments that may be used by derived
-                classes.
-        """
-        return sum(
-            [
-                alpha * f.prox(v, lam, **kwargs)
-                for (alpha, f) in zip(self.alpha_list, self.func_list)
-            ]
-        )
+    def prox(self, v: Union[Array, BlockArray], lam: float=1.0, **kwargs
+        ) -> Union[Array, BlockArray]:
+        # Initialize result with first prox
+        result = self.alpha_list[0] * self.func_list[0].prox(v, lam, **kwargs)
+        
+        # Add weighted contributions from remaining proximals
+        for alpha, func in zip(self.alpha_list[1:], self.func_list[1:]):
+            result += alpha * func.prox(v, lam, **kwargs)
+            
+        return result
