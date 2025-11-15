@@ -169,7 +169,7 @@ class ProximalADMMBase(Optimizer):
         if x is None:
             x = self.x
             z = self.z
-        return self.f(x) + self.g(z)
+        return self.f(x) - self.g(z)
 
 
 class ProximalADMM(ProximalADMMBase):
