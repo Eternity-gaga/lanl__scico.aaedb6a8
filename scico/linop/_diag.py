@@ -156,6 +156,58 @@ class Diagonal(LinearOperator):
 class ScaledIdentity(Diagonal):
     """Scaled identity operator."""
 
+    @_wrap_mul_div_scalar
+    def __truediv__(self, scalar):
+        return ScaledIdentity(
+            scalar=self._diagonal / scalar,
+            input_shape=self.input_shape,
+            input_dtype=self.input_dtype,
+        )
+
+    @_wrap_add_sub
+    def __add__(self, other):
+        if self.input_shape == other.input_shape:
+            return ScaledIdentity(
+                scalar=self._diagonal + other._diagonal,
+                input_shape=self.input_shape,
+                input_dtype=self.input_dtype,
+            )
+        raise ValueError(f"Incompatible shapes: {self.shape} != {other.shape}.")
+
+    @property
+    def diagonal(self) -> Union[Array, BlockArray]:
+        return self._diagonal * snp.ones(self.input_shape, dtype=self.input_dtype)
+
+    def conj(self) -> ScaledIdentity:
+        """Complex conjugate of this :class:`ScaledIdentity`."""
+        return ScaledIdentity(
+            scalar=self._diagonal.conj(), input_shape=self.input_shape, input_dtype=self.input_dtype
+        )
+
+    def __matmul__(self, other):
+        # self @ other
+        if isinstance(other, Diagonal):
+            if self.shape != other.shape:
+                raise ValueError(f"Shapes {self.shape} and {other.shape} do not match.")
+            if isinstance(other, ScaledIdentity):
+                return ScaledIdentity(
+                    scalar=self._diagonal * other._diagonal,
+                    input_shape=self.input_shape,
+                    input_dtype=self.input_dtype,
+                )
+            else:
+                return Diagonal(diagonal=self._diagonal * other.diagonal)
+        else:
+            return self(other)
+
+    @_wrap_mul_div_scalar
+    def __mul__(self, scalar):
+        return ScaledIdentity(
+            scalar=self._diagonal * scalar,
+            input_shape=self.input_shape,
+            input_dtype=self.input_dtype,
+        )
+
     def __init__(
         self,
         scalar: float,
@@ -180,77 +232,6 @@ class ScaledIdentity(Diagonal):
             **kwargs,
         )
 
-    @property
-    def diagonal(self) -> Union[Array, BlockArray]:
-        return self._diagonal * snp.ones(self.input_shape, dtype=self.input_dtype)
-
-    def conj(self) -> ScaledIdentity:
-        """Complex conjugate of this :class:`ScaledIdentity`."""
-        return ScaledIdentity(
-            scalar=self._diagonal.conj(), input_shape=self.input_shape, input_dtype=self.input_dtype
-        )
-
-    @property
-    def gram_op(self) -> ScaledIdentity:
-        """Gram operator of this :class:`ScaledIdentity`."""
-        return ScaledIdentity(
-            scalar=self._diagonal * self._diagonal.conj(),
-            input_shape=self.input_shape,
-            input_dtype=self.input_dtype,
-        )
-
-    @_wrap_add_sub
-    def __add__(self, other):
-        if self.input_shape == other.input_shape:
-            return ScaledIdentity(
-                scalar=self._diagonal + other._diagonal,
-                input_shape=self.input_shape,
-                input_dtype=self.input_dtype,
-            )
-        raise ValueError(f"Incompatible shapes: {self.shape} != {other.shape}.")
-
-    @_wrap_add_sub
-    def __sub__(self, other):
-        if self.input_shape == other.input_shape:
-            return ScaledIdentity(
-                scalar=self._diagonal - other._diagonal,
-                input_shape=self.input_shape,
-                input_dtype=self.input_dtype,
-            )
-        raise ValueError(f"Incompatible shapes: {self.shape} != {other.shape}.")
-
-    @_wrap_mul_div_scalar
-    def __mul__(self, scalar):
-        return ScaledIdentity(
-            scalar=self._diagonal * scalar,
-            input_shape=self.input_shape,
-            input_dtype=self.input_dtype,
-        )
-
-    @_wrap_mul_div_scalar
-    def __truediv__(self, scalar):
-        return ScaledIdentity(
-            scalar=self._diagonal / scalar,
-            input_shape=self.input_shape,
-            input_dtype=self.input_dtype,
-        )
-
-    def __matmul__(self, other):
-        # self @ other
-        if isinstance(other, Diagonal):
-            if self.shape != other.shape:
-                raise ValueError(f"Shapes {self.shape} and {other.shape} do not match.")
-            if isinstance(other, ScaledIdentity):
-                return ScaledIdentity(
-                    scalar=self._diagonal * other._diagonal,
-                    input_shape=self.input_shape,
-                    input_dtype=self.input_dtype,
-                )
-            else:
-                return Diagonal(diagonal=self._diagonal * other.diagonal)
-        else:
-            return self(other)
-
     def norm(self, ord=None):  # pylint: disable=W0622
         """Compute the matrix norm of the identity operator.
 
@@ -267,6 +248,25 @@ class ScaledIdentity(Diagonal):
             return snp.abs(self._diagonal)
         else:
             raise ValueError(f"Invalid value {ord} for parameter ord.")
+
+    @property
+    def gram_op(self) -> ScaledIdentity:
+        """Gram operator of this :class:`ScaledIdentity`."""
+        return ScaledIdentity(
+            scalar=self._diagonal * self._diagonal.conj(),
+            input_shape=self.input_shape,
+            input_dtype=self.input_dtype,
+        )
+
+    @_wrap_add_sub
+    def __sub__(self, other):
+        if self.input_shape == other.input_shape:
+            return ScaledIdentity(
+                scalar=self._diagonal - other._diagonal,
+                input_shape=self.input_shape,
+                input_dtype=self.input_dtype,
+            )
+        raise ValueError(f"Incompatible shapes: {self.shape} != {other.shape}.")
 
 
 class Identity(ScaledIdentity):
