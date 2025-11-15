@@ -129,8 +129,6 @@ class IterationStats:
             else:
                 # See https://stackoverflow.com/a/3305731
                 tfnm = re.sub(r"\W+|^(?=\d)", "_", name)
-                if tfnm[0] == "_":
-                    tfnm = tfnm[1:]
                 self.tuplefields.append(tfnm)
 
         # Decrement head length to account for final colsep added
