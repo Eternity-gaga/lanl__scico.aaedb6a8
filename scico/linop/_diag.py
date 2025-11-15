@@ -81,9 +81,9 @@ class Diagonal(LinearOperator):
         """Transpose of this :class:`Diagonal`."""
         return self
 
-    def conj(self) -> Diagonal:
+    def conj(self) ->Diagonal:
         """Complex conjugate of this :class:`Diagonal`."""
-        return Diagonal(diagonal=self.diagonal.conj())
+        return Diagonal(diagonal=self._diagonal.conj(), input_shape=self.input_shape, input_dtype=self.input_dtype)
 
     @property
     def H(self) -> Diagonal:
