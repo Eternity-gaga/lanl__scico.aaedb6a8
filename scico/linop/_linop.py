@@ -256,10 +256,6 @@ class LinearOperator(Operator):
             output_dtype=result_type(self.output_dtype, other),
         )
 
-    def __matmul__(self, other):
-        # self @ other
-        return self(other)
-
     def __rmatmul__(self, other):
         # other @ self
         if isinstance(other, LinearOperator):
@@ -274,23 +270,6 @@ class LinearOperator(Operator):
         raise NotImplementedError(
             f"Operation __rmatmul__ not defined between {type(self)} and {type(other)}."
         )
-
-    def __call__(
-        self, x: Union[LinearOperator, Array, BlockArray]
-    ) -> Union[LinearOperator, Array, BlockArray]:
-        r"""Evaluate this :class:`LinearOperator` at the point :math:`\mb{x}`.
-
-        Args:
-            x: Point at which to evaluate this :class:`LinearOperator`.
-               If `x` is a :class:`jax.Array` or :class:`.BlockArray`,
-               must have `shape == self.input_shape`. If `x` is a
-               :class:`LinearOperator`, must have
-               `x.output_shape == self.input_shape`.
-        """
-        if isinstance(x, LinearOperator):
-            return ComposedLinearOperator(self, x)
-        # Use Operator __call__ for LinearOperator @ array or LinearOperator @ Operator
-        return super().__call__(x)
 
     def adj(
         self, y: Union[LinearOperator, Array, BlockArray]
