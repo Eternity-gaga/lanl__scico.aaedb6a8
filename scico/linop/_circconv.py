@@ -175,17 +175,6 @@ class CircularConvolve(LinearOperator):
             **kwargs,
         )
 
-    def _eval(self, x: snp.Array) -> snp.Array:
-        x = x.astype(self.input_dtype)
-        x_dft = snp.fft.fftn(x, axes=self.x_fft_axes)
-        hx = snp.fft.ifftn(
-            self.h_dft * x_dft,
-            axes=self.ifft_axes,
-        )
-        if self.real:
-            hx = hx.real
-        return hx
-
     def _adj(self, x: snp.Array) -> snp.Array:  # type: ignore
         x_dft = snp.fft.fftn(x, axes=self.ifft_axes)
         H_adj_x = snp.fft.ifftn(
