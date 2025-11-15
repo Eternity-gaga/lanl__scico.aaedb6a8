@@ -190,19 +190,14 @@ class AdaptiveBBStepSize(PGMStepSize):
         """
 
         if self.xprev is None:
-            # Solution and gradient of previous iterate are required.
-            # For first iteration these variables are stored and current estimate is returned.
-            self.xprev = v
             self.gradprev = self.pgm.f.grad(self.xprev)
             L = self.pgm.L
         else:
             Δx = v - self.xprev
-            gradv = self.pgm.f.grad(v)
             Δg = gradv - self.gradprev
             # Taking real part of inner products in case of complex-value problem.
             innerxx = snp.real(snp.sum(Δx.conj() * Δx))
             innerxg = snp.real(snp.sum(Δx.conj() * Δg))
-            innergg = snp.real(snp.sum(Δg.conj() * Δg))
             Lbb1 = innerxg / innerxx
             # Revert to previous iterate if computation results in nan or negative value.
             if snp.isnan(Lbb1) or Lbb1 <= 0.0:
@@ -214,7 +209,7 @@ class AdaptiveBBStepSize(PGMStepSize):
             # If possible, apply adaptive selection rule, if not, revert to previous iterate
             if Lbb1 is not None and Lbb2 is not None:
                 if (Lbb1 / Lbb2) < self.kappa:
-                    L = Lbb2
+                    pass
                 else:
                     L = Lbb1
             else:
@@ -222,9 +217,6 @@ class AdaptiveBBStepSize(PGMStepSize):
             # Store current state and gradient for next update.
             self.xprev = v
             self.gradprev = gradv
-            # Store current estimates of Barzilai-Borwein 1 (Lbb1) and Barzilai-Borwein 2 (Lbb2).
-            self.Lbb1prev = Lbb1
-            self.Lbb2prev = Lbb2
 
         return L
 
