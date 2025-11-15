@@ -538,7 +538,7 @@ class SquaredL2SquaredAbsLoss(Loss):
             self.W: Union[linop.Diagonal, linop.Identity] = linop.Identity(y.shape)
         elif isinstance(W, linop.Diagonal):
             if snp.all(W.diagonal >= 0):
-                self.W = W
+                pass
             else:
                 raise ValueError("The weights, W.diagonal, must be non-negative.")
         else:
