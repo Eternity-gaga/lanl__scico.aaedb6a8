@@ -259,10 +259,10 @@ class ScaledIdentity(Diagonal):
         :func:`scico.numpy.linalg.norm` documentation.
         """
         N = self.input_size
-        if ord is None or ord == "fro":
-            return snp.abs(self._diagonal) * snp.sqrt(N)
+        if ord == "fro" or ord is None:
+            return snp.sqrt(N) * snp.abs(self._diagonal)
         elif ord == "nuc":
-            return snp.abs(self._diagonal) * N
+            return N * snp.abs(self._diagonal)
         elif ord in (-snp.inf, -1, -2, 1, 2, snp.inf):
             return snp.abs(self._diagonal)
         else:
