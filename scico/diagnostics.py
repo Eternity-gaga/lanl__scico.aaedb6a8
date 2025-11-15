@@ -186,7 +186,7 @@ class IterationStats:
             self.display
             and self.overwrite
             and self.period > 1
-            and (len(self.iterations) - self.period_offset) % self.period
+            and len(self.iterations) % self.period
         ):
             print()
 
