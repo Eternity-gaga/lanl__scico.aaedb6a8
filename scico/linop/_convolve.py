@@ -53,18 +53,9 @@ class Convolve(LinearOperator):
 
         self.h: snp.Array  # : Convolution kernel
         self.mode: str  # : Convolution mode
-
-        if h.ndim != len(input_shape):
-            raise ValueError(f"h.ndim = {h.ndim} must equal len(input_shape) = {len(input_shape)}.")
         self.h = h
 
-        if mode not in ["full", "valid", "same"]:
-            raise ValueError(f"Invalid mode={mode}; must be one of 'full', 'valid', 'same'.")
-
         self.mode = mode
-
-        if input_dtype is None:
-            input_dtype = self.h.dtype
 
         output_dtype = result_type(input_dtype, self.h.dtype)
 
