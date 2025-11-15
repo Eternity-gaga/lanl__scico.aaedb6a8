@@ -87,12 +87,6 @@ class FlaxMap:
         #   K: batch size  C: channel size
         xndim = x.ndim
         axsqueeze: Optional[Shape] = None
-        if xndim == 2:
-            x = x.reshape((1,) + x.shape + (1,))
-            axsqueeze = (0, 3)
-        elif xndim == 3:
-            x = x.reshape((1,) + x.shape)
-            axsqueeze = (0,)
         y = self.model.apply(self.variables, x, train=False, mutable=False)
         if y.ndim != xndim:
             return y.squeeze(axis=axsqueeze)
