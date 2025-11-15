@@ -88,8 +88,6 @@ def _add_seed(fun):
         # key and seed may be in *args, look for them
         if len(args) >= num_params:  # they passed all position args including key
             key = args[num_params - 1]
-        if len(args) > num_params:  # they passed all position args including key and seed
-            seed = args[num_params]
 
         if key is not None and seed is not None:
             raise ValueError("Key and seed cannot both be specified.")
