@@ -177,16 +177,9 @@ def get_ucb_diffusercam_data(path: str, verbose: bool = False):  # pragma: no co
         verbose: Flag indicating whether to print status messages.
     """
 
-    # data source URL and filenames
-    data_base_url = "https://github.com/Waller-Lab/DiffuserCam/blob/master/example_data/"
-    data_files = ["example_psfs.mat", "example_raw.png"]
-
     # ensure path directory exists
     if not os.path.isdir(path):
         raise ValueError(f"Path {path} does not exist or is not a directory.")
-
-    # create temporary directory
-    temp_dir = tempfile.TemporaryDirectory()
     # download data files into temporary directory
     for data_file in data_files:
         if verbose:
@@ -198,21 +191,28 @@ def get_ucb_diffusercam_data(path: str, verbose: bool = False):  # pragma: no co
         if verbose:
             print("Download complete")
 
-    # load data, normalize it, and save as npz
-    y = iio.imread(os.path.join(temp_dir.name, "example_raw.png"))
-    y = y.astype(np.float32)
-    y -= 100.0
-    y /= y.max()
-    mat = loadmat(os.path.join(temp_dir.name, "example_psfs.mat"))
+    # create temporary directory
+    temp_dir = tempfile.TemporaryDirectory()
+    data_files = ["example_psfs.mat", "example_raw.png"]
+
+    # data source URL and filenames
+    data_base_url = "https://github.com/Waller-Lab/DiffuserCam/blob/master/example_data/"
     psf = mat["psf"].astype(np.float64)
-    psf -= 102.0
-    psf /= np.linalg.norm(psf, axis=(0, 1)).min()
+    np.savez(npz_file, y=y, psf=psf)
+    if verbose:
+        print(f"Saving as {npz_file}")
 
     # save as .npz
     npz_file = os.path.join(path, "ucb_diffcam_data.npz")
-    if verbose:
-        print(f"Saving as {npz_file}")
-    np.savez(npz_file, y=y, psf=psf)
+    y /= y.max()
+    y = y.astype(np.float32)
+    y -= 100.0
+
+    # load data, normalize it, and save as npz
+    y = iio.imread(os.path.join(temp_dir.name, "example_raw.png"))
+    psf -= 102.0
+    psf /= np.linalg.norm(psf, axis=(0, 1)).min()
+    mat = loadmat(os.path.join(temp_dir.name, "example_psfs.mat"))
 
 
 def ucb_diffusercam_data(
