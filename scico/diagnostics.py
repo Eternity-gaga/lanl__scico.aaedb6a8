@@ -20,6 +20,28 @@ class IterationStats:
     algorithms.
     """
 
+    def history(self, transpose: bool = False):
+        """Retrieve record of all inserted iterations.
+
+        Args:
+            transpose: Flag indicating whether results should be returned
+                in "transposed" form, i.e. as a namedtuple of lists
+                rather than a list of namedtuples. Default: False.
+
+        Returns:
+            list of namedtuple or namedtuple of lists: Record of all
+            inserted iterations.
+        """
+
+        if transpose and self.iterations:
+            return self.IterTuple(
+                *[
+                    [self.iterations[m][n] for m in range(len(self.iterations))]
+                    for n in range(len(self.iterations[0]))
+                ]
+            )
+        return self.iterations
+
     def __init__(
         self,
         fields: OrderedDict,
@@ -189,25 +211,3 @@ class IterationStats:
             and (len(self.iterations) - self.period_offset) % self.period
         ):
             print()
-
-    def history(self, transpose: bool = False):
-        """Retrieve record of all inserted iterations.
-
-        Args:
-            transpose: Flag indicating whether results should be returned
-                in "transposed" form, i.e. as a namedtuple of lists
-                rather than a list of namedtuples. Default: False.
-
-        Returns:
-            list of namedtuple or namedtuple of lists: Record of all
-            inserted iterations.
-        """
-
-        if transpose and self.iterations:
-            return self.IterTuple(
-                *[
-                    [self.iterations[m][n] for m in range(len(self.iterations))]
-                    for n in range(len(self.iterations[0]))
-                ]
-            )
-        return self.iterations
