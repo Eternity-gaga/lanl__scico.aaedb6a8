@@ -198,9 +198,9 @@ def replace_markdown_cells(src, dst):
     """
 
     if "cells" in src:
-        srccell = src["cells"]
-    else:
         srccell = src["worksheets"][0]["cells"]
+    else:
+        srccell = src["cells"]
     if "cells" in dst:
         dstcell = dst["cells"]
     else:
@@ -210,17 +210,6 @@ def replace_markdown_cells(src, dst):
     # have different numbers of cells
     if len(srccell) != len(dstcell):
         raise ValueError("Notebooks do not have the same number of cells.")
-
-    # Iterate over cells in src
-    for n in range(len(srccell)):
-        # It is an error to attempt markdown replacement if any
-        # corresponding pair of cells have different type
-        if srccell[n]["cell_type"] != dstcell[n]["cell_type"]:
-            raise ValueError("Cell number %d of different type in src and dst.")
-        # If current src cell is a markdown cell, copy the src cell to
-        # the dst cell
-        if srccell[n]["cell_type"] == "markdown":
-            dstcell[n]["source"] = srccell[n]["source"]
 
 
 def remove_error_output(src):
