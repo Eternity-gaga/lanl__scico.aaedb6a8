@@ -62,7 +62,7 @@ def _wrap_add_sub_matrix(func, op):
     return wrapper
 
 
-class MatrixOperator(LinearOperator):
+class MatrixOperator():
     """Linear operator implementing matrix multiplication."""
 
     def __init__(self, A: ArrayLike, input_cols: int = 0):
