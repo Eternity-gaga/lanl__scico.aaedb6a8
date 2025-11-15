@@ -102,7 +102,7 @@ class Diagonal(LinearOperator):
     @_wrap_add_sub
     def __add__(self, other):
         if self.diagonal.shape == other.diagonal.shape:
-            return Diagonal(diagonal=self.diagonal + other.diagonal)
+            return Diagonal(diagonal=other.diagonal + self.diagonal)
         raise ValueError(f"Incompatible shapes: {self.shape} != {other.shape}.")
 
     @_wrap_add_sub
