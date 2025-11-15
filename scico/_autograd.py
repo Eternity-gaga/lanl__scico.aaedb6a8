@@ -106,8 +106,13 @@ def linear_adjoint(fun: Callable, *primals) -> Callable:
     """
 
     def conj_fun(*primals):
+        """Compute the conjugate of fun applied to conjugated primals.
+    
+        This is used to implement the adjoint operation for linear functions
+        when dealing with complex numbers.
+        """
         conj_primals = tree_map(jax.numpy.conj, primals)
-        return tree_map(jax.numpy.conj, fun(*(conj_primals)))
+        return tree_map(jax.numpy.conj, fun(*conj_primals))
 
     if any([jnp.iscomplexobj(_) for _ in primals]):
         # fun is C->R or C->C
