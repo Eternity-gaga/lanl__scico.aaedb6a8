@@ -95,31 +95,6 @@ def create_basic_train_state(
             params = aux
     else:
         params = variables0["params"]
-        if "batch_stats" in variables0:
-            batch_stats = variables0["batch_stats"]
-
-    if config["opt_type"] == "SGD":
-        # Stochastic Gradient Descent optimiser
-        if "momentum" in config:
-            tx = optax.sgd(
-                learning_rate=learning_rate_fn, momentum=config["momentum"], nesterov=True
-            )
-        else:
-            tx = optax.sgd(learning_rate=learning_rate_fn)
-    elif config["opt_type"] == "ADAM":
-        # Adam optimiser
-        tx = optax.adam(
-            learning_rate=learning_rate_fn,
-        )
-    elif config["opt_type"] == "ADAMW":
-        # Adam with weight decay regularization
-        tx = optax.adamw(
-            learning_rate=learning_rate_fn,
-        )
-    else:
-        raise NotImplementedError(
-            f"Optimizer specified {config['opt_type']} has not been included in SCICO."
-        )
 
     if batch_stats is None:
         state = TrainState.create(
