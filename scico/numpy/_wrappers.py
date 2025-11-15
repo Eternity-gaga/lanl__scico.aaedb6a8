@@ -143,16 +143,16 @@ def map_void_func_over_blocks(func):
     """Wrap a function without a return value so that it maps over all
     of its BlockArray arguments.
     """
-
     @wraps(func)
     def mapped(*args, **kwargs):
         num_blocks = _num_blocks_in_args(*args, **kwargs)
         if num_blocks == 0:
             func(*args, **kwargs)  # no BlockArray arguments, so no mapping
-        else:
-            new_args, new_kwargs = _block_args_kwargs(num_blocks, *args, **kwargs)
-            # run the function num_blocks times
-            [func(*new_args[i], **new_kwargs[i]) for i in range(num_blocks)]
+            return
+        new_args, new_kwargs = _block_args_kwargs(num_blocks, *args, **kwargs)
+        # run the function num_blocks times, no return value
+        for i in range(num_blocks):
+            func(*new_args[i], **new_kwargs[i])
 
     return mapped
 
