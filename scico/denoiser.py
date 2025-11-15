@@ -115,8 +115,8 @@ def bm3d(x: snp.Array, sigma: float, is_rgb: bool = False, profile: Union[BM3DPr
     return y
 
 
-def bm4d(x: snp.Array, sigma: float, profile: Union[BM4DProfile, str] = "np"):
-    r"""An interface to the BM4D denoiser :cite:`maggioni-2012-nonlocal`.
+def bm4d(x: snp.Array, sigma: float, profile: Union[BM4DProfile, str]='np'):
+    """An interface to the BM4D denoiser :cite:`maggioni-2012-nonlocal`.
 
     BM4D denoising is performed using the
     `code <https://pypi.org/project/bm4d/>`__ released by the authors of
@@ -147,16 +147,15 @@ def bm4d(x: snp.Array, sigma: float, profile: Union[BM4DProfile, str] = "np"):
     x_in_shape = x.shape
 
     if isinstance(x.ndim, tuple) or x.ndim < 3:
-        raise ValueError(f"BM4D requires three-dimensional inputs; got ndim = {x.ndim}.")
+        raise ValueError(
+            "BM4D requires three-dimensional inputs; got ndim = {x.ndim}."
+        )
 
-    # This check is also performed inside the BM4D call, but due to the callback,
-    # no exception is raised and the program will crash with no traceback.
-    # NOTE: if BM4D is extended to allow for different profiles, the block size must be
-    #       updated; this presumes 'np' profile (bs=8)
+    # Check for minimum dimensions based on profile
     if profile == "np" and np.min(x.shape[:3]) < 8:
         raise ValueError(
             "Three leading dimensions of input cannot be smaller than block size "
-            f"(8); got image size = {x.shape}."
+            f"(8); got volume size = {x.shape}."
         )
 
     if x.ndim > 3:
@@ -174,7 +173,7 @@ def bm4d(x: snp.Array, sigma: float, profile: Union[BM4DProfile, str] = "np"):
         (x, sigma),
     )
 
-    # undo squeezing, if neccessary
+    # undo squeezing, if necessary
     y = y.reshape(x_in_shape)
 
     return y
