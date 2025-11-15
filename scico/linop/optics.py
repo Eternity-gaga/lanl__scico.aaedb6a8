@@ -548,39 +548,8 @@ class FraunhoferPropagator(LinearOperator):
         if jit:
             self.jit()
 
-    def __repr__(self):
-        extra_repr = f"""
-k0          : {self.k0}
-λ           : {2*np.pi/self.k0}
-z           : {self.z}
-dx          : {self.dx}
-L           : {self.L}
-dx_D        : {self.dx_D}
-L_D         : {self.L_D}
-        """
-        return LinearOperator.__repr__(self) + extra_repr
-
     def _eval(self, x):
         x = snp.fft.fftshift(x)
         y = self.D @ self.F @ x
         y = snp.fft.ifftshift(y)
         return y
-
-    def adequate_sampling(self):
-        r"""Verify the Fraunhofer propagation kernel is not aliased.
-
-        Checks the condition for adequate sampling
-        :cite:`voelz-2011-computational`,
-
-        .. math ::
-            \Delta x_S \geq \sqrt{\frac{2 \pi z}{N_x k_0}} \quad \text{and}
-            \quad \Delta y_S \geq \sqrt{\frac{2 \pi z}{N_y k_0}} \;.
-
-        Returns:
-             ``True`` if the Fraunhofer propagation kernel is adequately
-             sampled, ``False`` otherwise.
-        """
-        tmp = []
-        for d, N in zip(self.dx, self.input_shape):
-            tmp.append(d**2 > 2 * np.pi * self.z / (self.k0 * N))
-        return np.all(tmp)
