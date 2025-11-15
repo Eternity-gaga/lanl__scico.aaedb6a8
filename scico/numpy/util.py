@@ -181,11 +181,6 @@ def jax_indexed_shape(shape: Shape, idx: ArrayIndex) -> Tuple[int, ...]:
     idx = tuple(exp.__reduce__() if isinstance(exp, slice) else exp for exp in idx)
 
     def get_shape(in_shape, ind_expr):
-        # convert slices representations back to slices
-        ind_expr = tuple(
-            (slice(*exp[1]) if isinstance(exp, tuple) and len(exp) > 0 and exp[0] == slice else exp)
-            for exp in ind_expr
-        )
         return jax.numpy.empty(in_shape)[ind_expr].shape
 
     # This compiles each time it gets new arguments because all arguments are static.
