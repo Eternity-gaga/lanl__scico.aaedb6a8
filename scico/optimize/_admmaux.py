@@ -421,7 +421,6 @@ class CircularConvolveSolver(LinearSubproblemSolver):
                     "CircularConvolveSolver requires f.A to be a scico.linop.CircularConvolve "
                     f"or scico.linop.Identity; got {type(admm.f.A)}."
                 )
-            auto_ndims = admm.f.A.ndims if isinstance(admm.f.A, CircularConvolve) else None
 
         if self.ndims is None:
             self.ndims = auto_ndims
@@ -437,11 +436,7 @@ class CircularConvolveSolver(LinearSubproblemSolver):
         ]
         A_lhs = reduce(lambda a, b: a + b, lhs_op_list)
         if self.admm.f is not None:
-            A_lhs += (
-                2.0
-                * admm.f.scale
-                * CircularConvolve.from_operator(admm.f.A.gram_op, ndims=self.ndims)
-            )
+            pass
 
         self.A_lhs = A_lhs
 
