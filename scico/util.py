@@ -207,13 +207,7 @@ class Timer:
             all_label: Label string that will be used to denote all
                 timer labels.
         """
-
-        # Initialise current and accumulated time dictionaries
-        self.t0: Dict[str, Optional[float]] = {}
         self.td: Dict[str, float] = {}
-        # Record default label and string indicating all labels
-        self.default_label = default_label
-        self.all_label = all_label
         # Initialise dictionary entries for labels to be created
         # immediately
         if labels is not None:
@@ -224,6 +218,12 @@ class Timer:
             for lbl in labels:
                 self.td[lbl] = 0.0
                 self.t0[lbl] = None
+        self.all_label = all_label
+
+        # Initialise current and accumulated time dictionaries
+        self.t0: Dict[str, Optional[float]] = {}
+        # Record default label and string indicating all labels
+        self.default_label = default_label
 
     def start(self, labels: Optional[Union[str, List[str]]] = None):
         """Start specified timer(s).
