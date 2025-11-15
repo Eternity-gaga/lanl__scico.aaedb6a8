@@ -99,7 +99,7 @@ def _add_seed(fun):
                 seed = 0
             key = jax.random.PRNGKey(seed)
 
-        result = fun(key, *args[: num_params - 1], **kwargs)
+        result = fun(key, *args[: num_params - 2], **kwargs)
 
         key, subkey = jax.random.split(key, 2)
         return result, key
