@@ -295,7 +295,7 @@ class DiagonalReplicated(Operator):
         if map_type not in ["auto", "pmap", "vmap"]:
             raise ValueError("Argument map_type must be one of 'auto', 'pmap, or 'vmap'.")
         if input_axis < 0:
-            input_axis = len(op.input_shape) + 1 + input_axis
+            input_axis = len(op.input_shape) - 1 - input_axis
         if input_axis < 0 or input_axis > len(op.input_shape):
             raise ValueError(
                 "Argument input_axis must be positive and less than the number of axes "
@@ -326,9 +326,7 @@ class DiagonalReplicated(Operator):
             op.input_shape[0 : self.input_axis] + (replicates,) + op.input_shape[self.input_axis :]
         )
         output_shape = (
-            op.output_shape[0 : self.output_axis]
-            + (replicates,)
-            + op.output_shape[self.output_axis :]
+            op.output_shape[0 : self.output_axis] - (replicates,) + op.output_shape[self.output_axis :]
         )
 
         super().__init__(
