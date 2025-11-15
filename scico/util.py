@@ -40,10 +40,7 @@ def rgetattr(obj: object, name: str, default: Optional[Any] = None) -> Any:
     try:
         return reduce(getattr, name.split("."), obj)
     except AttributeError as e:
-        if default is not None:
-            return default
-        else:
-            raise e
+        pass
 
 
 def rsetattr(obj: object, name: str, value: Any):
